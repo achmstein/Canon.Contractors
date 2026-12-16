@@ -2,7 +2,8 @@
 # Build from the repository root:  docker build -f src/Web/Dockerfile -t canon-contractors .
 
 # 1. The React client
-FROM node:22-alpine AS client
+# Stages 1 and 2 run on the build machine: their output (JS, framework-dependent IL) runs on any CPU.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS client
 WORKDIR /client
 COPY src/Web/ClientApp/package.json src/Web/ClientApp/package-lock.json src/Web/ClientApp/.npmrc ./
 RUN npm ci
@@ -10,7 +11,7 @@ COPY src/Web/ClientApp/ ./
 RUN npm run build
 
 # 2. The .NET server
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS server
 WORKDIR /src
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props ./
 COPY src/Domain/Domain.csproj src/Domain/
@@ -24,7 +25,7 @@ COPY src/ src/
 RUN dotnet publish src/Web/Web.csproj -c Release -o /app --no-restore \
     -p:SkipClientBuild=true -p:OpenApiGenerateDocuments=false -p:UseAppHost=false
 
-# 3. Runtime
+# 3. Runtime, for the target platform (the server is linux/arm64)
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=server /app ./
