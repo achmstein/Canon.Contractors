@@ -1,0 +1,98 @@
+using Canon.Contractors.Domain.Settings;
+
+namespace Canon.Contractors.Domain.Sites;
+
+public sealed record TrancheMetrics(
+    Stage Stage,
+    decimal Share,
+    decimal Amount,
+    PaymentStatus Status,
+    DateOnly? RequestedOn,
+    DateOnly? PaidOn,
+    string? ChequeNumber,
+    int? DaysWaiting);
+
+public sealed record SiteMetrics(
+    decimal Total,
+    IReadOnlyList<TrancheMetrics> Tranches,
+    decimal Paid,
+    decimal Requested,
+    decimal NotRequested,
+    decimal Remaining,
+    Stage? PaidStage,
+    Stage? NextStage,
+    SitePhase Phase,
+    DateOnly? LastPaidOn,
+    int? DaysSinceLastPayment,
+    IReadOnlyList<SiteAlert> Alerts);
+
+public static class SiteCalculator
+{
+    public static readonly Stage[] Stages = Site.Stages;
+
+    public static SiteMetrics Calculate(Site site, SystemSettings settings, DateOnly today, bool isDuplicate = false)
+    {
+        var total = site.FinalInvoice ?? 0m;
+
+        var tranches = Stages
+            .Select(s =>
+            {
+                var p = site.Payment(s);
+                var share = settings.ShareFor(s);
+                int? waiting = p is { Status: PaymentStatus.Requested, RequestedOn: { } on } ? Math.Max(0, today.DayNumber - on.DayNumber) : null;
+                return new TrancheMetrics(s, share, Math.Round(total * share, 2), p.Status, p.RequestedOn, p.PaidOn, p.ChequeNumber, waiting);
+            })
+            .ToList();
+
+        var paid = tranches.Where(t => t.Status == PaymentStatus.Paid).Sum(t => t.Amount);
+        var requested = tranches.Where(t => t.Status == PaymentStatus.Requested).Sum(t => t.Amount);
+        var notRequested = tranches.Where(t => t.Status == PaymentStatus.NotRequested).Sum(t => t.Amount);
+
+        Stage? paidStage = null;
+        foreach (var t in tranches)
+            if (t.Status == PaymentStatus.Paid) paidStage = t.Stage;
+        Stage? nextStage = tranches.FirstOrDefault(t => t.Status != PaymentStatus.Paid)?.Stage;
+
+        var phase =
+            nextStage is null ? SitePhase.Completed
+            : tranches.Any(t => t.Status == PaymentStatus.Requested) ? SitePhase.AwaitingCheque
+            : paidStage is not null ? SitePhase.InProgress
+            : SitePhase.NotStarted;
+
+        var lastPaidOn = tranches.Where(t => t.PaidOn is not null).Max(t => t.PaidOn);
+        int? daysSincePayment = lastPaidOn is { } last ? Math.Max(0, today.DayNumber - last.DayNumber) : null;
+        // A site with no payment yet counts from the day it was added.
+        var idleSince = lastPaidOn ?? DateOnly.FromDateTime(site.Created.LocalDateTime);
+        var idleDays = today.DayNumber - idleSince.DayNumber;
+
+        var alerts = new List<SiteAlert>();
+        if (tranches.Any(t => t.DaysWaiting > settings.ChequeOverdueDays)) alerts.Add(SiteAlert.ChequeOverdue);
+        if ((phase is SitePhase.NotStarted or SitePhase.InProgress) && site.Created != default && idleDays > settings.NoProgressDays)
+            alerts.Add(SiteAlert.NoProgress);
+        if (site.FinalInvoice is null) alerts.Add(SiteAlert.MissingInvoice);
+        if (isDuplicate) alerts.Add(SiteAlert.Duplicate);
+        if (site.EpoxySupply == EpoxySupply.OnUs && site.EpoxyQuantity is null) alerts.Add(SiteAlert.EpoxyQuantityMissing);
+
+        return new SiteMetrics(total, tranches, paid, requested, notRequested, total - paid, paidStage, nextStage, phase,
+            lastPaidOn, daysSincePayment, alerts);
+    }
+
+    public static string DuplicateKey(string contractorName, string siteName, string contractNumber) =>
+        $"{Normalize(contractorName)}|{Normalize(siteName)}|{Normalize(contractNumber)}";
+
+    public static string Normalize(string? value) =>
+        string.Join(' ', (value ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .Replace('\\', '/')
+            .Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا')
+            .Replace('ى', 'ي').Replace('ة', 'ه')
+            .ToLowerInvariant();
+
+    public static HashSet<Guid> FindDuplicates(IEnumerable<Site> sites)
+    {
+        var result = new HashSet<Guid>();
+        foreach (var group in sites.GroupBy(s => DuplicateKey(s.Contractor?.Name ?? s.ContractorId.ToString(), s.Name, s.ContractNumber)))
+            if (group.Count() > 1)
+                foreach (var s in group) result.Add(s.Id);
+        return result;
+    }
+}

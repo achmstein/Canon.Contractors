@@ -1,0 +1,148 @@
+name: Deploy to Server
+
+# Publishes the AppHost to Docker Compose files and starts the app on the server Chillax runs on,
+# beside it in its own folder and Compose project. Chillax's Caddy serves contractors.chillax.site
+# and proxies it to contractors-web:8080 over Caddy's Docker network.
+#
+# Secrets: SERVER_HOST, SERVER_USER, SERVER_SSH_KEY (as for Chillax), CONTRACTORS_DEPLOY_PATH
+# (a folder of its own, never Chillax's DEPLOY_PATH) and CONTRACTORS_ADMIN_PASSWORD (the first
+# administrator's password, used only when the database is created).
+# Optional: GHCR_TOKEN (a token with read:packages); without it the run's own token pulls the image.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/canon-contractors:latest
+  COMPOSE_PROJECT: canon-contractors
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install Aspire CLI
+        run: dotnet tool install --global aspire.cli --version 17.0.2
+
+      - name: Generate Docker Compose artifacts
+        env:
+          # Resolved so publish never waits on a prompt; the .env gets an empty placeholder, filled below.
+          Parameters__admin_password: unused
+        run: |
+          cd src/AppHost
+          aspire publish -o ../../deploy-artifacts --non-interactive
+
+      - name: Prepare deployment artifacts
+        env:
+          ADMIN_PASSWORD: ${{ secrets.CONTRACTORS_ADMIN_PASSWORD }}
+        run: |
+          cp deploy/docker-compose.proxy.yml deploy-artifacts/
+
+          if [ -z "$ADMIN_PASSWORD" ]; then echo "ERROR: set the CONTRACTORS_ADMIN_PASSWORD secret"; exit 1; fi
+          case "$ADMIN_PASSWORD" in *"'"*) echo "ERROR: CONTRACTORS_ADMIN_PASSWORD must not contain a single quote"; exit 1;; esac
+
+          # Single quotes: Compose takes the value literally ($, # and spaces included).
+          {
+            grep -vE '^(ADMIN_PASSWORD|CONTRACTORS_WEB_IMAGE|CONTRACTORS_WEB_PORT)=' deploy-artifacts/.env
+            printf "ADMIN_PASSWORD='%s'\n" "$ADMIN_PASSWORD"
+            printf "CONTRACTORS_WEB_IMAGE=%s\n" "$IMAGE"
+            printf "CONTRACTORS_WEB_PORT=8080\n"
+          } > deploy-artifacts/.env.filled
+          mv deploy-artifacts/.env.filled deploy-artifacts/.env
+
+          # A new parameter in the AppHost must not ship as an empty value.
+          if grep -qE '^[A-Z_]+=$' deploy-artifacts/.env; then
+            echo "ERROR: unfilled .env placeholders:"; grep -E '^[A-Z_]+=$' deploy-artifacts/.env; exit 1
+          fi
+
+      - name: Check the deploy folder
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_PATH: ${{ secrets.CONTRACTORS_DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DEPLOY_PATH
+          script: |
+            set -e
+            if [ -z "$DEPLOY_PATH" ]; then echo "ERROR: set the CONTRACTORS_DEPLOY_PATH secret"; exit 1; fi
+            # Copying here replaces docker-compose.yaml and .env: never do that to Chillax's folder.
+            if [ -e "$DEPLOY_PATH/docker-compose.caddy.yml" ]; then
+              echo "ERROR: $DEPLOY_PATH is Chillax's deploy folder; give Canon.Contractors a folder of its own"; exit 1
+            fi
+            mkdir -p "$DEPLOY_PATH"
+
+      - name: Copy deployment files to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "deploy-artifacts/*,deploy-artifacts/.env"
+          target: ${{ secrets.CONTRACTORS_DEPLOY_PATH }}
+          strip_components: 1
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_PATH: ${{ secrets.CONTRACTORS_DEPLOY_PATH }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          GHCR_USER: ${{ github.actor }}
+          PROJECT: ${{ env.COMPOSE_PROJECT }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DEPLOY_PATH,GHCR_TOKEN,GHCR_USER,PROJECT
+          script: |
+            # A failed pull or `up` must fail the deploy, not report success
+            set -e
+            cd "$DEPLOY_PATH"
+            chmod 600 .env
+
+            # The network of Chillax's Caddy (the container that owns ports 80/443).
+            CADDY=$(docker ps -q --filter label=com.docker.compose.service=caddy | head -n 1)
+            if [ -z "$CADDY" ]; then echo "ERROR: Chillax's Caddy container isn't running"; exit 1; fi
+            PROXY_NETWORK=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$CADDY" | head -n 1)
+            echo "PROXY_NETWORK=$PROXY_NETWORK" >> .env
+
+            # Credentials of its own: Chillax's GHCR login in ~/.docker stays as it is.
+            export DOCKER_CONFIG="$DEPLOY_PATH/.docker"
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            compose() { docker compose -p "$PROJECT" -f docker-compose.yaml -f docker-compose.proxy.yml "$@"; }
+            compose pull
+            compose up -d --remove-orphans
+
+            # Ask from inside Caddy's container: proves the app is up AND that Caddy can reach it.
+            # (The app migrates the database on start, so give it a moment.)
+            for i in $(seq 1 30); do
+              if docker exec "$CADDY" wget -qO- http://contractors-web:8080/health >/dev/null 2>&1; then
+                echo "contractors-web is healthy and reachable from Caddy"; break
+              fi
+              if [ "$i" -eq 30 ]; then
+                compose logs --tail 50 contractors-web
+                echo "ERROR: Caddy can't reach contractors-web:8080/health"; exit 1
+              fi
+              sleep 2
+            done
+
+            compose ps
+
+            docker image prune -f

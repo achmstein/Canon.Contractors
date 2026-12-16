@@ -1,0 +1,110 @@
+# Canon.Contractors
+
+Tracks contractor sites, the four payments per site (60 / 80 / 90 / 100%, one cheque each) and epoxy stock. It replaces `Contractors.xlsx`.
+
+- `src/Domain`, `src/Application`, `src/Infrastructure`, `src/Web`: Clean Architecture on .NET 11, EF Core with SQLite, and ASP.NET Core Identity.
+- `src/Web/ClientApp`: React 19, Vite, TanStack Router and Query, Tailwind and ui-sdk. The .NET host serves it.
+- `src/AppHost`, `src/ServiceDefaults`: Aspire. The AppHost runs the app locally and publishes it as Docker Compose files for the server.
+
+## How payments work
+
+Each site has a final invoice (المستخلص النهائي) paid in four stages, in order. A stage moves **Not requested → Requested (cheque awaited) → Paid**. Only the latest stage that has started can be undone. The in-app guide (the **?** in the header) explains this to users.
+
+## Run
+
+```bash
+dotnet run --project src/Web
+```
+
+The SPA proxy starts Vite on http://localhost:5173, and the API listens on http://localhost:5100.
+
+Or, with the Aspire dashboard (logs, traces and metrics):
+
+```bash
+aspire run   # from src/AppHost
+```
+
+On first start the app:
+
+1. creates `src/Web/App_Data/contractors.db` and applies the migrations;
+2. creates the `admin` user. In Development the password comes from `Seed:AdminPassword` in `appsettings.Development.json`. Elsewhere it comes from the `Seed__AdminPassword` environment variable, or is generated and printed once in the log. The first sign-in asks for a new password;
+3. imports the workbook named in `Seed:ImportFile` (`Contractors.xlsx` in the repository root, which git ignores), but only if the database has no sites yet.
+
+Neither the workbook nor the database (`App_Data`) is in the repository.
+
+## Import again
+
+```bash
+dotnet run --project src/Web -- import ../../Contractors.xlsx --replace
+```
+
+`import` must be the first argument. `--replace` deletes all sites, contractors and engineers, then imports the file again.
+
+## Roles
+
+| Role   | Can |
+|--------|-----|
+| Admin  | Everything, including users, settings and deleting |
+| Editor | Add and edit sites, payments and epoxy receipts |
+| Viewer | Read only |
+
+## After changing the API
+
+```bash
+dotnet build src/Web                         # regenerates wwwroot/openapi/v1.json
+cd src/Web/ClientApp && npm run generate-api # regenerates src/web-api-client.ts
+```
+
+## Database changes
+
+```bash
+dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Web --output-dir Data/Migrations
+```
+
+## Deploy
+
+The app runs on the same server as Chillax, at https://contractors.chillax.site, in its own folder and Compose project (`canon-contractors`). Chillax's Caddy, which owns ports 80/443, ends TLS and proxies to `contractors-web:8080` over its Docker network.
+
+- **Build image** (`.github/workflows/docker-build.yml`) runs on every push to `main`. It builds `src/Web/Dockerfile` (the React client and the .NET app in one image) and pushes `ghcr.io/achmstein/canon-contractors:latest`.
+- **Deploy to Server** (`.github/workflows/deploy.yml`) is started by hand from the Actions tab. It runs `aspire publish` on `src/AppHost`, adds `deploy/docker-compose.proxy.yml`, copies the result to the server, pulls the image and starts it. It then checks `/health` from inside Caddy's container.
+
+The database and the sign-in keys live in the `canon-contractors_contractors-data` Docker volume and survive redeploys.
+
+### One-time setup
+
+1. **Repository secrets** (Settings → Secrets and variables → Actions):
+
+   | Secret | Value |
+   |--------|-------|
+   | `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY` | the same as Chillax's |
+   | `CONTRACTORS_DEPLOY_PATH` | a folder of its own on the server, e.g. `/opt/canon-contractors`. Never Chillax's folder; the workflow refuses it. |
+   | `CONTRACTORS_ADMIN_PASSWORD` | the first `admin` password, at least 8 characters with a digit, used only when the database is created. The first sign-in asks for a new one. |
+   | `GHCR_TOKEN` *(optional)* | a token with `read:packages`. Without it, the run's own token pulls the image. |
+
+2. **DNS:** add an `A` record for `contractors.chillax.site` pointing to the server.
+
+3. **Caddy:** add this site to Chillax's `deploy/Caddyfile` and deploy Chillax once:
+
+   ```caddyfile
+   contractors.chillax.site {
+   	reverse_proxy contractors-web:8080
+   }
+   ```
+
+4. Run **Build image**, then **Deploy to Server**.
+
+5. **Import the workbook once,** on the server, from the deploy folder:
+
+   ```bash
+   docker compose -p canon-contractors cp Contractors.xlsx contractors-web:/app/App_Data/Contractors.xlsx
+   docker compose -p canon-contractors exec contractors-web dotnet Canon.Contractors.Web.dll import /app/App_Data/Contractors.xlsx
+   ```
+
+   Add `--replace` to the second command to discard what is already there.
+
+### Build the image locally
+
+```bash
+docker build -f src/Web/Dockerfile -t canon-contractors .
+docker run -p 8080:8080 -e Seed__AdminPassword=<password> -v canon-contractors-data:/app/App_Data canon-contractors
+```

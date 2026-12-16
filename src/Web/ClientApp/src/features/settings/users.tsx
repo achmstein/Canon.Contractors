@@ -1,0 +1,196 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Plus } from 'lucide-react'
+import { toast } from 'sonner'
+import { CreateUserCommand, ResetPasswordRequest, UpdateUserRequest, type UserDto } from '@/web-api-client'
+import { usersApi } from '@/lib/api'
+import { problemOf } from '@/lib/handle-server-error'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Spinner } from '@/components/ui/spinner'
+import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { OptionSelect } from '@/components/option-select'
+import { StatusBadge } from '@/components/status-badge'
+
+const ROLES = ['Admin', 'Editor', 'Viewer']
+
+export function Users() {
+  const { t } = useTranslation()
+  const users = useQuery({ queryKey: ['users'], queryFn: () => usersApi.getUsers() })
+  const [editing, setEditing] = useState<UserDto | 'new'>()
+
+  return (
+    <div className='space-y-3'>
+      <Button onClick={() => setEditing('new')}>
+        <Plus />
+        {t('users.new')}
+      </Button>
+      <ul className='divide-y rounded-lg border bg-card'>
+        {(users.data ?? []).map((u) => (
+          <li key={u.id} className='flex items-center gap-3 px-4 py-3'>
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <span className='truncate font-medium'>{u.displayName || u.userName}</span>
+                {!u.isActive && <StatusBadge tone='neutral'>{t('common.inactive')}</StatusBadge>}
+                {u.isLockedOut && <StatusBadge tone='problem'>{t('users.locked')}</StatusBadge>}
+              </div>
+              <div className='text-xs text-muted-foreground'>
+                <span dir='ltr'>{u.userName}</span> · {t(`role.${u.role}`)}
+              </div>
+            </div>
+            <Button variant='ghost' size='icon' aria-label={t('common.edit')} onClick={() => setEditing(u)}>
+              <Pencil />
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {editing === 'new' && <NewUser onClose={() => setEditing(undefined)} />}
+      {editing && editing !== 'new' && <EditUser user={editing} onClose={() => setEditing(undefined)} />}
+    </div>
+  )
+}
+
+function NewUser({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [userName, setUserName] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [role, setRole] = useState('Editor')
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<Record<string, string[]>>({})
+
+  const save = useMutation({
+    mutationFn: () => usersApi.createUser(new CreateUserCommand({ userName, displayName, role, password })),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success(t('users.created'))
+      onClose()
+    },
+    onError: (err) => setErrors(problemOf(err)?.errors ?? {}),
+  })
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='sm:max-w-sm'>
+        <DialogHeader>
+          <DialogTitle>{t('users.new')}</DialogTitle>
+        </DialogHeader>
+        <form
+          id='user-form'
+          onSubmit={(e) => {
+            e.preventDefault()
+            save.mutate()
+          }}
+        >
+          <FieldGroup className='gap-4'>
+            <Field>
+              <FieldLabel htmlFor='u-name'>{t('auth.userName')}</FieldLabel>
+              <Input id='u-name' dir='ltr' className='rtl:text-right' required autoComplete='off' value={userName} onChange={(e) => setUserName(e.target.value)} />
+              {errors.userName && <FieldError>{errors.userName.join(' ')}</FieldError>}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor='u-display'>{t('users.displayName')}</FieldLabel>
+              <Input id='u-display' required value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor='u-role'>{t('users.role')}</FieldLabel>
+              <OptionSelect id='u-role' value={role} onChange={(v) => setRole(v ?? 'Editor')} options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
+              <FieldDescription>{t(`roleHint.${role}`)}</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor='u-pass'>{t('users.firstPassword')}</FieldLabel>
+              <Input id='u-pass' dir='ltr' className='rtl:text-right' required autoComplete='new-password' value={password} onChange={(e) => setPassword(e.target.value)} />
+              <FieldDescription>{t('users.firstPasswordHint')}</FieldDescription>
+              {errors.password && <FieldError>{errors.password.join(' ')}</FieldError>}
+            </Field>
+          </FieldGroup>
+        </form>
+        <DialogFooter>
+          <Button variant='outline' onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type='submit' form='user-form' disabled={save.isPending}>
+            {save.isPending && <Spinner />}
+            {t('common.save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EditUser({ user, onClose }: { user: UserDto; onClose: () => void }) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [displayName, setDisplayName] = useState(user.displayName)
+  const [role, setRole] = useState(user.role)
+  const [isActive, setIsActive] = useState(user.isActive)
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<Record<string, string[]>>({})
+
+  const save = useMutation({
+    mutationFn: async () => {
+      await usersApi.updateUser(user.id, new UpdateUserRequest({ displayName, role, isActive }))
+      if (password) await usersApi.resetUserPassword(user.id, new ResetPasswordRequest({ password }))
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success(t('common.saved'))
+      onClose()
+    },
+    onError: (err) => setErrors(problemOf(err)?.errors ?? {}),
+  })
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='sm:max-w-sm'>
+        <DialogHeader>
+          <DialogTitle>
+            <bdi dir='ltr'>{user.userName}</bdi>
+          </DialogTitle>
+        </DialogHeader>
+        <form
+          id='edit-user-form'
+          onSubmit={(e) => {
+            e.preventDefault()
+            save.mutate()
+          }}
+        >
+          <FieldGroup className='gap-4'>
+            <Field>
+              <FieldLabel htmlFor='eu-display'>{t('users.displayName')}</FieldLabel>
+              <Input id='eu-display' required value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor='eu-role'>{t('users.role')}</FieldLabel>
+              <OptionSelect id='eu-role' value={role} onChange={(v) => setRole(v ?? role)} options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
+            </Field>
+            <Label className='flex items-center justify-between gap-3'>
+              {t('common.active')}
+              <ToggleSwitch checked={isActive} onCheckedChange={setIsActive} />
+            </Label>
+            <FieldSeparator />
+            <Field>
+              <FieldLabel htmlFor='eu-pass'>{t('users.resetPassword')}</FieldLabel>
+              <Input id='eu-pass' dir='ltr' className='rtl:text-right' autoComplete='new-password' placeholder={t('users.resetHint')} value={password} onChange={(e) => setPassword(e.target.value)} />
+              {errors.password && <FieldError>{errors.password.join(' ')}</FieldError>}
+            </Field>
+          </FieldGroup>
+        </form>
+        <DialogFooter>
+          <Button variant='outline' onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type='submit' form='edit-user-form' disabled={save.isPending}>
+            {save.isPending && <Spinner />}
+            {t('common.save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

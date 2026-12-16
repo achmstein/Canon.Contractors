@@ -1,0 +1,88 @@
+using Canon.Contractors.Domain.Sites;
+
+namespace Canon.Contractors.Application.Sites;
+
+/// <summary>One stage's cheque, with its share and amount of the final invoice.</summary>
+public sealed record StagePaymentDto(
+    int Stage,
+    decimal Share,
+    decimal Amount,
+    PaymentStatus Status,
+    DateOnly? RequestedOn,
+    DateOnly? PaidOn,
+    string? ChequeNumber,
+    int? DaysWaiting);
+
+public sealed record SiteDto
+{
+    public required Guid Id { get; init; }
+    public required Guid ContractorId { get; init; }
+    public required string ContractorName { get; init; } = "";
+    public required Guid? EngineerId { get; init; }
+    public required string? EngineerName { get; init; }
+    public required string Name { get; init; } = "";
+    public required string ContractNumber { get; init; } = "";
+    public required decimal? FinalInvoice { get; init; }
+    public required decimal LeadGlass { get; init; }
+    public required decimal AcUnits { get; init; }
+    public required bool IsDelivered { get; init; }
+    public required EpoxySupply EpoxySupply { get; init; }
+    public required decimal? EpoxyQuantity { get; init; }
+    public required string? Notes { get; init; }
+    public required int Version { get; init; }
+
+    /// <summary>What the contractor is paid in all: the final invoice.</summary>
+    public required decimal Total { get; init; }
+    public required decimal Paid { get; init; }
+    /// <summary>Cheques asked for and not issued yet.</summary>
+    public required decimal Requested { get; init; }
+    /// <summary>Stages whose cheque has not been asked for.</summary>
+    public required decimal NotRequested { get; init; }
+    public required decimal Remaining { get; init; }
+    /// <summary>The highest stage paid, e.g. 80.</summary>
+    public required int? PaidStage { get; init; }
+    /// <summary>The first stage not paid yet: the one to act on.</summary>
+    public required int? NextStage { get; init; }
+    public required SitePhase Phase { get; init; }
+    public required DateOnly? LastPaidOn { get; init; }
+    public required int? DaysSinceLastPayment { get; init; }
+    public required IReadOnlyList<SiteAlert> Alerts { get; init; } = [];
+    public required IReadOnlyList<StagePaymentDto> Payments { get; init; } = [];
+
+    public static SiteDto From(SiteView view)
+    {
+        var (s, m) = (view.Site, view.Metrics);
+        return new SiteDto
+        {
+            Id = s.Id,
+            ContractorId = s.ContractorId,
+            ContractorName = s.Contractor.Name,
+            EngineerId = s.EngineerId,
+            EngineerName = s.Engineer?.Name,
+            Name = s.Name,
+            ContractNumber = s.ContractNumber,
+            FinalInvoice = s.FinalInvoice,
+            LeadGlass = s.LeadGlass,
+            AcUnits = s.AcUnits,
+            IsDelivered = s.IsDelivered,
+            EpoxySupply = s.EpoxySupply,
+            EpoxyQuantity = s.EpoxyQuantity,
+            Notes = s.Notes,
+            Version = s.Version,
+            Total = m.Total,
+            Paid = m.Paid,
+            Requested = m.Requested,
+            NotRequested = m.NotRequested,
+            Remaining = m.Remaining,
+            PaidStage = m.PaidStage is { } p ? (int)p : null,
+            NextStage = m.NextStage is { } n ? (int)n : null,
+            Phase = m.Phase,
+            LastPaidOn = m.LastPaidOn,
+            DaysSinceLastPayment = m.DaysSinceLastPayment,
+            Alerts = m.Alerts,
+            Payments = m.Tranches
+                .Select(t => new StagePaymentDto((int)t.Stage, t.Share, t.Amount, t.Status, t.RequestedOn, t.PaidOn, t.ChequeNumber, t.DaysWaiting))
+                .ToList(),
+        };
+    }
+}

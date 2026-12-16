@@ -1,0 +1,30 @@
+using Canon.Contractors.Domain.Sites;
+
+namespace Canon.Contractors.Domain.Settings;
+
+public class SystemSettings
+{
+    public const int SingletonId = 1;
+
+    public int Id { get; set; } = SingletonId;
+    /// <summary>A site with no cheque requested and none paid for this many days needs a follow-up.</summary>
+    public int NoProgressDays { get; set; } = 90;
+    /// <summary>A requested cheque not issued after this many days is overdue.</summary>
+    public int ChequeOverdueDays { get; set; } = 30;
+    public decimal Share60 { get; set; } = 0.6m;
+    public decimal Share80 { get; set; } = 0.2m;
+    public decimal Share90 { get; set; } = 0.1m;
+    public decimal Share100 { get; set; } = 0.1m;
+    public string EpoxyItemName { get; set; } = "ايبوكسي";
+    public string EpoxyUnit { get; set; } = "كجم";
+    public decimal EpoxyMinimum { get; set; }
+
+    public decimal ShareFor(Stage stage) => stage switch
+    {
+        Stage.S60 => Share60,
+        Stage.S80 => Share80,
+        Stage.S90 => Share90,
+        Stage.S100 => Share100,
+        _ => throw new ArgumentOutOfRangeException(nameof(stage)),
+    };
+}

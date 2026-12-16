@@ -1,0 +1,336 @@
+{
+  "app": {
+    "name": "Contractors"
+  },
+  "nav": {
+    "dashboard": "Home",
+    "sites": "Sites",
+    "contractors": "Contractors",
+    "epoxy": "Epoxy",
+    "settings": "Settings",
+    "main": "Main menu",
+    "guide": "How it works"
+  },
+  "common": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "cancel": "Cancel",
+    "choose": "Choose",
+    "continue": "Continue",
+    "date": "Date",
+    "delete": "Delete",
+    "edit": "Edit",
+    "export": "Export Excel",
+    "more": "More",
+    "no": "No",
+    "yes": "Yes",
+    "none": "None",
+    "pickDate": "Pick a date",
+    "save": "Save",
+    "saved": "Saved",
+    "search": "Search"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signOutConfirm": "Sign out now?",
+    "userName": "User name",
+    "password": "Password",
+    "changePassword": "Change password",
+    "mustChangePassword": "Choose your own password before you start.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordRule": "At least 8 characters, with a digit.",
+    "passwordsDiffer": "The passwords don't match.",
+    "passwordChanged": "Password changed"
+  },
+  "money": {
+    "finalInvoice": "Final invoice",
+    "acUnits": "A/C units",
+    "leadGlass": "Lead glass",
+    "paid": "Paid",
+    "remaining": "Left to pay",
+    "requested": "Awaiting cheque",
+    "notRequested": "Not requested yet",
+    "ofTotal": "of {{total}}"
+  },
+  "sites": {
+    "site": "Site",
+    "contractor": "Contractor",
+    "engineer": "Engineer",
+    "alert": "Alert",
+    "progress": "Paid up to",
+    "contract": "Contract",
+    "contractNumber": "Contract no.",
+    "notes": "Notes",
+    "amounts": "Amounts",
+    "new": "New site",
+    "edit": "Edit site",
+    "none": "No sites",
+    "count": "{{count}} sites",
+    "searchHint": "Site name or contract no.",
+    "allContractors": "All contractors",
+    "allAlerts": "All alerts",
+    "payments": "Payments",
+    "history": "History",
+    "noHistory": "No changes yet",
+    "days": "{{count}} days",
+    "deleteTitle": "Delete site",
+    "deleteConfirm": "“{{name}}” will be deleted for good. Continue?",
+    "deleted": "Site deleted",
+    "view": "View",
+    "views": {
+      "all": "All",
+      "waiting": "Awaiting cheque",
+      "followUp": "Needs follow-up",
+      "completed": "Settled"
+    },
+    "next": "Next step",
+    "delivered": "Delivered",
+    "deliveredHint": "The site was handed over to the client. Separate from payments.",
+    "lastPaid": "Last paid {{date}}"
+  },
+  "alert": {
+    "Duplicate": "Duplicate",
+    "MissingInvoice": "No final invoice",
+    "EpoxyQuantityMissing": "Epoxy quantity missing",
+    "ChequeOverdue": "Cheque overdue",
+    "NoProgress": "Needs follow-up"
+  },
+  "epoxySupply": {
+    "None": "None",
+    "OnUs": "By us",
+    "OnContractor": "By contractor"
+  },
+  "epoxyState": {
+    "Available": "Available",
+    "Low": "Low",
+    "Empty": "Empty",
+    "Shortage": "Shortage"
+  },
+  "epoxy": {
+    "supply": "Supply",
+    "quantity": "Quantity",
+    "received": "Received",
+    "used": "Used",
+    "balance": "Balance",
+    "state": "Stock",
+    "receipts": "Receipts",
+    "noReceipts": "No receipts yet",
+    "receive": "Add receipt",
+    "onUsSites": "Sites we supply",
+    "negativeHint": "A negative quantity records an adjustment or return."
+  },
+  "dashboard": {
+    "allClear": "All clear.",
+    "sites": "Sites",
+    "delivered": "Delivered",
+    "byStage": "By stage",
+    "tranche": "{{stage}}% stage",
+    "remaining": "Left to pay contractors",
+    "ofTotal": "of {{total}} in final invoices · {{count}} sites",
+    "waiting": "Cheques awaited",
+    "waitingHint": "Requested and not yet issued, oldest first",
+    "waitingNone": "No cheques awaited.",
+    "followUp": "Needs follow-up",
+    "followUpHint": "Sites with no cheque requested or paid for a while",
+    "recent": "Recently paid",
+    "byContractor": "Left to pay, by contractor",
+    "byContractorHint": "Largest first",
+    "completed": "Settled",
+    "paidThisMonth": "Paid this month",
+    "followUpCount": "{{count}} need follow-up",
+    "daysAgo": "{{count}} days ago",
+    "today": "today",
+    "seeAll": "See all"
+  },
+  "contractors": {
+    "new": "New contractor",
+    "edit": "Edit contractor",
+    "name": "Name",
+    "alias": "Known as",
+    "phone": "Phone",
+    "none": "No contractors",
+    "statement": "Statement"
+  },
+  "engineers": {
+    "new": "New engineer",
+    "edit": "Edit engineer",
+    "name": "Name"
+  },
+  "settings": {
+    "general": "General",
+    "engineers": "Engineers",
+    "users": "Users",
+    "payments": "Payment plan",
+    "sharesHint": "Each stage's share of the final invoice.",
+    "sharesTotal": "Total {{total}}% — must be 100%",
+    "itemName": "Item",
+    "unit": "Unit",
+    "minimum": "Reorder level",
+    "minimumHint": "Warns when the balance reaches it.",
+    "language": "Language",
+    "appearance": "Appearance",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "noProgress": "Follow up a site after (days)",
+    "noProgressHint": "If no cheque is requested or paid for this long, the site shows under \"Needs follow-up\".",
+    "chequeOverdue": "A cheque is overdue after (days)",
+    "chequeOverdueHint": "Counted from the day the cheque was requested."
+  },
+  "users": {
+    "new": "New user",
+    "displayName": "Name",
+    "role": "Role",
+    "firstPassword": "Temporary password",
+    "firstPasswordHint": "They change it when they first sign in.",
+    "created": "User created",
+    "locked": "Locked out",
+    "resetPassword": "New password",
+    "resetHint": "Leave empty to keep the current one"
+  },
+  "role": {
+    "Admin": "Administrator",
+    "Editor": "Editor",
+    "Viewer": "Viewer"
+  },
+  "roleHint": {
+    "Admin": "Everything, including users and settings.",
+    "Editor": "Adds and edits sites and payments.",
+    "Viewer": "Reads only."
+  },
+  "history": {
+    "Created": "Created",
+    "Updated": "Updated",
+    "Deleted": "Deleted",
+    "Imported": "Imported",
+    "system": "System"
+  },
+  "fields": {
+    "Name": "Name",
+    "ContractNumber": "Contract no.",
+    "ContractorId": "Contractor",
+    "EngineerId": "Engineer",
+    "LeadGlass": "Lead glass",
+    "AcUnits": "A/C units",
+    "FinalInvoice": "Final invoice",
+    "IsDelivered": "Delivered",
+    "EpoxySupply": "Epoxy supply",
+    "EpoxyQuantity": "Epoxy quantity",
+    "Notes": "Notes",
+    "payment": {
+      "Status": "status",
+      "RequestedOn": "requested on",
+      "PaidOn": "paid on",
+      "ChequeNumber": "cheque number"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "forbidden": "You aren't allowed to do that.",
+    "goBack": "Go back",
+    "backToHome": "Home",
+    "401": {
+      "title": "401",
+      "heading": "Sign in needed",
+      "description": "Sign in to continue."
+    },
+    "403": {
+      "title": "403",
+      "heading": "Not allowed",
+      "description": "This page is outside your role."
+    },
+    "404": {
+      "title": "404",
+      "heading": "Page not found",
+      "description": "The link may be wrong, or the page moved."
+    },
+    "500": {
+      "title": "500",
+      "heading": "Something went wrong",
+      "description": "Try again in a moment."
+    }
+  },
+  "components": {
+    "appTitle": {
+      "toggleSidebar": "Menu"
+    }
+  },
+  "download": {
+    "preparing": "Preparing…",
+    "progress": "Downloading…",
+    "done": "Downloaded",
+    "failed": "Download failed",
+    "cancelled": "Download cancelled"
+  },
+  "phase": {
+    "NotStarted": "Not started",
+    "InProgress": "In progress",
+    "AwaitingCheque": "Awaiting cheque",
+    "Completed": "Settled"
+  },
+  "payment": {
+    "NotRequested": "Not requested",
+    "Requested": "Requested",
+    "Paid": "Paid"
+  },
+  "next": {
+    "request": "Request {{stage}}% cheque",
+    "waiting": "Awaiting {{stage}}% cheque",
+    "done": "Settled",
+    "label": "Next step"
+  },
+  "cheque": {
+    "request": "Request cheque",
+    "pay": "Record payment",
+    "payDirect": "Paid without a request?",
+    "undo": "Undo",
+    "requestedOn": "Requested {{date}}",
+    "paidOn": "Paid {{date}}",
+    "waitingDays": "waiting {{count}} days",
+    "after": "After {{stage}}% is paid",
+    "requestTitle": "Request the {{stage}}% cheque",
+    "payTitle": "Record the {{stage}}% cheque",
+    "requestHint": "Note that you asked for the cheque. It stays \"awaiting cheque\" until you record it paid.",
+    "payHint": "Record that the cheque was issued. Its amount counts as paid.",
+    "date": "Date",
+    "number": "Cheque number",
+    "optional": "optional",
+    "undoTitle": "Undo the {{stage}}% step",
+    "undoPaid": "The payment is removed and the cheque goes back to awaiting.",
+    "undoRequested": "The cheque request is removed.",
+    "requested": "Cheque request recorded",
+    "paid": "Payment recorded",
+    "undone": "Step undone",
+    "howTo": "Each stage has its own cheque, in order: request it when the site reaches the stage, then record it when it is issued.",
+    "noAmount": "Amount shows once the final invoice is added",
+    "number_short": "Cheque {{number}}"
+  },
+  "guide": {
+    "title": "How it works",
+    "intro": "The app follows what each contractor is owed: every site has a final invoice, paid in four stages in order, one cheque per stage.",
+    "s1t": "Add the site",
+    "s1": "From Sites → New site: pick the contractor, then enter the site name, contract number and final invoice.",
+    "s2t": "Request the cheque",
+    "s2": "When the site reaches a stage (60%, say), open it and press Request cheque. The stage is now awaiting its cheque.",
+    "s3t": "Record the payment",
+    "s3": "When the cheque is issued, press Record payment and enter its date and number. The stage is paid and the next one opens.",
+    "s4t": "Follow up from the dashboard",
+    "s4": "The dashboard lists cheques awaited (oldest first) and sites that need a follow-up. Tap any of them to open the site.",
+    "termsTitle": "What the words mean",
+    "tPaid": "Paid: the cheque was issued.",
+    "tRequested": "Awaiting cheque: requested, not yet issued.",
+    "tNotRequested": "Not requested yet: the site has not reached that stage.",
+    "tRemaining": "Left to pay: the final invoice minus what was paid.",
+    "tOverdue": "Cheque overdue: requested more than {{days}} days ago and not issued.",
+    "tFollowUp": "Needs follow-up: no cheque requested or paid for more than {{days}} days.",
+    "tips": "Tips",
+    "tip1": "Made a mistake? Open the site and press Undo on the latest stage.",
+    "tip2": "Every change is kept in the site's History: who did what, and when.",
+    "tip3": "Export gives the old sheet's layout: the paid date under each stage, and in red the request date."
+  }
+}

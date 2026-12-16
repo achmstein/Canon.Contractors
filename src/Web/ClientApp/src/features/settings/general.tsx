@@ -1,0 +1,143 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { type SettingsDto, UpdateSettingsCommand } from '@/web-api-client'
+import { settingsApi } from '@/lib/api'
+import { useRefresh, useSettings } from '@/lib/queries'
+import { useIsAdmin } from '@/stores/auth-store'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Spinner } from '@/components/ui/spinner'
+
+export function General() {
+  const settings = useSettings()
+  if (!settings.data) return <Skeleton className='h-96' />
+  return <GeneralForm key={JSON.stringify(settings.data)} settings={settings.data} />
+}
+
+const pct = (v: number) => String(Math.round(v * 1000) / 10)
+
+function GeneralForm({ settings }: { settings: SettingsDto }) {
+  const { t } = useTranslation()
+  const isAdmin = useIsAdmin()
+  const refresh = useRefresh()
+  const [noProgress, setNoProgress] = useState(String(settings.noProgressDays))
+  const [overdue, setOverdue] = useState(String(settings.chequeOverdueDays))
+  const [shares, setShares] = useState([settings.share60, settings.share80, settings.share90, settings.share100].map(pct))
+  const [item, setItem] = useState(settings.epoxyItemName)
+  const [unit, setUnit] = useState(settings.epoxyUnit)
+  const [minimum, setMinimum] = useState(String(settings.epoxyMinimum))
+  const total = shares.reduce((a, s) => a + (Number(s) || 0), 0)
+
+  const save = useMutation({
+    mutationFn: () =>
+      settingsApi.updateSettings(
+        new UpdateSettingsCommand({
+          noProgressDays: Number(noProgress),
+          chequeOverdueDays: Number(overdue),
+          share60: Number(shares[0]) / 100,
+          share80: Number(shares[1]) / 100,
+          share90: Number(shares[2]) / 100,
+          share100: Number(shares[3]) / 100,
+          epoxyItemName: item,
+          epoxyUnit: unit,
+          epoxyMinimum: Number(minimum),
+        })
+      ),
+    onSuccess: () => {
+      toast.success(t('common.saved'))
+      refresh()
+    },
+  })
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        save.mutate()
+      }}
+      className='grid gap-4 lg:grid-cols-2'
+    >
+      <fieldset disabled={!isAdmin} className='contents'>
+        <Card>
+          <CardHeader>
+            <CardTitle className='text-base'>{t('settings.payments')}</CardTitle>
+            <CardDescription>{t('settings.sharesHint')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup className='gap-4'>
+              <div className='grid grid-cols-4 gap-2'>
+                {[60, 80, 90, 100].map((stage, i) => (
+                  <Field key={stage}>
+                    <FieldLabel htmlFor={`share${stage}`}>{stage}%</FieldLabel>
+                    <Input
+                      id={`share${stage}`}
+                      type='number'
+                      inputMode='decimal'
+                      min={0}
+                      max={100}
+                      step='any'
+                      value={shares[i]}
+                      onChange={(e) => setShares((s) => s.map((v, j) => (j === i ? e.target.value : v)))}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <p className={total === 100 ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'}>
+                {t('settings.sharesTotal', { total })}
+              </p>
+              <Field>
+                <FieldLabel htmlFor='overdue'>{t('settings.chequeOverdue')}</FieldLabel>
+                <Input id='overdue' type='number' min={1} className='w-32' readOnly={!isAdmin} value={overdue} onChange={(e) => setOverdue(e.target.value)} />
+                <FieldDescription>{t('settings.chequeOverdueHint')}</FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='noProgress'>{t('settings.noProgress')}</FieldLabel>
+                <Input id='noProgress' type='number' min={1} className='w-32' readOnly={!isAdmin} value={noProgress} onChange={(e) => setNoProgress(e.target.value)} />
+                <FieldDescription>{t('settings.noProgressHint')}</FieldDescription>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='text-base'>{t('nav.epoxy')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup className='gap-4'>
+              <div className='grid grid-cols-2 gap-2'>
+                <Field>
+                  <FieldLabel htmlFor='item'>{t('settings.itemName')}</FieldLabel>
+                  <Input id='item' value={item} onChange={(e) => setItem(e.target.value)} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor='unit'>{t('settings.unit')}</FieldLabel>
+                  <Input id='unit' value={unit} onChange={(e) => setUnit(e.target.value)} />
+                </Field>
+              </div>
+              <Field>
+                <FieldLabel htmlFor='minimum'>{t('settings.minimum')}</FieldLabel>
+                <Input id='minimum' type='number' min={0} step='any' className='w-32' value={minimum} onChange={(e) => setMinimum(e.target.value)} />
+                <FieldDescription>{t('settings.minimumHint')}</FieldDescription>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      </fieldset>
+
+      {isAdmin && (
+        <div className='lg:col-span-2'>
+          <Button type='submit' disabled={save.isPending || total !== 100} className='w-full sm:w-auto'>
+            {save.isPending && <Spinner />}
+            {t('common.save')}
+          </Button>
+        </div>
+      )}
+    </form>
+  )
+}

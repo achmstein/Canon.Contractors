@@ -1,0 +1,164 @@
+using Canon.Contractors.Application.Common;
+using Canon.Contractors.Application.Common.Exceptions;
+using Canon.Contractors.Application.Common.Interfaces;
+using Canon.Contractors.Application.Common.Security;
+using Canon.Contractors.Domain.Sites;
+
+namespace Canon.Contractors.Application.Sites.Commands;
+
+public abstract record SiteFields
+{
+    public Guid ContractorId { get; init; }
+    public Guid? EngineerId { get; init; }
+    public string Name { get; init; } = "";
+    public string? ContractNumber { get; init; }
+    public decimal LeadGlass { get; init; }
+    public decimal AcUnits { get; init; }
+    public decimal? FinalInvoice { get; init; }
+    public bool IsDelivered { get; init; }
+    public EpoxySupply EpoxySupply { get; init; }
+    public decimal? EpoxyQuantity { get; init; }
+    public string? Notes { get; init; }
+
+    internal void ApplyTo(Site site)
+    {
+        site.ContractorId = ContractorId;
+        site.EngineerId = EngineerId;
+        site.Name = Text.Clean(Name)!;
+        site.ContractNumber = Text.Clean(ContractNumber) ?? "";
+        site.LeadGlass = LeadGlass;
+        site.AcUnits = AcUnits;
+        site.FinalInvoice = FinalInvoice;
+        site.IsDelivered = IsDelivered;
+        site.SetEpoxy(EpoxySupply, EpoxyQuantity);
+        site.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
+    }
+}
+
+public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
+{
+    public SiteFieldsValidator(IApplicationDbContext db)
+    {
+        RuleFor(x => x.Name).NotEmpty().WithMessage("اكتب اسم الموقع").MaximumLength(300);
+        RuleFor(x => x.ContractNumber).MaximumLength(100);
+        RuleFor(x => x.ContractorId)
+            .MustAsync((id, ct) => db.Contractors.AnyAsync(c => c.Id == id, ct))
+            .WithMessage("اختار المقاول");
+        RuleFor(x => x.EngineerId)
+            .MustAsync((id, ct) => db.Engineers.AnyAsync(e => e.Id == id, ct))
+            .When(x => x.EngineerId is not null)
+            .WithMessage("المهندس مش موجود");
+        RuleFor(x => x.FinalInvoice).GreaterThanOrEqualTo(0).When(x => x.FinalInvoice is not null);
+        RuleFor(x => x.LeadGlass).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.AcUnits).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.EpoxyQuantity).GreaterThanOrEqualTo(0).When(x => x.EpoxyQuantity is not null);
+        RuleFor(x => x.Notes).MaximumLength(2000);
+    }
+}
+
+[Authorize(Roles = Roles.Editors)]
+public record CreateSiteCommand : SiteFields, IRequest<Guid>;
+
+public class CreateSiteCommandValidator(IApplicationDbContext db) : SiteFieldsValidator<CreateSiteCommand>(db);
+
+public class CreateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<CreateSiteCommand, Guid>
+{
+    public async Task<Guid> Handle(CreateSiteCommand request, CancellationToken cancellationToken)
+    {
+        var orders = await db.Sites.Where(s => s.ContractorId == request.ContractorId).Select(s => s.SortOrder).ToListAsync(cancellationToken);
+        var site = new Site { SortOrder = orders.Count == 0 ? 1 : orders.Max() + 1 };
+        request.ApplyTo(site);
+        db.Sites.Add(site);
+        await db.SaveChangesAsync(cancellationToken);
+        return site.Id;
+    }
+}
+
+[Authorize(Roles = Roles.Editors)]
+public record UpdateSiteCommand : SiteFields, IRequest
+{
+    public Guid Id { get; init; }
+    public int Version { get; init; }
+}
+
+public class UpdateSiteCommandValidator(IApplicationDbContext db) : SiteFieldsValidator<UpdateSiteCommand>(db);
+
+public class UpdateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<UpdateSiteCommand>
+{
+    public async Task Handle(UpdateSiteCommand request, CancellationToken cancellationToken)
+    {
+        var site = await SiteLoader.ForUpdate(db, request.Id, request.Version, cancellationToken);
+        request.ApplyTo(site);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}
+
+public enum PaymentAction
+{
+    /// <summary>Ask for the stage's cheque.</summary>
+    Request,
+    /// <summary>The stage's cheque was issued: the stage is paid.</summary>
+    Pay,
+    /// <summary>Take back the stage's last step, to fix a mistake.</summary>
+    Undo,
+}
+
+/// <summary>Move one stage's cheque forward (request, pay) or one step back (undo).</summary>
+[Authorize(Roles = Roles.Editors)]
+public record UpdatePaymentCommand(Guid Id, int Stage, PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version) : IRequest;
+
+public class UpdatePaymentCommandValidator : AbstractValidator<UpdatePaymentCommand>
+{
+    public UpdatePaymentCommandValidator(TimeProvider clock)
+    {
+        RuleFor(x => x.Stage).Must(s => Enum.IsDefined(typeof(Stage), s)).WithMessage("مرحلة غير معروفة");
+        RuleFor(x => x.Action).IsInEnum();
+        RuleFor(x => x.On)
+            .Must(d => d <= DateOnly.FromDateTime(clock.GetLocalNow().DateTime))
+            .When(x => x.On is not null)
+            .WithMessage("التاريخ في المستقبل");
+        RuleFor(x => x.ChequeNumber).MaximumLength(100);
+    }
+}
+
+public class UpdatePaymentCommandHandler(IApplicationDbContext db, SiteViews views) : IRequestHandler<UpdatePaymentCommand>
+{
+    public async Task Handle(UpdatePaymentCommand request, CancellationToken cancellationToken)
+    {
+        var site = await SiteLoader.ForUpdate(db, request.Id, request.Version, cancellationToken);
+        var stage = (Stage)request.Stage;
+        var on = request.On ?? views.Today;
+        switch (request.Action)
+        {
+            case PaymentAction.Request: site.RequestCheque(stage, on); break;
+            case PaymentAction.Pay: site.RecordPayment(stage, on, Text.Clean(request.ChequeNumber)); break;
+            case PaymentAction.Undo: site.Undo(stage); break;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}
+
+[Authorize(Roles = Roles.Admin)]
+public record DeleteSiteCommand(Guid Id) : IRequest;
+
+public class DeleteSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<DeleteSiteCommand>
+{
+    public async Task Handle(DeleteSiteCommand request, CancellationToken cancellationToken)
+    {
+        var site = await db.Sites.FindAsync([request.Id], cancellationToken)
+                   ?? throw new NotFoundException(nameof(Site), request.Id);
+        db.Sites.Remove(site);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}
+
+internal static class SiteLoader
+{
+    public static async Task<Site> ForUpdate(IApplicationDbContext db, Guid id, int version, CancellationToken ct)
+    {
+        var site = await db.Sites.FindAsync([id], ct) ?? throw new NotFoundException(nameof(Site), id);
+        if (site.Version != version)
+            throw new ConflictException("Stale", "الموقع ده اتعدل من مستخدم تاني. حدّث وجرب تاني.");
+        return site;
+    }
+}
