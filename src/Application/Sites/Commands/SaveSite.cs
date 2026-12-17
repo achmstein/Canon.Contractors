@@ -49,11 +49,11 @@ public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
         RuleFor(x => x.ContractNumber).MaximumLength(100);
         RuleFor(x => x.ContractorId)
             .MustAsync((id, ct) => db.Contractors.AnyAsync(c => c.Id == id, ct))
-            .WithMessage("اختار المقاول");
+            .WithMessage("اختر المقاول");
         RuleFor(x => x.EngineerId)
             .MustAsync((id, ct) => db.Engineers.AnyAsync(e => e.Id == id, ct))
             .When(x => x.EngineerId is not null)
-            .WithMessage("المهندس مش موجود");
+            .WithMessage("المهندس غير موجود");
         RuleFor(x => x.FinalInvoice).GreaterThanOrEqualTo(0).When(x => x.FinalInvoice is not null);
         RuleFor(x => x.LeadGlass).GreaterThanOrEqualTo(0);
         RuleFor(x => x.AcUnits).GreaterThanOrEqualTo(0);
@@ -164,7 +164,7 @@ internal static class SiteLoader
     {
         var site = await db.Sites.FindAsync([id], ct) ?? throw new NotFoundException(nameof(Site), id);
         if (site.Version != version)
-            throw new ConflictException("Stale", "الموقع ده اتعدل من مستخدم تاني. حدّث وجرب تاني.");
+            throw new ConflictException("Stale", "عدّل مستخدم آخر هذا الموقع. حدّث الصفحة وحاول مرة أخرى.");
         return site;
     }
 }

@@ -68,14 +68,14 @@ public class IdentityService(UserManager<ApplicationUser> users) : IIdentityServ
 
     public static string Translate(IdentityError e) => e.Code switch
     {
-        "PasswordTooShort" => "كلمة السر لازم تكون 8 حروف على الأقل.",
-        "PasswordRequiresDigit" => "لازم فيها رقم.",
-        "PasswordRequiresLower" => "لازم فيها حرف إنجليزي صغير.",
-        "PasswordRequiresUpper" => "لازم فيها حرف إنجليزي كبير.",
-        "PasswordRequiresNonAlphanumeric" => "لازم فيها رمز.",
-        "PasswordMismatch" => "كلمة السر الحالية غلط.",
-        "DuplicateUserName" => "اسم المستخدم موجود قبل كده.",
-        "InvalidUserName" => "اسم المستخدم حروف إنجليزي وأرقام بس.",
+        "PasswordTooShort" => "يجب ألا تقل كلمة السر عن 8 أحرف.",
+        "PasswordRequiresDigit" => "يجب أن تحتوي على رقم.",
+        "PasswordRequiresLower" => "يجب أن تحتوي على حرف إنجليزي صغير.",
+        "PasswordRequiresUpper" => "يجب أن تحتوي على حرف إنجليزي كبير.",
+        "PasswordRequiresNonAlphanumeric" => "يجب أن تحتوي على رمز.",
+        "PasswordMismatch" => "كلمة السر الحالية غير صحيحة.",
+        "DuplicateUserName" => "اسم المستخدم مستخدم من قبل.",
+        "InvalidUserName" => "اسم المستخدم حروف إنجليزية وأرقام فقط.",
         _ => e.Description,
     };
 }

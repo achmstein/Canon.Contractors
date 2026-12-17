@@ -62,7 +62,7 @@ app.Use(async (context, next) =>
         && !context.Request.Path.StartsWithSegments("/api/account"))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        await context.Response.WriteAsJsonAsync(new { title = "غيّر كلمة السر الأول.", status = 403, code = "MustChangePassword" });
+        await context.Response.WriteAsJsonAsync(new { title = "غيّر كلمة السر أولًا.", status = 403, code = "MustChangePassword" });
         return;
     }
     await next();

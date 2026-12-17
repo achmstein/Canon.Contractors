@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as PrintRouteRouteImport } from './routes/_print/route'
 import { Route as authChangePasswordRouteImport } from './routes/(auth)/change-password'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as errors401RouteImport } from './routes/(errors)/401'
@@ -23,9 +24,14 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/sites'
 import { Route as AuthenticatedContractorsIndexRouteImport } from './routes/_authenticated/contractors/index'
 import { Route as AuthenticatedContractorsContractorIdRouteImport } from './routes/_authenticated/contractors/$contractorId'
+import { Route as PrintPrintChequeRequestRouteImport } from './routes/_print/print/cheque-request'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintRouteRoute = PrintRouteRouteImport.update({
+  id: '/_print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authChangePasswordRoute = authChangePasswordRouteImport.update({
@@ -95,6 +101,11 @@ const AuthenticatedContractorsContractorIdRoute =
     path: '/contractors/$contractorId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const PrintPrintChequeRequestRoute = PrintPrintChequeRequestRouteImport.update({
+  id: '/print/cheque-request',
+  path: '/print/cheque-request',
+  getParentRoute: () => PrintRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -109,9 +120,11 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
+  '/print/cheque-request': typeof PrintPrintChequeRequestRoute
   '/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof AuthenticatedIndexRoute
   '/change-password': typeof authChangePasswordRoute
   '/sign-in': typeof authSignInRoute
   '/401': typeof errors401Route
@@ -122,13 +135,14 @@ export interface FileRoutesByTo {
   '/guide': typeof AuthenticatedGuideRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/sites': typeof AuthenticatedSitesRoute
-  '/': typeof AuthenticatedIndexRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
+  '/print/cheque-request': typeof PrintPrintChequeRequestRoute
   '/contractors': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_print': typeof PrintRouteRouteWithChildren
   '/(auth)/change-password': typeof authChangePasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(errors)/401': typeof errors401Route
@@ -141,6 +155,7 @@ export interface FileRoutesById {
   '/_authenticated/sites': typeof AuthenticatedSitesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
+  '/_print/print/cheque-request': typeof PrintPrintChequeRequestRoute
   '/_authenticated/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRouteTypes {
@@ -158,9 +173,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sites'
     | '/contractors/$contractorId'
+    | '/print/cheque-request'
     | '/contractors/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/change-password'
     | '/sign-in'
     | '/401'
@@ -171,12 +188,13 @@ export interface FileRouteTypes {
     | '/guide'
     | '/settings'
     | '/sites'
-    | '/'
     | '/contractors/$contractorId'
+    | '/print/cheque-request'
     | '/contractors'
   id:
     | '__root__'
     | '/_authenticated'
+    | '/_print'
     | '/(auth)/change-password'
     | '/(auth)/sign-in'
     | '/(errors)/401'
@@ -189,11 +207,13 @@ export interface FileRouteTypes {
     | '/_authenticated/sites'
     | '/_authenticated/'
     | '/_authenticated/contractors/$contractorId'
+    | '/_print/print/cheque-request'
     | '/_authenticated/contractors/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  PrintRouteRoute: typeof PrintRouteRouteWithChildren
   authChangePasswordRoute: typeof authChangePasswordRoute
   authSignInRoute: typeof authSignInRoute
   errors401Route: typeof errors401Route
@@ -209,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_print': {
+      id: '/_print'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PrintRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/change-password': {
@@ -302,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContractorsContractorIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_print/print/cheque-request': {
+      id: '/_print/print/cheque-request'
+      path: '/print/cheque-request'
+      fullPath: '/print/cheque-request'
+      preLoaderRoute: typeof PrintPrintChequeRequestRouteImport
+      parentRoute: typeof PrintRouteRoute
+    }
   }
 }
 
@@ -329,8 +363,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PrintRouteRouteChildren {
+  PrintPrintChequeRequestRoute: typeof PrintPrintChequeRequestRoute
+}
+
+const PrintRouteRouteChildren: PrintRouteRouteChildren = {
+  PrintPrintChequeRequestRoute: PrintPrintChequeRequestRoute,
+}
+
+const PrintRouteRouteWithChildren = PrintRouteRoute._addFileChildren(
+  PrintRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  PrintRouteRoute: PrintRouteRouteWithChildren,
   authChangePasswordRoute: authChangePasswordRoute,
   authSignInRoute: authSignInRoute,
   errors401Route: errors401Route,

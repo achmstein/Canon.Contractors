@@ -39,7 +39,7 @@ public class EngineerFieldsValidator<T> : AbstractValidator<T> where T : Enginee
                 return !await db.Engineers.AnyAsync(e => e.Name == name && e.Id != id, ct);
             })
             .OverridePropertyName("name")
-            .WithMessage("الاسم موجود قبل كده");
+            .WithMessage("الاسم مستخدم من قبل");
     }
 }
 
@@ -91,7 +91,7 @@ public class DeleteEngineerCommandHandler(IApplicationDbContext db) : IRequestHa
         var entity = await db.Engineers.FindAsync([request.Id], cancellationToken)
                      ?? throw new NotFoundException(nameof(Engineer), request.Id);
         if (await db.Sites.AnyAsync(s => s.EngineerId == request.Id, cancellationToken))
-            throw new ConflictException("HasSites", "المهندس ليه مواقع. وقّفه بدل ما تمسحه.");
+            throw new ConflictException("HasSites", "للمهندس مواقع مسجلة. أوقفه بدلًا من حذفه.");
         db.Engineers.Remove(entity);
         await db.SaveChangesAsync(cancellationToken);
     }

@@ -43,7 +43,7 @@ public class ContractorFieldsValidator<T> : AbstractValidator<T> where T : Contr
                 return !await db.Contractors.AnyAsync(c => c.Name == name && c.Id != id, ct);
             })
             .OverridePropertyName("name")
-            .WithMessage("الاسم موجود قبل كده");
+            .WithMessage("الاسم مستخدم من قبل");
     }
 }
 
@@ -103,7 +103,7 @@ public class DeleteContractorCommandHandler(IApplicationDbContext db) : IRequest
         var entity = await db.Contractors.FindAsync([request.Id], cancellationToken)
                      ?? throw new NotFoundException(nameof(Contractor), request.Id);
         if (await db.Sites.AnyAsync(s => s.ContractorId == request.Id, cancellationToken))
-            throw new ConflictException("HasSites", "المقاول ليه مواقع. وقّفه بدل ما تمسحه.");
+            throw new ConflictException("HasSites", "للمقاول مواقع مسجلة. أوقفه بدلًا من حذفه.");
         db.Contractors.Remove(entity);
         await db.SaveChangesAsync(cancellationToken);
     }

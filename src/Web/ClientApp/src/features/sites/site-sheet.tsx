@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, Info, MoreHorizontal, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, Info, MoreHorizontal, Pencil, Printer, Trash2, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   PaymentAction,
@@ -210,6 +210,9 @@ function SiteFacts({ site }: { site: SiteDto }) {
 
 type Step = { stage: number; action: PaymentAction.Request | PaymentAction.Pay }
 
+/** The printable cheque request (طلب إصدار شيك) for one stage. It opens in its own tab. */
+const chequeRequestUrl = (siteId: string, stage: number) => `/print/cheque-request?site=${siteId}&stage=${stage}`
+
 /**
  * The four stages as a timeline, in order. Each stage's cheque is requested, then paid; only the
  * first unpaid stage can move, and only the latest step can be undone.
@@ -295,9 +298,9 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                   </div>
                 </div>
 
-                {canEdit && (
+                {(canEdit || requested || paid) && (
                   <div className='flex items-center gap-1'>
-                    {isCurrent && !requested && !blocked && (
+                    {canEdit && isCurrent && !requested && !blocked && (
                       <>
                         <Button
                           variant='link'
@@ -312,12 +315,24 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                         </Button>
                       </>
                     )}
-                    {isCurrent && requested && (
+                    {canEdit && isCurrent && requested && (
                       <Button size='sm' onClick={() => setStep({ stage: p.stage, action: PaymentAction.Pay })}>
                         {t('cheque.pay')}
                       </Button>
                     )}
-                    {latest?.stage === p.stage && (
+                    {(requested || paid) && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button asChild variant='ghost' size='icon' className='size-8'>
+                            <a href={chequeRequestUrl(site.id, p.stage)} target='_blank' rel='noreferrer' aria-label={t('cheque.print')}>
+                              <Printer />
+                            </a>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{t('cheque.print')}</TooltipContent>
+                      </Tooltip>
+                    )}
+                    {canEdit && latest?.stage === p.stage && (
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button variant='ghost' size='icon' className='size-8' aria-label={t('cheque.undo')} onClick={() => setUndoing(p)}>
@@ -396,7 +411,11 @@ function ChequeDialog({ site, step, onOpenChange }: { site: SiteDto; step: Step;
       { stage: step.stage, action: step.action, on, chequeNumber: pay ? number || undefined : undefined },
       {
         onSuccess: () => {
-          toast.success(pay ? t('cheque.paid') : t('cheque.requested'))
+          if (pay) toast.success(t('cheque.paid'))
+          else
+            toast.success(t('cheque.requested'), {
+              action: { label: t('cheque.print'), onClick: () => window.open(chequeRequestUrl(site.id, step.stage), '_blank') },
+            })
           onOpenChange(false)
         },
       }

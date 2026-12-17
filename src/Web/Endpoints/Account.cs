@@ -33,7 +33,7 @@ public class Account : IEndpointGroup
 
         var result = await signIn.PasswordSignInAsync(user, request.Password, isPersistent: true, lockoutOnFailure: true);
         if (result.IsLockedOut)
-            return TypedResults.Problem("الحساب اتقفل مؤقتًا بعد محاولات كتير. جرب بعد 15 دقيقة.", statusCode: StatusCodes.Status423Locked);
+            return TypedResults.Problem("أُغلق الحساب مؤقتًا بعد محاولات كثيرة. حاول بعد 15 دقيقة.", statusCode: StatusCodes.Status423Locked);
         if (!result.Succeeded) return Invalid();
 
         return TypedResults.Ok(await ToMe(user, users));
@@ -57,7 +57,7 @@ public class Account : IEndpointGroup
     {
         var user = await users.GetUserAsync(principal) ?? throw new UnauthorizedAccessException();
         if (request.NewPassword == request.CurrentPassword)
-            throw new ValidationException("newPassword", "اختار كلمة سر جديدة مختلفة عن الحالية.");
+            throw new ValidationException("newPassword", "اختر كلمة سر جديدة مختلفة عن الحالية.");
         IdentityService.Check(await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
         user.MustChangePassword = false;
         IdentityService.Check(await users.UpdateAsync(user));
@@ -66,7 +66,7 @@ public class Account : IEndpointGroup
     }
 
     private static ProblemHttpResult Invalid() =>
-        TypedResults.Problem("اسم المستخدم أو كلمة السر غلط.", statusCode: StatusCodes.Status401Unauthorized);
+        TypedResults.Problem("اسم المستخدم أو كلمة السر غير صحيحة.", statusCode: StatusCodes.Status401Unauthorized);
 
     private static async Task<MeDto> ToMe(ApplicationUser user, UserManager<ApplicationUser> users) =>
         new(user.Id, user.UserName!, user.DisplayName, (await users.GetRolesAsync(user)).FirstOrDefault() ?? Roles.Viewer, user.MustChangePassword);

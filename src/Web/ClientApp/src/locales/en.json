@@ -321,7 +321,8 @@
     "howTo": "Each stage has its own cheque, in order: 60% once the site is added, 80% when the site is handed over, 90% two months after 80% is paid, 100% once our money arrives from Japan.",
     "noAmount": "Amount shows once the final invoice is added",
     "number_short": "Cheque {{number}}",
-    "dueNow": "Due now"
+    "dueNow": "Due now",
+    "print": "Print cheque request"
   },
   "guide": {
     "title": "How it works",
@@ -329,7 +330,7 @@
     "s1t": "Add the site",
     "s1": "From Sites → New site: pick the contractor, then enter the site name, contract number and final invoice.",
     "s2t": "Request the cheque",
-    "s2": "Each stage falls due on its own condition: 60% as soon as the site is added, 80% when you mark it handed over, 90% two months after the 80% cheque is paid, and 100% once you record the money from Japan. When a stage is due, open the site and press Request cheque.",
+    "s2": "Each stage falls due on its own condition: 60% as soon as the site is added, 80% when you mark it handed over, 90% two months after the 80% cheque is paid, and 100% once you record the money from Japan. When a stage is due, open the site, press Request cheque, then print the cheque request form.",
     "s3t": "Record the payment",
     "s3": "When the cheque is issued, press Record payment and enter its date and number. The stage is paid and the next one opens.",
     "s4t": "Follow up from the dashboard",
@@ -351,5 +352,10 @@
     "NotDelivered": "Falls due when the site is handed over",
     "WaitingPeriod": "Falls due {{date}}, two months after 80% was paid",
     "FundsNotReceived": "Falls due when our money arrives from Japan"
+  },
+  "print": {
+    "print": "Print",
+    "notRequested": "This stage's cheque has not been requested yet.",
+    "close": "Close"
   }
 }

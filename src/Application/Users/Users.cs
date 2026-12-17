@@ -23,7 +23,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
     public CreateUserCommandValidator()
     {
         RuleFor(x => x.UserName).NotEmpty().MaximumLength(50)
-            .Matches("^[a-zA-Z0-9._-]+$").WithMessage("اسم المستخدم حروف إنجليزي وأرقام بس");
+            .Matches("^[a-zA-Z0-9._-]+$").WithMessage("اسم المستخدم حروف إنجليزية وأرقام فقط");
         RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Role).Must(r => Roles.All.Contains(r)).WithMessage("صلاحية غير معروفة");
         RuleFor(x => x.Password).NotEmpty();
@@ -53,7 +53,7 @@ public class UpdateUserCommandHandler(IIdentityService identity, IUser user) : I
     public Task Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         if (request.Id == user.Id && (!request.IsActive || request.Role != Roles.Admin))
-            throw new ConflictException("Self", "مينفعش توقف حسابك أو تشيل صلاحية المدير من نفسك.");
+            throw new ConflictException("Self", "لا يمكنك إيقاف حسابك أو إزالة صلاحية المدير عن نفسك.");
         return identity.UpdateUserAsync(request.Id, request.DisplayName.Trim(), request.Role, request.IsActive);
     }
 }

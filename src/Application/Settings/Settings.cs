@@ -65,12 +65,12 @@ public class UpdateSettingsCommandValidator : AbstractValidator<UpdateSettingsCo
         RuleFor(x => new[] { x.Share60, x.Share80, x.Share90, x.Share100 })
             .Must(s => s.All(v => v is >= 0 and <= 1))
             .OverridePropertyName("shares")
-            .WithMessage("كل نسبة بين 0 و 100%");
+            .WithMessage("يجب أن تكون كل نسبة بين 0 و100%");
         RuleFor(x => x.Share60 + x.Share80 + x.Share90 + x.Share100)
             .Equal(1m)
             .OverridePropertyName("shares")
-            .WithMessage("مجموع النسب لازم يبقى 100%");
-        RuleFor(x => x.WithholdingTaxRate).InclusiveBetween(0, 1).WithMessage("نسبة الضريبة بين 0 و 100%");
+            .WithMessage("يجب أن يكون مجموع النسب 100%");
+        RuleFor(x => x.WithholdingTaxRate).InclusiveBetween(0, 1).WithMessage("يجب أن تكون نسبة الضريبة بين 0 و100%");
         RuleFor(x => x.EpoxyItemName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.EpoxyUnit).NotEmpty().MaximumLength(20);
         RuleFor(x => x.EpoxyMinimum).GreaterThanOrEqualTo(0);

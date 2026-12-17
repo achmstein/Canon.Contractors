@@ -14,17 +14,17 @@ public sealed class SitesExcelExporter : ISitesExporter
     public static string AlertLabel(SiteAlert a) => a switch
     {
         SiteAlert.ChequeOverdue => "شيك متأخر",
-        SiteAlert.ChequeDue => "اطلب الشيك",
-        SiteAlert.NoProgress => "محتاج متابعة",
+        SiteAlert.ChequeDue => "شيك مستحق الطلب",
+        SiteAlert.NoProgress => "يحتاج متابعة",
         SiteAlert.MissingInvoice => "مستخلص ناقص",
         SiteAlert.Duplicate => "مكرر؟",
-        SiteAlert.EpoxyQuantityMissing => "حدد كمية الايبوكسى",
+        SiteAlert.EpoxyQuantityMissing => "حدد كمية الإيبوكسي",
         _ => a.ToString(),
     };
 
     public static string NextStep(SiteMetrics m) => m.Phase switch
     {
-        SitePhase.Completed => "خالص",
+        SitePhase.Completed => "مسدد",
         SitePhase.AwaitingCheque => $"في انتظار شيك {(int)m.Tranches.First(t => t.Status == PaymentStatus.Requested).Stage}%",
         _ => $"اطلب شيك {(int)m.NextStage!}%",
     };

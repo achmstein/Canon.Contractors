@@ -84,7 +84,7 @@ public class Site : BaseEntity
     {
         var payment = Payment(stage);
         if (payment.Status != PaymentStatus.NotRequested)
-            throw new DomainException("AlreadyRequested", $"شيك {(int)stage}% اتطلب قبل كده.");
+            throw new DomainException("AlreadyRequested", $"سبق طلب شيك {(int)stage}%.");
         EnsureEarlierStagesPaid(stage);
         EnsureDue(stage, on);
         payment.Request(on);
@@ -95,7 +95,7 @@ public class Site : BaseEntity
     {
         var payment = Payment(stage);
         if (payment.Status == PaymentStatus.Paid)
-            throw new DomainException("AlreadyPaid", $"دفعة {(int)stage}% اتصرفت قبل كده.");
+            throw new DomainException("AlreadyPaid", $"سبق صرف دفعة {(int)stage}%.");
         EnsureEarlierStagesPaid(stage);
         // A cheque already requested passed its condition then.
         if (payment.Status == PaymentStatus.NotRequested) EnsureDue(stage, on);
@@ -109,10 +109,10 @@ public class Site : BaseEntity
     {
         var payment = Payment(stage);
         if (payment.Status == PaymentStatus.NotRequested)
-            throw new DomainException("NothingToUndo", $"مفيش حاجة تترجع في دفعة {(int)stage}%.");
+            throw new DomainException("NothingToUndo", $"لا يوجد ما يُتراجع عنه في دفعة {(int)stage}%.");
         var later = Stages.Where(s => s > stage).FirstOrDefault(s => Payment(s).Status != PaymentStatus.NotRequested);
         if (later != default)
-            throw new DomainException("LaterStageStarted", $"ارجع دفعة {(int)later}% الأول.");
+            throw new DomainException("LaterStageStarted", $"تراجع عن دفعة {(int)later}% أولًا.");
         payment.StepBack();
     }
 
@@ -131,12 +131,12 @@ public class Site : BaseEntity
         switch (BlockerFor(stage, on))
         {
             case StageBlocker.NotDelivered:
-                throw new DomainException("NotDelivered", "دفعة 80% بتتصرف بعد تسليم الموقع. علّم إن الموقع اتسلم الأول.");
+                throw new DomainException("NotDelivered", "تستحق دفعة 80% بعد تسليم الموقع. حدّد أولًا أن الموقع سُلّم.");
             case StageBlocker.WaitingPeriod:
                 throw new DomainException("WaitingPeriod",
-                    $"دفعة 90% بتتصرف بعد {Stage90WaitMonths} شهر من صرف 80%، يعني من {DueOn(stage):yyyy/MM/dd}.");
+                    $"تستحق دفعة 90% في {DueOn(stage):yyyy/MM/dd}، بعد مرور شهرين على صرف 80%.");
             case StageBlocker.FundsNotReceived:
-                throw new DomainException("FundsNotReceived", "دفعة 100% بتتصرف لما فلوسنا توصل من اليابان. سجل تاريخ وصولها الأول.");
+                throw new DomainException("FundsNotReceived", "تستحق دفعة 100% عند استلام مستحقاتنا من اليابان. سجّل تاريخ الاستلام أولًا.");
         }
     }
 
@@ -144,6 +144,6 @@ public class Site : BaseEntity
     {
         var unpaid = Stages.Where(s => s < stage).FirstOrDefault(s => Payment(s).Status != PaymentStatus.Paid);
         if (unpaid != default)
-            throw new DomainException("EarlierStageUnpaid", $"دفعة {(int)unpaid}% لسه ما اتصرفتش. الدفعات بتتصرف بالترتيب.");
+            throw new DomainException("EarlierStageUnpaid", $"دفعة {(int)unpaid}% لم تُصرف بعد. تُصرف الدفعات بالترتيب.");
     }
 }

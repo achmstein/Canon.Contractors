@@ -19,7 +19,7 @@ public class ProblemDetailsExceptionHandler : IExceptionHandler
             },
             ConflictException ce => Conflict(ce.Message, ce.Code),
             DomainException de => Conflict(de.Message, de.Code),
-            DbUpdateConcurrencyException => Conflict("الموقع ده اتعدل من مستخدم تاني. حدّث وجرب تاني.", "Stale"),
+            DbUpdateConcurrencyException => Conflict("عدّل مستخدم آخر هذا الموقع. حدّث الصفحة وحاول مرة أخرى.", "Stale"),
             NotFoundException ne => new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Not found", Detail = ne.Message },
             UnauthorizedAccessException => new ProblemDetails { Status = StatusCodes.Status401Unauthorized, Title = "Unauthorized" },
             ForbiddenAccessException => new ProblemDetails { Status = StatusCodes.Status403Forbidden, Title = "Forbidden" },
