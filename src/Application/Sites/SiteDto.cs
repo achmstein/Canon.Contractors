@@ -26,6 +26,13 @@ public sealed record SiteDto
     public required string? EngineerName { get; init; }
     public required string Name { get; init; } = "";
     public required string ContractNumber { get; init; } = "";
+    public required string? Hospital { get; init; }
+    public required string? DeviceModel { get; init; }
+    public required string? DeviceSerial { get; init; }
+    public required DateOnly? InstalledOn { get; init; }
+    public required int? WarrantyMonths { get; init; }
+    public required string? InvoiceNumber { get; init; }
+    public required bool? VatIncluded { get; init; }
     public required decimal? FinalInvoice { get; init; }
     public required decimal LeadGlass { get; init; }
     public required decimal AcUnits { get; init; }
@@ -67,6 +74,13 @@ public sealed record SiteDto
             EngineerName = s.Engineer?.Name,
             Name = s.Name,
             ContractNumber = s.ContractNumber,
+            Hospital = s.Hospital,
+            DeviceModel = s.DeviceModel,
+            DeviceSerial = s.DeviceSerial,
+            InstalledOn = s.InstalledOn,
+            WarrantyMonths = s.WarrantyMonths,
+            InvoiceNumber = s.InvoiceNumber,
+            VatIncluded = s.VatIncluded,
             FinalInvoice = s.FinalInvoice,
             LeadGlass = s.LeadGlass,
             AcUnits = s.AcUnits,

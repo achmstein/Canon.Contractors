@@ -6,8 +6,8 @@ import { type ChequeRequest, type PreviousPayment, chequeCategories } from './ch
 /**
  * The company's cheque request (طلب إصدار شيك), laid out as the paper form accounts already
  * knows: one A4 page, always in Arabic, filled in from what the system holds. What the system
- * does not hold (invoice number, VAT, the government-payments part) is left blank for a pen,
- * and so are the signatures.
+ * does not hold (the government-payments part, and anything not entered on the site) is left
+ * blank for a pen, and so are the signatures.
  */
 
 const TAX_RATES = [0, 0.01, 0.03, 0.05]
@@ -148,12 +148,14 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
         <SectionTitle>مشتريات</SectionTitle>
         <div className='flex flex-col gap-[3.5mm] px-[5mm] py-[3.5mm]'>
           <div className='flex items-end gap-[4mm]'>
-            <Blank label='رقم الفاتورة :' className='flex-1' />
+            <Blank label='رقم الفاتورة :' className='flex-1' ltr>
+              {request.invoiceNumber}
+            </Blank>
             <span className='flex shrink-0 items-center gap-2'>
               <span className='font-bold'>نوع التعاقد :</span>
               <span className='flex items-center gap-2 border border-black px-1.5 py-0.5 paper-tiny'>
-                <Tick label='شامل ضريبة ق.م' />
-                <Tick label='غير شامل' />
+                <Tick on={request.vatIncluded === true} label='شامل ضريبة ق.م' />
+                <Tick on={request.vatIncluded === false} label='غير شامل' />
               </span>
             </span>
           </div>

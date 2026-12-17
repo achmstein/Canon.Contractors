@@ -1802,6 +1802,13 @@ export class CreateSiteCommand implements ICreateSiteCommand {
     engineerId?: string | undefined;
     name?: string;
     contractNumber?: string | undefined;
+    hospital?: string | undefined;
+    deviceModel?: string | undefined;
+    deviceSerial?: string | undefined;
+    installedOn?: string | undefined;
+    warrantyMonths?: number | undefined;
+    invoiceNumber?: string | undefined;
+    vatIncluded?: boolean | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -1832,6 +1839,13 @@ export class CreateSiteCommand implements ICreateSiteCommand {
             this.engineerId = _data["engineerId"];
             this.name = _data["name"];
             this.contractNumber = _data["contractNumber"];
+            this.hospital = _data["hospital"];
+            this.deviceModel = _data["deviceModel"];
+            this.deviceSerial = _data["deviceSerial"];
+            this.installedOn = _data["installedOn"];
+            this.warrantyMonths = _data["warrantyMonths"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.vatIncluded = _data["vatIncluded"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
@@ -1860,6 +1874,13 @@ export class CreateSiteCommand implements ICreateSiteCommand {
         data["engineerId"] = this.engineerId;
         data["name"] = this.name;
         data["contractNumber"] = this.contractNumber;
+        data["hospital"] = this.hospital;
+        data["deviceModel"] = this.deviceModel;
+        data["deviceSerial"] = this.deviceSerial;
+        data["installedOn"] = this.installedOn;
+        data["warrantyMonths"] = this.warrantyMonths;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["vatIncluded"] = this.vatIncluded;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
@@ -1877,6 +1898,13 @@ export interface ICreateSiteCommand {
     engineerId?: string | undefined;
     name?: string;
     contractNumber?: string | undefined;
+    hospital?: string | undefined;
+    deviceModel?: string | undefined;
+    deviceSerial?: string | undefined;
+    installedOn?: string | undefined;
+    warrantyMonths?: number | undefined;
+    invoiceNumber?: string | undefined;
+    vatIncluded?: boolean | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -2761,6 +2789,7 @@ export class SettingsDto implements ISettingsDto {
     withholdingTaxRate!: number;
     epoxyItemName!: string;
     epoxyUnit!: string;
+    epoxyPartNumber!: string;
     epoxyMinimum!: number;
 
     [key: string]: any;
@@ -2789,6 +2818,7 @@ export class SettingsDto implements ISettingsDto {
             this.withholdingTaxRate = _data["withholdingTaxRate"];
             this.epoxyItemName = _data["epoxyItemName"];
             this.epoxyUnit = _data["epoxyUnit"];
+            this.epoxyPartNumber = _data["epoxyPartNumber"];
             this.epoxyMinimum = _data["epoxyMinimum"];
         }
     }
@@ -2815,6 +2845,7 @@ export class SettingsDto implements ISettingsDto {
         data["withholdingTaxRate"] = this.withholdingTaxRate;
         data["epoxyItemName"] = this.epoxyItemName;
         data["epoxyUnit"] = this.epoxyUnit;
+        data["epoxyPartNumber"] = this.epoxyPartNumber;
         data["epoxyMinimum"] = this.epoxyMinimum;
         return data;
     }
@@ -2830,6 +2861,7 @@ export interface ISettingsDto {
     withholdingTaxRate: number;
     epoxyItemName: string;
     epoxyUnit: string;
+    epoxyPartNumber: string;
     epoxyMinimum: number;
 
     [key: string]: any;
@@ -2960,6 +2992,13 @@ export class SiteDto implements ISiteDto {
     engineerName!: string | undefined;
     name!: string;
     contractNumber!: string;
+    hospital!: string | undefined;
+    deviceModel!: string | undefined;
+    deviceSerial!: string | undefined;
+    installedOn!: string | undefined;
+    warrantyMonths!: number | undefined;
+    invoiceNumber!: string | undefined;
+    vatIncluded!: boolean | undefined;
     finalInvoice!: number | undefined;
     leadGlass!: number;
     acUnits!: number;
@@ -3010,6 +3049,13 @@ export class SiteDto implements ISiteDto {
             this.engineerName = _data["engineerName"];
             this.name = _data["name"];
             this.contractNumber = _data["contractNumber"];
+            this.hospital = _data["hospital"];
+            this.deviceModel = _data["deviceModel"];
+            this.deviceSerial = _data["deviceSerial"];
+            this.installedOn = _data["installedOn"];
+            this.warrantyMonths = _data["warrantyMonths"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.vatIncluded = _data["vatIncluded"];
             this.finalInvoice = _data["finalInvoice"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
@@ -3062,6 +3108,13 @@ export class SiteDto implements ISiteDto {
         data["engineerName"] = this.engineerName;
         data["name"] = this.name;
         data["contractNumber"] = this.contractNumber;
+        data["hospital"] = this.hospital;
+        data["deviceModel"] = this.deviceModel;
+        data["deviceSerial"] = this.deviceSerial;
+        data["installedOn"] = this.installedOn;
+        data["warrantyMonths"] = this.warrantyMonths;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["vatIncluded"] = this.vatIncluded;
         data["finalInvoice"] = this.finalInvoice;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
@@ -3103,6 +3156,13 @@ export interface ISiteDto {
     engineerName: string | undefined;
     name: string;
     contractNumber: string;
+    hospital: string | undefined;
+    deviceModel: string | undefined;
+    deviceSerial: string | undefined;
+    installedOn: string | undefined;
+    warrantyMonths: number | undefined;
+    invoiceNumber: string | undefined;
+    vatIncluded: boolean | undefined;
     finalInvoice: number | undefined;
     leadGlass: number;
     acUnits: number;
@@ -3580,6 +3640,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
     withholdingTaxRate!: number;
     epoxyItemName!: string;
     epoxyUnit!: string;
+    epoxyPartNumber!: string;
     epoxyMinimum!: number;
 
     [key: string]: any;
@@ -3608,6 +3669,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
             this.withholdingTaxRate = _data["withholdingTaxRate"];
             this.epoxyItemName = _data["epoxyItemName"];
             this.epoxyUnit = _data["epoxyUnit"];
+            this.epoxyPartNumber = _data["epoxyPartNumber"];
             this.epoxyMinimum = _data["epoxyMinimum"];
         }
     }
@@ -3634,6 +3696,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
         data["withholdingTaxRate"] = this.withholdingTaxRate;
         data["epoxyItemName"] = this.epoxyItemName;
         data["epoxyUnit"] = this.epoxyUnit;
+        data["epoxyPartNumber"] = this.epoxyPartNumber;
         data["epoxyMinimum"] = this.epoxyMinimum;
         return data;
     }
@@ -3649,6 +3712,7 @@ export interface IUpdateSettingsCommand {
     withholdingTaxRate: number;
     epoxyItemName: string;
     epoxyUnit: string;
+    epoxyPartNumber: string;
     epoxyMinimum: number;
 
     [key: string]: any;
@@ -3661,6 +3725,13 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
     engineerId?: string | undefined;
     name?: string;
     contractNumber?: string | undefined;
+    hospital?: string | undefined;
+    deviceModel?: string | undefined;
+    deviceSerial?: string | undefined;
+    installedOn?: string | undefined;
+    warrantyMonths?: number | undefined;
+    invoiceNumber?: string | undefined;
+    vatIncluded?: boolean | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -3693,6 +3764,13 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
             this.engineerId = _data["engineerId"];
             this.name = _data["name"];
             this.contractNumber = _data["contractNumber"];
+            this.hospital = _data["hospital"];
+            this.deviceModel = _data["deviceModel"];
+            this.deviceSerial = _data["deviceSerial"];
+            this.installedOn = _data["installedOn"];
+            this.warrantyMonths = _data["warrantyMonths"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.vatIncluded = _data["vatIncluded"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
@@ -3723,6 +3801,13 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
         data["engineerId"] = this.engineerId;
         data["name"] = this.name;
         data["contractNumber"] = this.contractNumber;
+        data["hospital"] = this.hospital;
+        data["deviceModel"] = this.deviceModel;
+        data["deviceSerial"] = this.deviceSerial;
+        data["installedOn"] = this.installedOn;
+        data["warrantyMonths"] = this.warrantyMonths;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["vatIncluded"] = this.vatIncluded;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
@@ -3742,6 +3827,13 @@ export interface IUpdateSiteCommand {
     engineerId?: string | undefined;
     name?: string;
     contractNumber?: string | undefined;
+    hospital?: string | undefined;
+    deviceModel?: string | undefined;
+    deviceSerial?: string | undefined;
+    installedOn?: string | undefined;
+    warrantyMonths?: number | undefined;
+    invoiceNumber?: string | undefined;
+    vatIncluded?: boolean | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;

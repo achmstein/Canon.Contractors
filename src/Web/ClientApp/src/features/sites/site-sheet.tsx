@@ -38,6 +38,7 @@ import { NextStep } from '@/components/next-step'
 import { DetailSheet, PropertyList } from '@/components/page'
 import { StageProgress } from '@/components/stage-progress'
 import { StatusBadge } from '@/components/status-badge'
+import { durationText, missingFor, siteDocumentUrl, siteDocuments } from '@/features/print/site-documents'
 import { SiteForm } from './site-form'
 
 /** One site over whatever page it was opened from (?site=<id>): its money, its four cheques, its history. */
@@ -138,10 +139,14 @@ export function SiteSheet() {
           <Tabs defaultValue='payments'>
             <TabsList>
               <TabsTrigger value='payments'>{t('sites.payments')}</TabsTrigger>
+              <TabsTrigger value='documents'>{t('sites.documents')}</TabsTrigger>
               <TabsTrigger value='history'>{t('sites.history')}</TabsTrigger>
             </TabsList>
             <TabsContent value='payments' className='pt-4'>
               <Payments site={site} canEdit={canEdit} />
+            </TabsContent>
+            <TabsContent value='documents' className='pt-4'>
+              <Documents site={site} />
             </TabsContent>
             <TabsContent value='history' className='pt-3'>
               <History id={site.id} />
@@ -191,7 +196,13 @@ function SiteFacts({ site }: { site: SiteDto }) {
       <PropertyList
         className='rounded-xl bg-muted/50 p-4'
         items={[
+          { label: t('sites.hospital'), value: site.hospital ?? undefined },
+          { label: t('sites.deviceModel'), value: site.deviceModel ?? undefined },
+          { label: t('sites.deviceSerial'), value: site.deviceSerial ?? undefined },
+          { label: t('sites.installedOn'), value: site.installedOn ? date(site.installedOn) : undefined },
+          { label: t('sites.warranty'), value: site.warrantyMonths ? durationText(site.warrantyMonths) : undefined },
           { label: t('money.finalInvoice'), value: site.finalInvoice != null ? money(site.finalInvoice) : undefined },
+          { label: t('sites.invoiceNumber'), value: site.invoiceNumber ?? undefined },
           { label: t('money.acUnits'), value: site.acUnits ? money(site.acUnits) : undefined },
           { label: t('money.leadGlass'), value: site.leadGlass ? money(site.leadGlass) : undefined },
           {
@@ -205,6 +216,38 @@ function SiteFacts({ site }: { site: SiteDto }) {
         ]}
       />
     </div>
+  )
+}
+
+/** The site's papers besides the cheque requests: each one prints once the site holds what it says. */
+function Documents({ site }: { site: SiteDto }) {
+  const { t } = useTranslation()
+  return (
+    <ul className='divide-y rounded-xl border'>
+      {siteDocuments.map((doc) => {
+        const missing = missingFor(doc, site)
+        return (
+          <li key={doc} className='flex items-center justify-between gap-3 p-3'>
+            <div className='min-w-0'>
+              <div className='text-sm font-medium'>{t(`documents.${doc}`)}</div>
+              <div className='text-xs text-muted-foreground'>
+                {missing.length
+                  ? t('documents.needs', { what: missing.map((m) => t(`documents.missing.${m}`)).join(' · ') })
+                  : t(`documents.${doc}Hint`)}
+              </div>
+            </div>
+            {missing.length === 0 && (
+              <Button variant='outline' size='sm' asChild>
+                <a href={siteDocumentUrl(site.id, doc)} target='_blank' rel='noreferrer'>
+                  <Printer />
+                  {t('documents.print')}
+                </a>
+              </Button>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

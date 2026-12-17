@@ -19,6 +19,9 @@ public class SystemSettings
     public decimal WithholdingTaxRate { get; set; } = 0.01m;
     public string EpoxyItemName { get; set; } = "ايبوكسي";
     public string EpoxyUnit { get; set; } = "كجم";
+
+    /// <summary>The store's part number for epoxy, printed on the store issue request.</summary>
+    public string EpoxyPartNumber { get; set; } = "1092";
     public decimal EpoxyMinimum { get; set; }
 
     public decimal ShareFor(Stage stage) => stage switch

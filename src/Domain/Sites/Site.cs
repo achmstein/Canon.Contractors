@@ -20,6 +20,21 @@ public class Site : BaseEntity
     public string Name { get; set; } = "";
     public string ContractNumber { get; set; } = "";
 
+    /// <summary>The hospital the device goes to: who letters and certificates are addressed to. The site name when empty.</summary>
+    public string? Hospital { get; set; }
+
+    /// <summary>The device installed on the site, e.g. AQUILION PRIME, and its serial number.</summary>
+    public string? DeviceModel { get; set; }
+    public string? DeviceSerial { get; set; }
+
+    /// <summary>The day the device was installed and put into operation. The warranty runs from it.</summary>
+    public DateOnly? InstalledOn { get; set; }
+    public int? WarrantyMonths { get; set; }
+
+    /// <summary>The contractor's invoice for the final invoice amount, and whether that amount includes VAT.</summary>
+    public string? InvoiceNumber { get; set; }
+    public bool? VatIncluded { get; set; }
+
     /// <summary>The final invoice (المستخلص النهائي): the total the contractor is paid across the four stages.</summary>
     public decimal? FinalInvoice { get; set; }
 

@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217101417_StageConditionsAndTaxRate";
+    public override string LastMigrationId => "20261217105250_SiteDeviceAndInvoice";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -155,6 +155,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("EpoxyMinimum")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("EpoxyPartNumber")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("EpoxyUnit")
                     .IsRequired()
                     .HasMaxLength(20)
@@ -189,6 +194,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                         ChequeOverdueDays = 30,
                         EpoxyItemName = "ايبوكسي",
                         EpoxyMinimum = 0m,
+                        EpoxyPartNumber = "1092",
                         EpoxyUnit = "كجم",
                         NoProgressDays = 90,
                         Share100 = 0.1m,
@@ -218,6 +224,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("Created")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("DeviceModel")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("DeviceSerial")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
                 b.Property<Guid?>("EngineerId")
                     .HasColumnType("TEXT");
 
@@ -233,6 +247,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<DateOnly?>("FundsReceivedOn")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Hospital")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly?>("InstalledOn")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("InvoiceNumber")
+                    .HasMaxLength(100)
                     .HasColumnType("TEXT");
 
                 b.Property<bool>("IsDelivered")
@@ -256,8 +281,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("SortOrder")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool?>("VatIncluded")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Version")
                     .IsConcurrencyToken()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("WarrantyMonths")
                     .HasColumnType("INTEGER");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Payment100", "Canon.Projects.Domain.Sites.Site.Payment100#StagePayment", b1 =>

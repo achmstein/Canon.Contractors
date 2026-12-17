@@ -92,7 +92,21 @@
     "lastPaid": "آخر صرف {{date}}",
     "fundsReceivedOn": "تاريخ استلام مستحقاتنا من اليابان",
     "fundsReceivedHint": "اليوم الذي وصلت فيه مستحقات هذا الموقع. تستحق دفعة 100% بعده.",
-    "fundsReceived": "وصلت مستحقات اليابان {{date}}"
+    "fundsReceived": "وصلت مستحقات اليابان {{date}}",
+    "device": "الجهاز والمستشفى",
+    "hospital": "المستشفى",
+    "hospitalHint": "الجهة التي تُوجَّه إليها الخطابات والشهادات. عند تركه فارغًا يُستخدم اسم الموقع.",
+    "deviceModel": "موديل الجهاز",
+    "deviceSerial": "الرقم المسلسل",
+    "installedOn": "تاريخ التركيب والتشغيل",
+    "warrantyMonths": "مدة الضمان (بالشهور)",
+    "warranty": "الضمان",
+    "invoiceNumber": "رقم الفاتورة",
+    "vat": "ضريبة القيمة المضافة",
+    "vatUnknown": "غير محدد",
+    "vatIncluded": "المبلغ شامل الضريبة",
+    "vatExcluded": "المبلغ غير شامل الضريبة",
+    "documents": "المستندات"
   },
   "alert": {
     "Duplicate": "مكرر",
@@ -186,7 +200,9 @@
     "chequeOverdue": "يعد الشيك متأخرًا بعد (يوم)",
     "chequeOverdueHint": "تُحسب من يوم طلب الشيك حتى صرفه.",
     "taxRate": "ضريبة المنبع (%)",
-    "taxRateHint": "النسبة التي يحددها القانون للمقاولين، وتُخصم من كل شيك."
+    "taxRateHint": "النسبة التي يحددها القانون للمقاولين، وتُخصم من كل شيك.",
+    "partNumber": "رقم القطعة",
+    "partNumberHint": "يُطبع في طلب صرف البضاعة."
   },
   "users": {
     "new": "مستخدم جديد",
@@ -234,7 +250,14 @@
       "PaidOn": "تاريخ الصرف",
       "ChequeNumber": "رقم الشيك"
     },
-    "FundsReceivedOn": "استلام مستحقات اليابان"
+    "FundsReceivedOn": "استلام مستحقات اليابان",
+    "Hospital": "المستشفى",
+    "DeviceModel": "موديل الجهاز",
+    "DeviceSerial": "الرقم المسلسل",
+    "InstalledOn": "تاريخ التركيب",
+    "WarrantyMonths": "مدة الضمان",
+    "InvoiceNumber": "رقم الفاتورة",
+    "VatIncluded": "شامل الضريبة"
   },
   "errors": {
     "generic": "حدث خطأ. حاول مرة أخرى.",
@@ -357,5 +380,24 @@
     "print": "طباعة",
     "notRequested": "لم يُطلب شيك هذه الدفعة بعد.",
     "close": "إغلاق"
+  },
+  "documents": {
+    "print": "طباعة",
+    "notReady": "لا يمكن طباعة هذا المستند بعد.",
+    "needs": "ينقصه: {{what}}",
+    "store-issue": "طلب صرف بضاعة",
+    "store-issueHint": "طلب صرف الإيبوكسي من المخزن لهذا الموقع.",
+    "electrical": "خطاب متطلبات الكهرباء",
+    "electricalHint": "متطلبات تجهيز غرفة الجهاز، موجَّه إلى المستشفى.",
+    "warranty": "شهادة الضمان",
+    "warrantyHint": "ضمان الجهاز من تاريخ التركيب والتشغيل.",
+    "missing": {
+      "epoxy": "كمية إيبوكسي من توريدنا",
+      "deviceModel": "موديل الجهاز",
+      "knownModel": "موديل معروفة متطلباته (AQUILION LIGHTNING أو AQUILION PRIME)",
+      "deviceSerial": "الرقم المسلسل",
+      "installedOn": "تاريخ التركيب",
+      "warrantyMonths": "مدة الضمان"
+    }
   }
 }

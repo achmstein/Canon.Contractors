@@ -17,12 +17,20 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { OptionSelect } from '@/components/option-select'
+import { deviceModels } from '@/features/print/site-documents'
 
 type Form = {
   contractorId?: string
   engineerId?: string
   name: string
   contractNumber: string
+  hospital: string
+  deviceModel: string
+  deviceSerial: string
+  installedOn: string
+  warrantyMonths: string
+  invoiceNumber: string
+  vatIncluded?: boolean
   finalInvoice: string
   acUnits: string
   leadGlass: string
@@ -38,6 +46,13 @@ const fromSite = (s?: SiteDto, contractorId?: string): Form => ({
   engineerId: s?.engineerId ?? undefined,
   name: s?.name ?? '',
   contractNumber: s?.contractNumber ?? '',
+  hospital: s?.hospital ?? '',
+  deviceModel: s?.deviceModel ?? '',
+  deviceSerial: s?.deviceSerial ?? '',
+  installedOn: s?.installedOn ?? '',
+  warrantyMonths: s?.warrantyMonths?.toString() ?? '',
+  invoiceNumber: s?.invoiceNumber ?? '',
+  vatIncluded: s?.vatIncluded ?? undefined,
   finalInvoice: s?.finalInvoice?.toString() ?? '',
   acUnits: s?.acUnits ? String(s.acUnits) : '',
   leadGlass: s?.leadGlass ? String(s.leadGlass) : '',
@@ -78,6 +93,13 @@ export function SiteForm({
         engineerId: form.engineerId,
         name: form.name,
         contractNumber: form.contractNumber || undefined,
+        hospital: form.hospital || undefined,
+        deviceModel: form.deviceModel || undefined,
+        deviceSerial: form.deviceSerial || undefined,
+        installedOn: form.installedOn || undefined,
+        warrantyMonths: num(form.warrantyMonths),
+        invoiceNumber: form.invoiceNumber || undefined,
+        vatIncluded: form.vatIncluded,
         finalInvoice: num(form.finalInvoice),
         acUnits: num(form.acUnits) ?? 0,
         leadGlass: num(form.leadGlass) ?? 0,
@@ -150,7 +172,62 @@ export function SiteForm({
               </Field>
             </div>
 
+            <FieldSeparator>{t('sites.device')}</FieldSeparator>
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <Field className='sm:col-span-2'>
+                <FieldLabel htmlFor='hospital'>{t('sites.hospital')}</FieldLabel>
+                <Input id='hospital' value={form.hospital} onChange={(e) => set('hospital', e.target.value)} />
+                <FieldDescription>{t('sites.hospitalHint')}</FieldDescription>
+                {error('hospital')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='deviceModel'>{t('sites.deviceModel')}</FieldLabel>
+                <Input id='deviceModel' dir='ltr' className='rtl:text-right' list='device-models' value={form.deviceModel} onChange={(e) => set('deviceModel', e.target.value)} />
+                <datalist id='device-models'>
+                  {deviceModels.map((m) => (
+                    <option key={m.model} value={m.model} />
+                  ))}
+                </datalist>
+                {error('deviceModel')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='deviceSerial'>{t('sites.deviceSerial')}</FieldLabel>
+                <Input id='deviceSerial' dir='ltr' className='rtl:text-right' value={form.deviceSerial} onChange={(e) => set('deviceSerial', e.target.value)} />
+                {error('deviceSerial')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='installedOn'>{t('sites.installedOn')}</FieldLabel>
+                <Input id='installedOn' type='date' max={today()} value={form.installedOn} onChange={(e) => set('installedOn', e.target.value)} />
+                {error('installedOn')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='warrantyMonths'>{t('sites.warrantyMonths')}</FieldLabel>
+                <Input id='warrantyMonths' type='number' inputMode='numeric' min={1} max={240} step={1} value={form.warrantyMonths} onChange={(e) => set('warrantyMonths', e.target.value)} />
+                {error('warrantyMonths')}
+              </Field>
+            </div>
+
             <FieldSeparator>{t('sites.amounts')}</FieldSeparator>
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <Field>
+                <FieldLabel htmlFor='invoiceNumber'>{t('sites.invoiceNumber')}</FieldLabel>
+                <Input id='invoiceNumber' dir='ltr' className='rtl:text-right' value={form.invoiceNumber} onChange={(e) => set('invoiceNumber', e.target.value)} />
+                {error('invoiceNumber')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='vatIncluded'>{t('sites.vat')}</FieldLabel>
+                <OptionSelect
+                  id='vatIncluded'
+                  value={form.vatIncluded == null ? undefined : form.vatIncluded ? 'yes' : 'no'}
+                  onChange={(v) => set('vatIncluded', v == null ? undefined : v === 'yes')}
+                  allLabel={t('sites.vatUnknown')}
+                  options={[
+                    { value: 'yes', label: t('sites.vatIncluded') },
+                    { value: 'no', label: t('sites.vatExcluded') },
+                  ]}
+                />
+              </Field>
+            </div>
             <div className='grid gap-4 sm:grid-cols-3'>
               <Field>
                 <FieldLabel htmlFor='finalInvoice'>{t('money.finalInvoice')}</FieldLabel>

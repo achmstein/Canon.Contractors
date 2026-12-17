@@ -12,6 +12,13 @@ public abstract record SiteFields
     public Guid? EngineerId { get; init; }
     public string Name { get; init; } = "";
     public string? ContractNumber { get; init; }
+    public string? Hospital { get; init; }
+    public string? DeviceModel { get; init; }
+    public string? DeviceSerial { get; init; }
+    public DateOnly? InstalledOn { get; init; }
+    public int? WarrantyMonths { get; init; }
+    public string? InvoiceNumber { get; init; }
+    public bool? VatIncluded { get; init; }
     public decimal LeadGlass { get; init; }
     public decimal AcUnits { get; init; }
     public decimal? FinalInvoice { get; init; }
@@ -27,6 +34,13 @@ public abstract record SiteFields
         site.EngineerId = EngineerId;
         site.Name = Text.Clean(Name)!;
         site.ContractNumber = Text.Clean(ContractNumber) ?? "";
+        site.Hospital = Text.Clean(Hospital);
+        site.DeviceModel = Text.Clean(DeviceModel);
+        site.DeviceSerial = Text.Clean(DeviceSerial);
+        site.InstalledOn = InstalledOn;
+        site.WarrantyMonths = WarrantyMonths;
+        site.InvoiceNumber = Text.Clean(InvoiceNumber);
+        site.VatIncluded = VatIncluded;
         site.LeadGlass = LeadGlass;
         site.AcUnits = AcUnits;
         site.FinalInvoice = FinalInvoice;
@@ -47,6 +61,15 @@ public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
             .WithMessage("التاريخ في المستقبل");
         RuleFor(x => x.Name).NotEmpty().WithMessage("اكتب اسم الموقع").MaximumLength(300);
         RuleFor(x => x.ContractNumber).MaximumLength(100);
+        RuleFor(x => x.Hospital).MaximumLength(300);
+        RuleFor(x => x.DeviceModel).MaximumLength(100);
+        RuleFor(x => x.DeviceSerial).MaximumLength(100);
+        RuleFor(x => x.InvoiceNumber).MaximumLength(100);
+        RuleFor(x => x.WarrantyMonths).InclusiveBetween(1, 240).When(x => x.WarrantyMonths is not null)
+            .WithMessage("مدة الضمان بالشهور، من 1 إلى 240");
+        RuleFor(x => x.InstalledOn)
+            .Must(d => d <= DateOnly.FromDateTime(clock.GetLocalNow().DateTime)).When(x => x.InstalledOn is not null)
+            .WithMessage("تاريخ التركيب لا يمكن أن يكون في المستقبل");
         RuleFor(x => x.ContractorId)
             .MustAsync((id, ct) => db.Contractors.AnyAsync(c => c.Id == id, ct))
             .WithMessage("اختر المقاول");

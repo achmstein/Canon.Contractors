@@ -39,6 +39,10 @@ public class SiteConfiguration : IEntityTypeConfiguration<Site>
         b.Property(x => x.Id).ValueGeneratedNever();
         b.Property(x => x.Name).HasMaxLength(300).IsRequired();
         b.Property(x => x.ContractNumber).HasMaxLength(100);
+        b.Property(x => x.Hospital).HasMaxLength(300);
+        b.Property(x => x.DeviceModel).HasMaxLength(100);
+        b.Property(x => x.DeviceSerial).HasMaxLength(100);
+        b.Property(x => x.InvoiceNumber).HasMaxLength(100);
         b.Property(x => x.Notes).HasMaxLength(2000);
         // Each stage's cheque lives in the site's own row: Payment60_Status, Payment60_PaidOn, …
         foreach (var payment in new Expression<Func<Site, StagePayment?>>[] { x => x.Payment60, x => x.Payment80, x => x.Payment90, x => x.Payment100 })
@@ -63,6 +67,7 @@ public class SystemSettingsConfiguration : IEntityTypeConfiguration<SystemSettin
         b.Property(x => x.Id).ValueGeneratedNever();
         b.Property(x => x.EpoxyItemName).HasMaxLength(100);
         b.Property(x => x.EpoxyUnit).HasMaxLength(20);
+        b.Property(x => x.EpoxyPartNumber).HasMaxLength(50);
         b.HasData(new SystemSettings());
     }
 }

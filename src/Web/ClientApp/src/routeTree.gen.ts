@@ -25,6 +25,7 @@ import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedContractorsIndexRouteImport } from './routes/_authenticated/contractors/index'
 import { Route as AuthenticatedContractorsContractorIdRouteImport } from './routes/_authenticated/contractors/$contractorId'
 import { Route as PrintPrintChequeRequestRouteImport } from './routes/_print/print/cheque-request'
+import { Route as PrintPrintSiteDocumentRouteImport } from './routes/_print/print/site-document'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -106,6 +107,11 @@ const PrintPrintChequeRequestRoute = PrintPrintChequeRequestRouteImport.update({
   path: '/print/cheque-request',
   getParentRoute: () => PrintRouteRoute,
 } as any)
+const PrintPrintSiteDocumentRoute = PrintPrintSiteDocumentRouteImport.update({
+  id: '/print/site-document',
+  path: '/print/site-document',
+  getParentRoute: () => PrintRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/contractors': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRoutesById {
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/_print/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/_print/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/_authenticated/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
 export interface FileRouteTypes {
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/sites'
     | '/contractors/$contractorId'
     | '/print/cheque-request'
+    | '/print/site-document'
     | '/contractors/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/sites'
     | '/contractors/$contractorId'
     | '/print/cheque-request'
+    | '/print/site-document'
     | '/contractors'
   id:
     | '__root__'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/contractors/$contractorId'
     | '/_print/print/cheque-request'
+    | '/_print/print/site-document'
     | '/_authenticated/contractors/'
   fileRoutesById: FileRoutesById
 }
@@ -336,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrintPrintChequeRequestRouteImport
       parentRoute: typeof PrintRouteRoute
     }
+    '/_print/print/site-document': {
+      id: '/_print/print/site-document'
+      path: '/print/site-document'
+      fullPath: '/print/site-document'
+      preLoaderRoute: typeof PrintPrintSiteDocumentRouteImport
+      parentRoute: typeof PrintRouteRoute
+    }
   }
 }
 
@@ -365,10 +384,12 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface PrintRouteRouteChildren {
   PrintPrintChequeRequestRoute: typeof PrintPrintChequeRequestRoute
+  PrintPrintSiteDocumentRoute: typeof PrintPrintSiteDocumentRoute
 }
 
 const PrintRouteRouteChildren: PrintRouteRouteChildren = {
   PrintPrintChequeRequestRoute: PrintPrintChequeRequestRoute,
+  PrintPrintSiteDocumentRoute: PrintPrintSiteDocumentRoute,
 }
 
 const PrintRouteRouteWithChildren = PrintRouteRoute._addFileChildren(

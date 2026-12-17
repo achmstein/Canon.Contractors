@@ -31,6 +31,9 @@ export type ChequeRequest = {
   taxRate: number
   purpose: string
   contractNumber?: string
+  invoiceNumber?: string
+  /** Whether the invoice total includes VAT; unknown leaves both boxes empty. */
+  vatIncluded?: boolean
   invoiceTotal?: number
   previous: PreviousPayment[]
 }

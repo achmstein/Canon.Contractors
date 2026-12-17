@@ -31,6 +31,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
   const [taxRate, setTaxRate] = useState(pct(settings.withholdingTaxRate))
   const [item, setItem] = useState(settings.epoxyItemName)
   const [unit, setUnit] = useState(settings.epoxyUnit)
+  const [partNumber, setPartNumber] = useState(settings.epoxyPartNumber)
   const [minimum, setMinimum] = useState(String(settings.epoxyMinimum))
   const total = shares.reduce((a, s) => a + (Number(s) || 0), 0)
 
@@ -47,6 +48,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
           withholdingTaxRate: Number(taxRate) / 100,
           epoxyItemName: item,
           epoxyUnit: unit,
+          epoxyPartNumber: partNumber,
           epoxyMinimum: Number(minimum),
         })
       ),
@@ -127,6 +129,11 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
                   <Input id='unit' value={unit} onChange={(e) => setUnit(e.target.value)} />
                 </Field>
               </div>
+              <Field>
+                <FieldLabel htmlFor='partNumber'>{t('settings.partNumber')}</FieldLabel>
+                <Input id='partNumber' dir='ltr' className='w-32 rtl:text-right' value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
+                <FieldDescription>{t('settings.partNumberHint')}</FieldDescription>
+              </Field>
               <Field>
                 <FieldLabel htmlFor='minimum'>{t('settings.minimum')}</FieldLabel>
                 <Input id='minimum' type='number' min={0} step='any' className='w-32' value={minimum} onChange={(e) => setMinimum(e.target.value)} />

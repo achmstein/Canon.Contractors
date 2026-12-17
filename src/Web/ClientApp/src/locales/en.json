@@ -92,7 +92,21 @@
     "lastPaid": "Last paid {{date}}",
     "fundsReceivedOn": "Money received from Japan on",
     "fundsReceivedHint": "The day our money for this site arrived. The 100% cheque falls due on this.",
-    "fundsReceived": "Money received {{date}}"
+    "fundsReceived": "Money received {{date}}",
+    "device": "Device and hospital",
+    "hospital": "Hospital",
+    "hospitalHint": "Who letters and certificates are addressed to. The site name is used when this is empty.",
+    "deviceModel": "Device model",
+    "deviceSerial": "Serial number",
+    "installedOn": "Installed and operating since",
+    "warrantyMonths": "Warranty (months)",
+    "warranty": "Warranty",
+    "invoiceNumber": "Invoice number",
+    "vat": "VAT",
+    "vatUnknown": "Not set",
+    "vatIncluded": "Amount includes VAT",
+    "vatExcluded": "Amount excludes VAT",
+    "documents": "Documents"
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -186,7 +200,9 @@
     "chequeOverdue": "A cheque is overdue after (days)",
     "chequeOverdueHint": "Counted from the day the cheque was requested.",
     "taxRate": "Withholding tax (%)",
-    "taxRateHint": "The rate the law sets for contractors, taken off each cheque."
+    "taxRateHint": "The rate the law sets for contractors, taken off each cheque.",
+    "partNumber": "Part number",
+    "partNumberHint": "Printed on the store issue request."
   },
   "users": {
     "new": "New user",
@@ -234,7 +250,14 @@
       "PaidOn": "paid on",
       "ChequeNumber": "cheque number"
     },
-    "FundsReceivedOn": "Money received from Japan"
+    "FundsReceivedOn": "Money received from Japan",
+    "Hospital": "Hospital",
+    "DeviceModel": "Device model",
+    "DeviceSerial": "Serial number",
+    "InstalledOn": "Installed on",
+    "WarrantyMonths": "Warranty",
+    "InvoiceNumber": "Invoice number",
+    "VatIncluded": "Includes VAT"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -357,5 +380,24 @@
     "print": "Print",
     "notRequested": "This stage's cheque has not been requested yet.",
     "close": "Close"
+  },
+  "documents": {
+    "print": "Print",
+    "notReady": "This document cannot be printed yet.",
+    "needs": "Needs: {{what}}",
+    "store-issue": "Store issue request",
+    "store-issueHint": "Asks the store for this site's epoxy.",
+    "electrical": "Electrical requirements letter",
+    "electricalHint": "What the hospital must prepare for the device's room.",
+    "warranty": "Warranty certificate",
+    "warrantyHint": "Covers the device from the day it was installed.",
+    "missing": {
+      "epoxy": "an epoxy quantity that we supply",
+      "deviceModel": "device model",
+      "knownModel": "a model with known requirements (AQUILION LIGHTNING or AQUILION PRIME)",
+      "deviceSerial": "serial number",
+      "installedOn": "installation date",
+      "warrantyMonths": "warranty period"
+    }
   }
 }

@@ -15,6 +15,7 @@ public sealed record SettingsDto
     public required decimal WithholdingTaxRate { get; init; }
     public required string EpoxyItemName { get; init; } = "";
     public required string EpoxyUnit { get; init; } = "";
+    public required string EpoxyPartNumber { get; init; } = "";
     public required decimal EpoxyMinimum { get; init; }
 
     public static SettingsDto From(SystemSettings s) => new()
@@ -28,6 +29,7 @@ public sealed record SettingsDto
         WithholdingTaxRate = s.WithholdingTaxRate,
         EpoxyItemName = s.EpoxyItemName,
         EpoxyUnit = s.EpoxyUnit,
+        EpoxyPartNumber = s.EpoxyPartNumber,
         EpoxyMinimum = s.EpoxyMinimum,
     };
 }
@@ -53,6 +55,7 @@ public record UpdateSettingsCommand : IRequest
     public required decimal WithholdingTaxRate { get; init; }
     public required string EpoxyItemName { get; init; } = "";
     public required string EpoxyUnit { get; init; } = "";
+    public required string EpoxyPartNumber { get; init; } = "";
     public required decimal EpoxyMinimum { get; init; }
 }
 
@@ -73,6 +76,7 @@ public class UpdateSettingsCommandValidator : AbstractValidator<UpdateSettingsCo
         RuleFor(x => x.WithholdingTaxRate).InclusiveBetween(0, 1).WithMessage("يجب أن تكون نسبة الضريبة بين 0 و100%");
         RuleFor(x => x.EpoxyItemName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.EpoxyUnit).NotEmpty().MaximumLength(20);
+        RuleFor(x => x.EpoxyPartNumber).MaximumLength(50);
         RuleFor(x => x.EpoxyMinimum).GreaterThanOrEqualTo(0);
     }
 }
@@ -91,6 +95,7 @@ public class UpdateSettingsCommandHandler(IApplicationDbContext db) : IRequestHa
         s.WithholdingTaxRate = request.WithholdingTaxRate;
         s.EpoxyItemName = request.EpoxyItemName.Trim();
         s.EpoxyUnit = request.EpoxyUnit.Trim();
+        s.EpoxyPartNumber = request.EpoxyPartNumber.Trim();
         s.EpoxyMinimum = request.EpoxyMinimum;
         await db.SaveChangesAsync(cancellationToken);
     }
