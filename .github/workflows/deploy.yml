@@ -18,6 +18,7 @@ concurrency:
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/canon-projects:latest
   COMPOSE_PROJECT: canon-projects
+  SITE_HOST: projects.chillax.site
 
 jobs:
   deploy:
@@ -105,11 +106,12 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
           GHCR_USER: ${{ github.actor }}
           PROJECT: ${{ env.COMPOSE_PROJECT }}
+          SITE_HOST: ${{ env.SITE_HOST }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
-          envs: DEPLOY_PATH,GHCR_TOKEN,GHCR_USER,PROJECT
+          envs: DEPLOY_PATH,GHCR_TOKEN,GHCR_USER,PROJECT,SITE_HOST
           script: |
             # A failed pull or `up` must fail the deploy, not report success
             set -e
@@ -143,6 +145,40 @@ jobs:
               sleep 2
             done
 
+            # The public address: make sure Caddy has a site for it. The Caddyfile lives in the
+            # folder of the Compose project that runs Caddy and is bind-mounted as a single file,
+            # so it is appended to in place (same inode: the container sees the change), checked,
+            # and only then reloaded. A Caddyfile that fails the check is put back as it was.
+            CADDYFILE=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' "$CADDY")
+            if [ -z "$CADDYFILE" ] || [ ! -f "$CADDYFILE" ]; then
+              echo "ERROR: can't find the Caddyfile that Caddy runs with"; docker inspect -f '{{json .Mounts}}' "$CADDY"; exit 1
+            fi
+            if grep -qE "^$(printf '%s' "$SITE_HOST" | sed 's/\./\\./g')[[:space:]]*\{" "$CADDYFILE"; then
+              echo "Caddy already serves $SITE_HOST"
+            else
+              BACKUP="$DEPLOY_PATH/Caddyfile.before-$SITE_HOST"
+              cp "$CADDYFILE" "$BACKUP"
+              printf '\n# Canon.Projects: its own Compose project, on this network as projects-web.\n%s {\n\treverse_proxy projects-web:8080\n}\n' "$SITE_HOST" >> "$CADDYFILE"
+              if docker exec "$CADDY" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+                docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+                echo "Added $SITE_HOST to Caddy (the Caddyfile as it was: $BACKUP)"
+              else
+                cat "$BACKUP" > "$CADDYFILE"
+                docker exec "$CADDY" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile || true
+                echo "ERROR: the Caddyfile did not pass Caddy's check with $SITE_HOST added; it was put back as it was"; exit 1
+              fi
+            fi
+
             compose ps
 
             docker image prune -f
+
+      # From outside, as a browser would: DNS, Caddy's certificate and the app, all in one request.
+      # A first certificate takes Caddy a few seconds to obtain.
+      - name: Check the public address
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS -m 10 -o /dev/null "https://$SITE_HOST/health"; then echo "https://$SITE_HOST is up"; exit 0; fi
+            sleep 6
+          done
+          echo "ERROR: https://$SITE_HOST/health does not answer"; exit 1
