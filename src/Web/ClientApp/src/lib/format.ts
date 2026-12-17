@@ -1,7 +1,7 @@
 import i18n from '@/lib/i18n'
 
 // Latin digits in both languages: the figures read the same as in the workbook people came from.
-const locale = () => (i18n.language === 'en' ? 'en-US' : 'ar-EG-u-nu-latn')
+export const locale = () => (i18n.language === 'en' ? 'en-US' : 'ar-EG-u-nu-latn')
 
 export function money(value: number | null | undefined) {
   if (value == null) return '—'

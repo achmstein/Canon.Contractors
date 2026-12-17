@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { DateField } from '@/components/ui/date-field'
 import { Spinner } from '@/components/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -481,8 +482,8 @@ function ChequeDialog({ site, step, onOpenChange }: { site: SiteDto; step: Step;
           )}
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor='cheque-on'>{t('cheque.date')}</FieldLabel>
-              <Input id='cheque-on' type='date' required max={today()} value={on} onChange={(e) => setOn(e.target.value)} />
+              <FieldLabel id='cheque-on-label'>{t('cheque.date')}</FieldLabel>
+              <DateField aria-labelledby='cheque-on-label' required max={today()} value={on || null} onValueChange={(v) => setOn(v ?? '')} />
             </Field>
             {pay && (
               <Field>

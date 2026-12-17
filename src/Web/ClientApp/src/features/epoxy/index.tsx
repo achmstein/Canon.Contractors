@@ -15,6 +15,8 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { DateField } from '@/components/ui/date-field'
+import { NumberField } from '@/components/ui/number-field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Main } from '@/components/layout/main'
@@ -174,12 +176,12 @@ function ReceiptForm({ unit, onClose }: { unit: string; onClose: () => void }) {
               <FieldLabel htmlFor='r-qty'>
                 {t('epoxy.quantity')} ({unit})
               </FieldLabel>
-              <Input id='r-qty' type='number' inputMode='decimal' step='any' required autoFocus value={qty} onChange={(e) => setQty(e.target.value)} />
+              <NumberField id='r-qty' step={0.001} required autoFocus value={qty.trim() === '' ? null : Number(qty)} onValueChange={(v) => setQty(v == null ? '' : String(v))} />
               <FieldDescription>{t('epoxy.negativeHint')}</FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor='r-date'>{t('common.date')}</FieldLabel>
-              <Input id='r-date' type='date' required value={day} onChange={(e) => setDay(e.target.value)} />
+              <FieldLabel id='r-date-label'>{t('common.date')}</FieldLabel>
+              <DateField aria-labelledby='r-date-label' required value={day || null} onValueChange={(v) => setDay(v ?? '')} />
             </Field>
             <Field>
               <FieldLabel htmlFor='r-note'>{t('sites.notes')}</FieldLabel>

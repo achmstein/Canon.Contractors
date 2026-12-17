@@ -106,7 +106,8 @@
     "vatUnknown": "Not set",
     "vatIncluded": "Amount includes VAT",
     "vatExcluded": "Amount excludes VAT",
-    "documents": "Documents"
+    "documents": "Documents",
+    "deviceModelHint": "Pick one from the list or type another model."
   },
   "alert": {
     "Duplicate": "Duplicate",

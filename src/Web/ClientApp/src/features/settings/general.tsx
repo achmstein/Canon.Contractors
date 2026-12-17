@@ -10,8 +10,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { NumberField } from '@/components/ui/number-field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+
+
+const numValue = (v: string) => (v.trim() === '' ? null : Number(v))
+const text = (v: number | null) => (v == null ? '' : String(v))
 
 export function General() {
   const settings = useSettings()
@@ -78,15 +83,13 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
                 {[60, 80, 90, 100].map((stage, i) => (
                   <Field key={stage}>
                     <FieldLabel htmlFor={`share${stage}`}>{stage}%</FieldLabel>
-                    <Input
+                    <NumberField
                       id={`share${stage}`}
-                      type='number'
-                      inputMode='decimal'
                       min={0}
                       max={100}
-                      step='any'
-                      value={shares[i]}
-                      onChange={(e) => setShares((s) => s.map((v, j) => (j === i ? e.target.value : v)))}
+                      step={0.01}
+                      value={numValue(shares[i])}
+                      onValueChange={(next) => setShares((s) => s.map((v, j) => (j === i ? text(next) : v)))}
                     />
                   </Field>
                 ))}
@@ -96,17 +99,17 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
               </p>
               <Field>
                 <FieldLabel htmlFor='taxRate'>{t('settings.taxRate')}</FieldLabel>
-                <Input id='taxRate' type='number' inputMode='decimal' min={0} max={100} step='any' className='w-32' value={taxRate} onChange={(e) => setTaxRate(e.target.value)} />
+                <NumberField id='taxRate' min={0} max={100} step={0.01} className='w-32' value={numValue(taxRate)} onValueChange={(v) => setTaxRate(text(v))} />
                 <FieldDescription>{t('settings.taxRateHint')}</FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor='overdue'>{t('settings.chequeOverdue')}</FieldLabel>
-                <Input id='overdue' type='number' min={1} className='w-32' readOnly={!isAdmin} value={overdue} onChange={(e) => setOverdue(e.target.value)} />
+                <NumberField id='overdue' min={1} max={3650} step={1} className='w-32' readOnly={!isAdmin} value={numValue(overdue)} onValueChange={(v) => setOverdue(text(v))} />
                 <FieldDescription>{t('settings.chequeOverdueHint')}</FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor='noProgress'>{t('settings.noProgress')}</FieldLabel>
-                <Input id='noProgress' type='number' min={1} className='w-32' readOnly={!isAdmin} value={noProgress} onChange={(e) => setNoProgress(e.target.value)} />
+                <NumberField id='noProgress' min={1} max={3650} step={1} className='w-32' readOnly={!isAdmin} value={numValue(noProgress)} onValueChange={(v) => setNoProgress(text(v))} />
                 <FieldDescription>{t('settings.noProgressHint')}</FieldDescription>
               </Field>
             </FieldGroup>
@@ -136,7 +139,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor='minimum'>{t('settings.minimum')}</FieldLabel>
-                <Input id='minimum' type='number' min={0} step='any' className='w-32' value={minimum} onChange={(e) => setMinimum(e.target.value)} />
+                <NumberField id='minimum' min={0} step={0.001} className='w-32' value={numValue(minimum)} onValueChange={(v) => setMinimum(text(v))} />
                 <FieldDescription>{t('settings.minimumHint')}</FieldDescription>
               </Field>
             </FieldGroup>

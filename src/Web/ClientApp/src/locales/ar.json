@@ -106,7 +106,8 @@
     "vatUnknown": "غير محدد",
     "vatIncluded": "المبلغ شامل الضريبة",
     "vatExcluded": "المبلغ غير شامل الضريبة",
-    "documents": "المستندات"
+    "documents": "المستندات",
+    "deviceModelHint": "اختر من القائمة أو اكتب موديلًا آخر."
   },
   "alert": {
     "Duplicate": "مكرر",
