@@ -28,7 +28,8 @@ public sealed record SiteMetrics(
     SitePhase Phase,
     DateOnly? LastPaidOn,
     int? DaysSinceLastPayment,
-    IReadOnlyList<SiteAlert> Alerts);
+    IReadOnlyList<SiteAlert> Alerts,
+    IReadOnlyList<TrancheMetrics> AcTranches);
 
 public static class SiteCalculator
 {
@@ -38,17 +39,8 @@ public static class SiteCalculator
     {
         var total = site.FinalInvoice ?? 0m;
 
-        var tranches = Stages
-            .Select(s =>
-            {
-                var p = site.Payment(s);
-                var share = settings.ShareFor(s);
-                int? waiting = p is { Status: PaymentStatus.Requested, RequestedOn: { } on } ? Math.Max(0, today.DayNumber - on.DayNumber) : null;
-                var open = p.Status == PaymentStatus.NotRequested;
-                return new TrancheMetrics(s, share, Math.Round(total * share, 2), p.Status, p.RequestedOn, p.PaidOn, p.ChequeNumber, waiting,
-                    open ? site.BlockerFor(s, today) : StageBlocker.None, open ? site.DueOn(s) : null);
-            })
-            .ToList();
+        var tranches = Tranches(site, PaymentTrack.Contractor, total, settings.ShareFor, today);
+        var acTranches = Tranches(site, PaymentTrack.AirConditioning, site.AcUnits, Site.AcShare, today);
 
         var paid = tranches.Where(t => t.Status == PaymentStatus.Paid).Sum(t => t.Amount);
         var requested = tranches.Where(t => t.Status == PaymentStatus.Requested).Sum(t => t.Amount);
@@ -82,8 +74,21 @@ public static class SiteCalculator
         if (site.EpoxySupply == EpoxySupply.OnUs && site.EpoxyQuantity is null) alerts.Add(SiteAlert.EpoxyQuantityMissing);
 
         return new SiteMetrics(total, tranches, paid, requested, notRequested, total - paid, paidStage, nextStage, phase,
-            lastPaidOn, daysSincePayment, alerts);
+            lastPaidOn, daysSincePayment, alerts, acTranches);
     }
+
+    private static List<TrancheMetrics> Tranches(Site site, PaymentTrack track, decimal total, Func<Stage, decimal> shareOf, DateOnly today) =>
+        Site.StagesOf(track)
+            .Select(s =>
+            {
+                var p = site.Payment(track, s);
+                var share = shareOf(s);
+                int? waiting = p is { Status: PaymentStatus.Requested, RequestedOn: { } on } ? Math.Max(0, today.DayNumber - on.DayNumber) : null;
+                var open = p.Status == PaymentStatus.NotRequested;
+                return new TrancheMetrics(s, share, Math.Round(total * share, 2), p.Status, p.RequestedOn, p.PaidOn, p.ChequeNumber, waiting,
+                    open ? site.BlockerFor(track, s, today) : StageBlocker.None, open ? site.DueOn(track, s) : null);
+            })
+            .ToList();
 
     public static string DuplicateKey(string contractorName, string siteName, string contractNumber) =>
         $"{Normalize(contractorName)}|{Normalize(siteName)}|{Normalize(contractNumber)}";

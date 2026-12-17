@@ -25,15 +25,19 @@ export type ChequeRequest = {
   beneficiary: string
   amount?: number
   paymentType: string
-  /** This payment's share of the invoice, as a fraction. */
+  /** The stage this payment completes, as a fraction of the invoice: 0.9 for the 90% stage. */
   share?: number
   /** Withholding tax as a fraction; 0 is "not subject". */
   taxRate: number
   purpose: string
   contractNumber?: string
   invoiceNumber?: string
-  /** Whether the invoice total includes VAT; unknown leaves both boxes empty. */
-  vatIncluded?: boolean
   invoiceTotal?: number
   previous: PreviousPayment[]
 }
+
+/** The printable cheque requests open in their own tab. */
+export const chequeRequestUrl = (siteId: string, stage: number, track?: 'ac') =>
+  `/print/cheque-request?site=${siteId}&stage=${stage}${track ? `&track=${track}` : ''}`
+
+export const epoxyChequeUrl = (receiptId: string) => `/print/epoxy-cheque?receipt=${receiptId}`

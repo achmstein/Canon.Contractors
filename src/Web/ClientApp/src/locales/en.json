@@ -91,7 +91,7 @@
     "deliveredHint": "The site was handed over to the client. The 80% cheque falls due on this.",
     "lastPaid": "Last paid {{date}}",
     "fundsReceivedOn": "Money received from Japan on",
-    "fundsReceivedHint": "The day our money for this site arrived. The 100% cheque falls due on this.",
+    "fundsReceivedHint": "The day our money for the contract arrived from Japan. It comes once for the whole contract, so every site on the same contract number gets this day. The 100% cheque falls due on it.",
     "fundsReceived": "Money received {{date}}",
     "device": "Device and hospital",
     "hospital": "Hospital",
@@ -102,12 +102,18 @@
     "warrantyMonths": "Warranty (months)",
     "warranty": "Warranty",
     "invoiceNumber": "Invoice number",
-    "vat": "VAT",
-    "vatUnknown": "Not set",
-    "vatIncluded": "Amount includes VAT",
-    "vatExcluded": "Amount excludes VAT",
     "documents": "Documents",
-    "deviceModelHint": "Pick one from the list or type another model."
+    "deviceModelHint": "Pick one from the list or type another model.",
+    "electricalCable": "Power cable",
+    "breakerAmps": "Breaker (A)",
+    "electricalHint": "They depend on the distance to the main panel and go into the electrical requirements letter.",
+    "ac": "Air conditioning",
+    "acSupplier": "A/C supplier",
+    "acInvoice": "A/C invoice",
+    "acInstalledOn": "Supplied and installed on",
+    "acHint": "The supplier is paid 90% of its invoice once the units are supplied and installed, and the remaining 10% once the site is handed over.",
+    "acPayments": "A/C cheques",
+    "acNoSupplier": "Enter the A/C supplier in the site's details to request its cheques."
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -139,7 +145,14 @@
     "noReceipts": "No receipts yet",
     "receive": "Add receipt",
     "onUsSites": "Sites we supply",
-    "negativeHint": "A negative quantity records an adjustment or return."
+    "negativeHint": "A negative quantity records an adjustment or return.",
+    "supplier": "Supplier",
+    "supplierHint": "The supplier is paid its whole invoice in one cheque as soon as the epoxy is in the stores.",
+    "amount": "Invoice amount",
+    "invoice": "Supplier's invoice",
+    "cheque": "Supplier's cheque",
+    "requestTitle": "Request the epoxy supplier cheque",
+    "payTitle": "Record the epoxy supplier cheque"
   },
   "dashboard": {
     "allClear": "All clear.",
@@ -375,7 +388,12 @@
   "blocker": {
     "NotDelivered": "Falls due when the site is handed over",
     "WaitingPeriod": "Falls due {{date}}, two months after 80% was paid",
-    "FundsNotReceived": "Falls due when our money arrives from Japan"
+    "FundsNotReceived": "Falls due when our money arrives from Japan",
+    "ac": {
+      "NotInstalled": "Falls due once the units are supplied and installed",
+      "NotDelivered": "The remaining 10% falls due when the site is handed over",
+      "EarlierStageUnpaid": "After 90% is paid"
+    }
   },
   "print": {
     "print": "Print",
@@ -395,10 +413,19 @@
     "missing": {
       "epoxy": "an epoxy quantity that we supply",
       "deviceModel": "device model",
-      "knownModel": "a model with known requirements (AQUILION LIGHTNING or AQUILION PRIME)",
       "deviceSerial": "serial number",
       "installedOn": "installation date",
-      "warrantyMonths": "warranty period"
-    }
+      "warrantyMonths": "warranty period",
+      "electricalCable": "power cable",
+      "breakerAmps": "breaker rating"
+    },
+    "certificates": "Contract certificates",
+    "certificatesHint": "Printed blank with the contract number, to fill in by hand.",
+    "cor": "COR - Certificate of Receipt",
+    "corHint": "Appendix E",
+    "coico": "COICO - Installation and Checkout",
+    "coicoHint": "Certificate of Installation and Checkout",
+    "cofcom": "COFCOM - Final Completion",
+    "cofcomHint": "Certificate of Final Completion"
   }
 }

@@ -42,6 +42,15 @@ public enum StageBlocker
     WaitingPeriod,
     /// <summary>100%: our own money has not arrived from Japan.</summary>
     FundsNotReceived,
+    /// <summary>Air conditioning 90%: the units have not been supplied and installed.</summary>
+    NotInstalled,
+}
+
+/// <summary>Who a site's cheques are paid to: the contractor (four stages) or the air conditioning supplier (two).</summary>
+public enum PaymentTrack
+{
+    Contractor = 0,
+    AirConditioning = 1,
 }
 
 public enum EpoxySupply

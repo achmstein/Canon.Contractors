@@ -25,6 +25,7 @@ import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedContractorsIndexRouteImport } from './routes/_authenticated/contractors/index'
 import { Route as AuthenticatedContractorsContractorIdRouteImport } from './routes/_authenticated/contractors/$contractorId'
 import { Route as PrintPrintChequeRequestRouteImport } from './routes/_print/print/cheque-request'
+import { Route as PrintPrintEpoxyChequeRouteImport } from './routes/_print/print/epoxy-cheque'
 import { Route as PrintPrintSiteDocumentRouteImport } from './routes/_print/print/site-document'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -107,6 +108,11 @@ const PrintPrintChequeRequestRoute = PrintPrintChequeRequestRouteImport.update({
   path: '/print/cheque-request',
   getParentRoute: () => PrintRouteRoute,
 } as any)
+const PrintPrintEpoxyChequeRoute = PrintPrintEpoxyChequeRouteImport.update({
+  id: '/print/epoxy-cheque',
+  path: '/print/epoxy-cheque',
+  getParentRoute: () => PrintRouteRoute,
+} as any)
 const PrintPrintSiteDocumentRoute = PrintPrintSiteDocumentRouteImport.update({
   id: '/print/site-document',
   path: '/print/site-document',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/print/epoxy-cheque': typeof PrintPrintEpoxyChequeRoute
   '/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/print/epoxy-cheque': typeof PrintPrintEpoxyChequeRoute
   '/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/contractors': typeof AuthenticatedContractorsIndexRoute
 }
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
   '/_print/print/cheque-request': typeof PrintPrintChequeRequestRoute
+  '/_print/print/epoxy-cheque': typeof PrintPrintEpoxyChequeRoute
   '/_print/print/site-document': typeof PrintPrintSiteDocumentRoute
   '/_authenticated/contractors/': typeof AuthenticatedContractorsIndexRoute
 }
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/sites'
     | '/contractors/$contractorId'
     | '/print/cheque-request'
+    | '/print/epoxy-cheque'
     | '/print/site-document'
     | '/contractors/'
   fileRoutesByTo: FileRoutesByTo
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/sites'
     | '/contractors/$contractorId'
     | '/print/cheque-request'
+    | '/print/epoxy-cheque'
     | '/print/site-document'
     | '/contractors'
   id:
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/contractors/$contractorId'
     | '/_print/print/cheque-request'
+    | '/_print/print/epoxy-cheque'
     | '/_print/print/site-document'
     | '/_authenticated/contractors/'
   fileRoutesById: FileRoutesById
@@ -348,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrintPrintChequeRequestRouteImport
       parentRoute: typeof PrintRouteRoute
     }
+    '/_print/print/epoxy-cheque': {
+      id: '/_print/print/epoxy-cheque'
+      path: '/print/epoxy-cheque'
+      fullPath: '/print/epoxy-cheque'
+      preLoaderRoute: typeof PrintPrintEpoxyChequeRouteImport
+      parentRoute: typeof PrintRouteRoute
+    }
     '/_print/print/site-document': {
       id: '/_print/print/site-document'
       path: '/print/site-document'
@@ -384,11 +403,13 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface PrintRouteRouteChildren {
   PrintPrintChequeRequestRoute: typeof PrintPrintChequeRequestRoute
+  PrintPrintEpoxyChequeRoute: typeof PrintPrintEpoxyChequeRoute
   PrintPrintSiteDocumentRoute: typeof PrintPrintSiteDocumentRoute
 }
 
 const PrintRouteRouteChildren: PrintRouteRouteChildren = {
   PrintPrintChequeRequestRoute: PrintPrintChequeRequestRoute,
+  PrintPrintEpoxyChequeRoute: PrintPrintEpoxyChequeRoute,
   PrintPrintSiteDocumentRoute: PrintPrintSiteDocumentRoute,
 }
 

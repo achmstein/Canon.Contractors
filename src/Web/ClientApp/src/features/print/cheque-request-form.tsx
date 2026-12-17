@@ -154,8 +154,8 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
             <span className='flex shrink-0 items-center gap-2'>
               <span className='font-bold'>نوع التعاقد :</span>
               <span className='flex items-center gap-2 border border-black px-1.5 py-0.5 paper-tiny'>
-                <Tick on={request.vatIncluded === true} label='شامل ضريبة ق.م' />
-                <Tick on={request.vatIncluded === false} label='غير شامل' />
+                <Tick on label='شامل ضريبة ق.م' />
+                <Tick label='غير شامل' />
               </span>
             </span>
           </div>

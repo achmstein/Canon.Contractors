@@ -43,9 +43,12 @@ public class SiteConfiguration : IEntityTypeConfiguration<Site>
         b.Property(x => x.DeviceModel).HasMaxLength(100);
         b.Property(x => x.DeviceSerial).HasMaxLength(100);
         b.Property(x => x.InvoiceNumber).HasMaxLength(100);
+        b.Property(x => x.ElectricalCable).HasMaxLength(50);
+        b.Property(x => x.AcSupplier).HasMaxLength(200);
+        b.Property(x => x.AcInvoiceNumber).HasMaxLength(100);
         b.Property(x => x.Notes).HasMaxLength(2000);
         // Each stage's cheque lives in the site's own row: Payment60_Status, Payment60_PaidOn, …
-        foreach (var payment in new Expression<Func<Site, StagePayment?>>[] { x => x.Payment60, x => x.Payment80, x => x.Payment90, x => x.Payment100 })
+        foreach (var payment in new Expression<Func<Site, StagePayment?>>[] { x => x.Payment60, x => x.Payment80, x => x.Payment90, x => x.Payment100, x => x.AcPayment90, x => x.AcPayment100 })
             b.ComplexProperty(payment, p =>
             {
                 p.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
@@ -78,7 +81,14 @@ public class EpoxyReceiptConfiguration : IEntityTypeConfiguration<EpoxyReceipt>
     {
         b.Property(x => x.Id).ValueGeneratedNever();
         b.Property(x => x.Note).HasMaxLength(500);
+        b.Property(x => x.Supplier).HasMaxLength(200);
+        b.Property(x => x.InvoiceNumber).HasMaxLength(100);
         b.Property(x => x.CreatedBy).HasMaxLength(256);
+        b.ComplexProperty(x => x.Payment, p =>
+        {
+            p.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            p.Property(x => x.ChequeNumber).HasMaxLength(100);
+        });
     }
 }
 

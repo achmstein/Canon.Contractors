@@ -654,6 +654,46 @@ export class EpoxyClient {
     }
 
     /**
+     * @return OK
+     */
+    getEpoxyReceipt(id: string): Promise<EpoxyReceiptDto> {
+        let url_ = this.baseUrl + "/api/epoxy/receipts/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetEpoxyReceipt(_response);
+        });
+    }
+
+    protected processGetEpoxyReceipt(response: Response): Promise<EpoxyReceiptDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EpoxyReceiptDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EpoxyReceiptDto>(null as any);
+    }
+
+    /**
      * @return No Content
      */
     deleteEpoxyReceipt(id: string): Promise<void> {
@@ -687,6 +727,94 @@ export class EpoxyClient {
             });
         }
         return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    updateEpoxyInvoice(id: string, body: EpoxyInvoiceRequest): Promise<EpoxyReceiptDto> {
+        let url_ = this.baseUrl + "/api/epoxy/receipts/{id}/invoice";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateEpoxyInvoice(_response);
+        });
+    }
+
+    protected processUpdateEpoxyInvoice(response: Response): Promise<EpoxyReceiptDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EpoxyReceiptDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EpoxyReceiptDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    updateEpoxyPayment(id: string, body: EpoxyPaymentRequest): Promise<EpoxyReceiptDto> {
+        let url_ = this.baseUrl + "/api/epoxy/receipts/{id}/payment";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateEpoxyPayment(_response);
+        });
+    }
+
+    protected processUpdateEpoxyPayment(response: Response): Promise<EpoxyReceiptDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EpoxyReceiptDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EpoxyReceiptDto>(null as any);
     }
 }
 
@@ -1313,6 +1441,9 @@ export class AddEpoxyReceiptCommand implements IAddEpoxyReceiptCommand {
     date!: string;
     quantity!: number;
     note!: string | undefined;
+    supplier?: string | undefined;
+    invoiceNumber?: string | undefined;
+    amount?: number | undefined;
 
     [key: string]: any;
 
@@ -1334,6 +1465,9 @@ export class AddEpoxyReceiptCommand implements IAddEpoxyReceiptCommand {
             this.date = _data["date"];
             this.quantity = _data["quantity"];
             this.note = _data["note"];
+            this.supplier = _data["supplier"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.amount = _data["amount"];
         }
     }
 
@@ -1353,6 +1487,9 @@ export class AddEpoxyReceiptCommand implements IAddEpoxyReceiptCommand {
         data["date"] = this.date;
         data["quantity"] = this.quantity;
         data["note"] = this.note;
+        data["supplier"] = this.supplier;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["amount"] = this.amount;
         return data;
     }
 }
@@ -1361,6 +1498,9 @@ export interface IAddEpoxyReceiptCommand {
     date: string;
     quantity: number;
     note: string | undefined;
+    supplier?: string | undefined;
+    invoiceNumber?: string | undefined;
+    amount?: number | undefined;
 
     [key: string]: any;
 }
@@ -1808,7 +1948,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
     installedOn?: string | undefined;
     warrantyMonths?: number | undefined;
     invoiceNumber?: string | undefined;
-    vatIncluded?: boolean | undefined;
+    electricalCable?: string | undefined;
+    breakerAmps?: number | undefined;
+    acSupplier?: string | undefined;
+    acInvoiceNumber?: string | undefined;
+    acInstalledOn?: string | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -1845,7 +1989,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
             this.installedOn = _data["installedOn"];
             this.warrantyMonths = _data["warrantyMonths"];
             this.invoiceNumber = _data["invoiceNumber"];
-            this.vatIncluded = _data["vatIncluded"];
+            this.electricalCable = _data["electricalCable"];
+            this.breakerAmps = _data["breakerAmps"];
+            this.acSupplier = _data["acSupplier"];
+            this.acInvoiceNumber = _data["acInvoiceNumber"];
+            this.acInstalledOn = _data["acInstalledOn"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
@@ -1880,7 +2028,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
         data["installedOn"] = this.installedOn;
         data["warrantyMonths"] = this.warrantyMonths;
         data["invoiceNumber"] = this.invoiceNumber;
-        data["vatIncluded"] = this.vatIncluded;
+        data["electricalCable"] = this.electricalCable;
+        data["breakerAmps"] = this.breakerAmps;
+        data["acSupplier"] = this.acSupplier;
+        data["acInvoiceNumber"] = this.acInvoiceNumber;
+        data["acInstalledOn"] = this.acInstalledOn;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
@@ -1904,7 +2056,11 @@ export interface ICreateSiteCommand {
     installedOn?: string | undefined;
     warrantyMonths?: number | undefined;
     invoiceNumber?: string | undefined;
-    vatIncluded?: boolean | undefined;
+    electricalCable?: string | undefined;
+    breakerAmps?: number | undefined;
+    acSupplier?: string | undefined;
+    acInvoiceNumber?: string | undefined;
+    acInstalledOn?: string | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -2274,12 +2430,131 @@ export interface IEpoxyDto {
     [key: string]: any;
 }
 
+export class EpoxyInvoiceRequest implements IEpoxyInvoiceRequest {
+    supplier!: string | undefined;
+    invoiceNumber!: string | undefined;
+    amount!: number | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IEpoxyInvoiceRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.supplier = _data["supplier"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.amount = _data["amount"];
+        }
+    }
+
+    static fromJS(data: any): EpoxyInvoiceRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new EpoxyInvoiceRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["supplier"] = this.supplier;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["amount"] = this.amount;
+        return data;
+    }
+}
+
+export interface IEpoxyInvoiceRequest {
+    supplier: string | undefined;
+    invoiceNumber: string | undefined;
+    amount: number | undefined;
+
+    [key: string]: any;
+}
+
+export class EpoxyPaymentRequest implements IEpoxyPaymentRequest {
+    action!: PaymentAction;
+    on!: string | undefined;
+    chequeNumber!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IEpoxyPaymentRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.action = _data["action"];
+            this.on = _data["on"];
+            this.chequeNumber = _data["chequeNumber"];
+        }
+    }
+
+    static fromJS(data: any): EpoxyPaymentRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new EpoxyPaymentRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["action"] = this.action;
+        data["on"] = this.on;
+        data["chequeNumber"] = this.chequeNumber;
+        return data;
+    }
+}
+
+export interface IEpoxyPaymentRequest {
+    action: PaymentAction;
+    on: string | undefined;
+    chequeNumber: string | undefined;
+
+    [key: string]: any;
+}
+
 export class EpoxyReceiptDto implements IEpoxyReceiptDto {
     id!: string;
     date!: string;
     quantity!: number;
     note!: string | undefined;
     createdBy!: string | undefined;
+    supplier!: string | undefined;
+    invoiceNumber!: string | undefined;
+    amount!: number | undefined;
+    paymentStatus!: PaymentStatus;
+    requestedOn!: string | undefined;
+    paidOn!: string | undefined;
+    chequeNumber!: string | undefined;
 
     [key: string]: any;
 
@@ -2303,6 +2578,13 @@ export class EpoxyReceiptDto implements IEpoxyReceiptDto {
             this.quantity = _data["quantity"];
             this.note = _data["note"];
             this.createdBy = _data["createdBy"];
+            this.supplier = _data["supplier"];
+            this.invoiceNumber = _data["invoiceNumber"];
+            this.amount = _data["amount"];
+            this.paymentStatus = _data["paymentStatus"];
+            this.requestedOn = _data["requestedOn"];
+            this.paidOn = _data["paidOn"];
+            this.chequeNumber = _data["chequeNumber"];
         }
     }
 
@@ -2324,6 +2606,13 @@ export class EpoxyReceiptDto implements IEpoxyReceiptDto {
         data["quantity"] = this.quantity;
         data["note"] = this.note;
         data["createdBy"] = this.createdBy;
+        data["supplier"] = this.supplier;
+        data["invoiceNumber"] = this.invoiceNumber;
+        data["amount"] = this.amount;
+        data["paymentStatus"] = this.paymentStatus;
+        data["requestedOn"] = this.requestedOn;
+        data["paidOn"] = this.paidOn;
+        data["chequeNumber"] = this.chequeNumber;
         return data;
     }
 }
@@ -2334,6 +2623,13 @@ export interface IEpoxyReceiptDto {
     quantity: number;
     note: string | undefined;
     createdBy: string | undefined;
+    supplier: string | undefined;
+    invoiceNumber: string | undefined;
+    amount: number | undefined;
+    paymentStatus: PaymentStatus;
+    requestedOn: string | undefined;
+    paidOn: string | undefined;
+    chequeNumber: string | undefined;
 
     [key: string]: any;
 }
@@ -2618,6 +2914,7 @@ export class PaymentRequest implements IPaymentRequest {
     on!: string | undefined;
     chequeNumber!: string | undefined;
     version!: number;
+    track?: PaymentTrack;
 
     [key: string]: any;
 
@@ -2640,6 +2937,7 @@ export class PaymentRequest implements IPaymentRequest {
             this.on = _data["on"];
             this.chequeNumber = _data["chequeNumber"];
             this.version = _data["version"];
+            this.track = _data["track"];
         }
     }
 
@@ -2660,6 +2958,7 @@ export class PaymentRequest implements IPaymentRequest {
         data["on"] = this.on;
         data["chequeNumber"] = this.chequeNumber;
         data["version"] = this.version;
+        data["track"] = this.track;
         return data;
     }
 }
@@ -2669,6 +2968,7 @@ export interface IPaymentRequest {
     on: string | undefined;
     chequeNumber: string | undefined;
     version: number;
+    track?: PaymentTrack;
 
     [key: string]: any;
 }
@@ -2677,6 +2977,11 @@ export enum PaymentStatus {
     NotRequested = "NotRequested",
     Requested = "Requested",
     Paid = "Paid",
+}
+
+export enum PaymentTrack {
+    Contractor = "Contractor",
+    AirConditioning = "AirConditioning",
 }
 
 export class PhaseCount implements IPhaseCount {
@@ -2998,7 +3303,12 @@ export class SiteDto implements ISiteDto {
     installedOn!: string | undefined;
     warrantyMonths!: number | undefined;
     invoiceNumber!: string | undefined;
-    vatIncluded!: boolean | undefined;
+    electricalCable!: string | undefined;
+    breakerAmps!: number | undefined;
+    acSupplier!: string | undefined;
+    acInvoiceNumber!: string | undefined;
+    acInstalledOn!: string | undefined;
+    acPayments!: StagePaymentDto[];
     finalInvoice!: number | undefined;
     leadGlass!: number;
     acUnits!: number;
@@ -3031,6 +3341,7 @@ export class SiteDto implements ISiteDto {
             }
         }
         if (!data) {
+            this.acPayments = [];
             this.alerts = [];
             this.payments = [];
         }
@@ -3055,7 +3366,16 @@ export class SiteDto implements ISiteDto {
             this.installedOn = _data["installedOn"];
             this.warrantyMonths = _data["warrantyMonths"];
             this.invoiceNumber = _data["invoiceNumber"];
-            this.vatIncluded = _data["vatIncluded"];
+            this.electricalCable = _data["electricalCable"];
+            this.breakerAmps = _data["breakerAmps"];
+            this.acSupplier = _data["acSupplier"];
+            this.acInvoiceNumber = _data["acInvoiceNumber"];
+            this.acInstalledOn = _data["acInstalledOn"];
+            if (Array.isArray(_data["acPayments"])) {
+                this.acPayments = [] as any;
+                for (let item of _data["acPayments"])
+                    this.acPayments!.push(StagePaymentDto.fromJS(item));
+            }
             this.finalInvoice = _data["finalInvoice"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
@@ -3114,7 +3434,16 @@ export class SiteDto implements ISiteDto {
         data["installedOn"] = this.installedOn;
         data["warrantyMonths"] = this.warrantyMonths;
         data["invoiceNumber"] = this.invoiceNumber;
-        data["vatIncluded"] = this.vatIncluded;
+        data["electricalCable"] = this.electricalCable;
+        data["breakerAmps"] = this.breakerAmps;
+        data["acSupplier"] = this.acSupplier;
+        data["acInvoiceNumber"] = this.acInvoiceNumber;
+        data["acInstalledOn"] = this.acInstalledOn;
+        if (Array.isArray(this.acPayments)) {
+            data["acPayments"] = [];
+            for (let item of this.acPayments)
+                data["acPayments"].push(item ? item.toJSON() : undefined as any);
+        }
         data["finalInvoice"] = this.finalInvoice;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
@@ -3162,7 +3491,12 @@ export interface ISiteDto {
     installedOn: string | undefined;
     warrantyMonths: number | undefined;
     invoiceNumber: string | undefined;
-    vatIncluded: boolean | undefined;
+    electricalCable: string | undefined;
+    breakerAmps: number | undefined;
+    acSupplier: string | undefined;
+    acInvoiceNumber: string | undefined;
+    acInstalledOn: string | undefined;
+    acPayments: StagePaymentDto[];
     finalInvoice: number | undefined;
     leadGlass: number;
     acUnits: number;
@@ -3276,6 +3610,7 @@ export enum StageBlocker {
     NotDelivered = "NotDelivered",
     WaitingPeriod = "WaitingPeriod",
     FundsNotReceived = "FundsNotReceived",
+    NotInstalled = "NotInstalled",
 }
 
 export class StagePaymentDto implements IStagePaymentDto {
@@ -3731,7 +4066,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
     installedOn?: string | undefined;
     warrantyMonths?: number | undefined;
     invoiceNumber?: string | undefined;
-    vatIncluded?: boolean | undefined;
+    electricalCable?: string | undefined;
+    breakerAmps?: number | undefined;
+    acSupplier?: string | undefined;
+    acInvoiceNumber?: string | undefined;
+    acInstalledOn?: string | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
@@ -3770,7 +4109,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
             this.installedOn = _data["installedOn"];
             this.warrantyMonths = _data["warrantyMonths"];
             this.invoiceNumber = _data["invoiceNumber"];
-            this.vatIncluded = _data["vatIncluded"];
+            this.electricalCable = _data["electricalCable"];
+            this.breakerAmps = _data["breakerAmps"];
+            this.acSupplier = _data["acSupplier"];
+            this.acInvoiceNumber = _data["acInvoiceNumber"];
+            this.acInstalledOn = _data["acInstalledOn"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
@@ -3807,7 +4150,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
         data["installedOn"] = this.installedOn;
         data["warrantyMonths"] = this.warrantyMonths;
         data["invoiceNumber"] = this.invoiceNumber;
-        data["vatIncluded"] = this.vatIncluded;
+        data["electricalCable"] = this.electricalCable;
+        data["breakerAmps"] = this.breakerAmps;
+        data["acSupplier"] = this.acSupplier;
+        data["acInvoiceNumber"] = this.acInvoiceNumber;
+        data["acInstalledOn"] = this.acInstalledOn;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
@@ -3833,7 +4180,11 @@ export interface IUpdateSiteCommand {
     installedOn?: string | undefined;
     warrantyMonths?: number | undefined;
     invoiceNumber?: string | undefined;
-    vatIncluded?: boolean | undefined;
+    electricalCable?: string | undefined;
+    breakerAmps?: number | undefined;
+    acSupplier?: string | undefined;
+    acInvoiceNumber?: string | undefined;
+    acInstalledOn?: string | undefined;
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;

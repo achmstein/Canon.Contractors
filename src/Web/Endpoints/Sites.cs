@@ -1,12 +1,14 @@
 using Canon.Projects.Application.Sites;
 using Canon.Projects.Application.Sites.Commands;
 using Canon.Projects.Application.Sites.Queries;
+using Canon.Projects.Domain.Sites;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Canon.Projects.Web.Endpoints;
 
 /// <summary>Request, pay or undo one stage's cheque. <c>On</c> defaults to today.</summary>
-public sealed record PaymentRequest(PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version);
+public sealed record PaymentRequest(PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version,
+    PaymentTrack Track = PaymentTrack.Contractor);
 
 public class Sites : IEndpointGroup
 {
@@ -53,7 +55,7 @@ public class Sites : IEndpointGroup
 
     public static async Task<SiteDto> UpdatePayment(ISender sender, Guid id, int stage, PaymentRequest request)
     {
-        await sender.Send(new UpdatePaymentCommand(id, stage, request.Action, request.On, request.ChequeNumber, request.Version));
+        await sender.Send(new UpdatePaymentCommand(id, stage, request.Action, request.On, request.ChequeNumber, request.Version, request.Track));
         return await sender.Send(new GetSiteQuery(id));
     }
 

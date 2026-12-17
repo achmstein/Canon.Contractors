@@ -32,7 +32,13 @@ public sealed record SiteDto
     public required DateOnly? InstalledOn { get; init; }
     public required int? WarrantyMonths { get; init; }
     public required string? InvoiceNumber { get; init; }
-    public required bool? VatIncluded { get; init; }
+    public required string? ElectricalCable { get; init; }
+    public required int? BreakerAmps { get; init; }
+    public required string? AcSupplier { get; init; }
+    public required string? AcInvoiceNumber { get; init; }
+    public required DateOnly? AcInstalledOn { get; init; }
+    /// <summary>The air conditioning supplier's two cheques (90%, then 100%), worked out from <see cref="AcUnits"/>.</summary>
+    public required IReadOnlyList<StagePaymentDto> AcPayments { get; init; } = [];
     public required decimal? FinalInvoice { get; init; }
     public required decimal LeadGlass { get; init; }
     public required decimal AcUnits { get; init; }
@@ -80,7 +86,14 @@ public sealed record SiteDto
             InstalledOn = s.InstalledOn,
             WarrantyMonths = s.WarrantyMonths,
             InvoiceNumber = s.InvoiceNumber,
-            VatIncluded = s.VatIncluded,
+            ElectricalCable = s.ElectricalCable,
+            BreakerAmps = s.BreakerAmps,
+            AcSupplier = s.AcSupplier,
+            AcInvoiceNumber = s.AcInvoiceNumber,
+            AcInstalledOn = s.AcInstalledOn,
+            AcPayments = m.AcTranches
+                .Select(t => new StagePaymentDto((int)t.Stage, t.Share, t.Amount, t.Status, t.RequestedOn, t.PaidOn, t.ChequeNumber, t.DaysWaiting, t.Blocker, t.DueOn))
+                .ToList(),
             FinalInvoice = s.FinalInvoice,
             LeadGlass = s.LeadGlass,
             AcUnits = s.AcUnits,

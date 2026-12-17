@@ -5,12 +5,26 @@ import { sitesApi } from '@/lib/api'
 import { today } from '@/lib/format'
 import { useSettings } from '@/lib/queries'
 import { PrintShell } from './print-shell'
-import { ElectricalLetter, StoreIssueRequest, WarrantyCertificate } from './site-document-forms'
-import { addresseeOf, missingFor } from './site-documents'
+import {
+  CertificateOfCompletion,
+  CertificateOfInstallation,
+  CertificateOfReceipt,
+  ElectricalLetter,
+  StoreIssueRequest,
+  WarrantyCertificate,
+} from './site-document-forms'
+import { addresseeOf, certificates, missingFor } from './site-documents'
 
 const route = getRouteApi('/_print/print/site-document')
 
-const titles = { 'store-issue': 'طلب صرف بضاعة', electrical: 'متطلبات الكهرباء', warranty: 'شهادة ضمان' }
+const titles = {
+  'store-issue': 'طلب صرف بضاعة',
+  electrical: 'متطلبات الكهرباء',
+  warranty: 'شهادة ضمان',
+  cor: 'COR',
+  coico: 'COICO',
+  cofcom: 'COFCOM',
+}
 
 /** One of a site's papers, ready to print, or what the site still needs before it can be. */
 export function SiteDocumentPage() {
@@ -24,7 +38,7 @@ export function SiteDocumentPage() {
   return (
     <PrintShell
       loading={site.isLoading || settings.isLoading}
-      title={ready ? `${titles[doc]} - ${addresseeOf(site.data)}` : undefined}
+      title={ready ? `${titles[doc]} - ${certificates.includes(doc) ? site.data.contractNumber : addresseeOf(site.data)}` : undefined}
       empty={
         <>
           <p>{t('documents.notReady')}</p>
@@ -37,8 +51,14 @@ export function SiteDocumentPage() {
           <StoreIssueRequest site={site.data} settings={settings.data} date={today()} />
         ) : doc === 'electrical' ? (
           <ElectricalLetter site={site.data} date={today()} />
-        ) : (
+        ) : doc === 'warranty' ? (
           <WarrantyCertificate site={site.data} />
+        ) : doc === 'cor' ? (
+          <CertificateOfReceipt contractNumber={site.data.contractNumber} />
+        ) : doc === 'coico' ? (
+          <CertificateOfInstallation contractNumber={site.data.contractNumber} />
+        ) : (
+          <CertificateOfCompletion contractNumber={site.data.contractNumber} />
         ))}
     </PrintShell>
   )

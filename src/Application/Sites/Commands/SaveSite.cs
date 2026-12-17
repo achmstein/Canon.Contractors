@@ -18,7 +18,11 @@ public abstract record SiteFields
     public DateOnly? InstalledOn { get; init; }
     public int? WarrantyMonths { get; init; }
     public string? InvoiceNumber { get; init; }
-    public bool? VatIncluded { get; init; }
+    public string? ElectricalCable { get; init; }
+    public int? BreakerAmps { get; init; }
+    public string? AcSupplier { get; init; }
+    public string? AcInvoiceNumber { get; init; }
+    public DateOnly? AcInstalledOn { get; init; }
     public decimal LeadGlass { get; init; }
     public decimal AcUnits { get; init; }
     public decimal? FinalInvoice { get; init; }
@@ -40,7 +44,11 @@ public abstract record SiteFields
         site.InstalledOn = InstalledOn;
         site.WarrantyMonths = WarrantyMonths;
         site.InvoiceNumber = Text.Clean(InvoiceNumber);
-        site.VatIncluded = VatIncluded;
+        site.ElectricalCable = Text.Clean(ElectricalCable);
+        site.BreakerAmps = BreakerAmps;
+        site.AcSupplier = Text.Clean(AcSupplier);
+        site.AcInvoiceNumber = Text.Clean(AcInvoiceNumber);
+        site.AcInstalledOn = AcInstalledOn;
         site.LeadGlass = LeadGlass;
         site.AcUnits = AcUnits;
         site.FinalInvoice = FinalInvoice;
@@ -65,6 +73,14 @@ public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
         RuleFor(x => x.DeviceModel).MaximumLength(100);
         RuleFor(x => x.DeviceSerial).MaximumLength(100);
         RuleFor(x => x.InvoiceNumber).MaximumLength(100);
+        RuleFor(x => x.ElectricalCable).MaximumLength(50);
+        RuleFor(x => x.BreakerAmps).InclusiveBetween(1, 5000).When(x => x.BreakerAmps is not null)
+            .WithMessage("قدرة القاطع بالأمبير، من 1 إلى 5000");
+        RuleFor(x => x.AcSupplier).MaximumLength(200);
+        RuleFor(x => x.AcInvoiceNumber).MaximumLength(100);
+        RuleFor(x => x.AcInstalledOn)
+            .Must(d => d <= DateOnly.FromDateTime(clock.GetLocalNow().DateTime)).When(x => x.AcInstalledOn is not null)
+            .WithMessage("تاريخ تركيب التكييفات لا يمكن أن يكون في المستقبل");
         RuleFor(x => x.WarrantyMonths).InclusiveBetween(1, 240).When(x => x.WarrantyMonths is not null)
             .WithMessage("مدة الضمان بالشهور، من 1 إلى 240");
         RuleFor(x => x.InstalledOn)
@@ -97,6 +113,12 @@ public class CreateSiteCommandHandler(IApplicationDbContext db) : IRequestHandle
         var orders = await db.Sites.Where(s => s.ContractorId == request.ContractorId).Select(s => s.SortOrder).ToListAsync(cancellationToken);
         var site = new Site { SortOrder = orders.Count == 0 ? 1 : orders.Max() + 1 };
         request.ApplyTo(site);
+        // Our money arrives once for the whole contract: a new site on it takes the day already recorded.
+        if (site.FundsReceivedOn is null && !string.IsNullOrEmpty(site.ContractNumber))
+            site.FundsReceivedOn = await db.Sites
+                .Where(s => s.ContractNumber == site.ContractNumber && s.FundsReceivedOn != null)
+                .Select(s => s.FundsReceivedOn)
+                .FirstOrDefaultAsync(cancellationToken);
         db.Sites.Add(site);
         await db.SaveChangesAsync(cancellationToken);
         return site.Id;
@@ -117,7 +139,16 @@ public class UpdateSiteCommandHandler(IApplicationDbContext db) : IRequestHandle
     public async Task Handle(UpdateSiteCommand request, CancellationToken cancellationToken)
     {
         var site = await SiteLoader.ForUpdate(db, request.Id, request.Version, cancellationToken);
+        var fundsBefore = site.FundsReceivedOn;
         request.ApplyTo(site);
+        // Our money arrives once for the whole contract: the day is the same on every site of it.
+        if (site.FundsReceivedOn != fundsBefore && !string.IsNullOrEmpty(site.ContractNumber))
+        {
+            var others = await db.Sites
+                .Where(s => s.ContractNumber == site.ContractNumber && s.Id != site.Id)
+                .ToListAsync(cancellationToken);
+            foreach (var other in others) other.FundsReceivedOn = site.FundsReceivedOn;
+        }
         await db.SaveChangesAsync(cancellationToken);
     }
 }
@@ -134,13 +165,16 @@ public enum PaymentAction
 
 /// <summary>Move one stage's cheque forward (request, pay) or one step back (undo).</summary>
 [Authorize(Roles = Roles.Editors)]
-public record UpdatePaymentCommand(Guid Id, int Stage, PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version) : IRequest;
+public record UpdatePaymentCommand(Guid Id, int Stage, PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version,
+    PaymentTrack Track = PaymentTrack.Contractor) : IRequest;
 
 public class UpdatePaymentCommandValidator : AbstractValidator<UpdatePaymentCommand>
 {
     public UpdatePaymentCommandValidator(TimeProvider clock)
     {
-        RuleFor(x => x.Stage).Must(s => Enum.IsDefined(typeof(Stage), s)).WithMessage("مرحلة غير معروفة");
+        RuleFor(x => x.Track).IsInEnum();
+        RuleFor(x => x).Must(x => Site.StagesOf(x.Track).Contains((Stage)x.Stage)).OverridePropertyName("stage")
+            .WithMessage("مرحلة غير معروفة");
         RuleFor(x => x.Action).IsInEnum();
         RuleFor(x => x.On)
             .Must(d => d <= DateOnly.FromDateTime(clock.GetLocalNow().DateTime))
@@ -159,9 +193,9 @@ public class UpdatePaymentCommandHandler(IApplicationDbContext db, SiteViews vie
         var on = request.On ?? views.Today;
         switch (request.Action)
         {
-            case PaymentAction.Request: site.RequestCheque(stage, on); break;
-            case PaymentAction.Pay: site.RecordPayment(stage, on, Text.Clean(request.ChequeNumber)); break;
-            case PaymentAction.Undo: site.Undo(stage); break;
+            case PaymentAction.Request: site.RequestCheque(request.Track, stage, on); break;
+            case PaymentAction.Pay: site.RecordPayment(request.Track, stage, on, Text.Clean(request.ChequeNumber)); break;
+            case PaymentAction.Undo: site.Undo(request.Track, stage); break;
         }
         await db.SaveChangesAsync(cancellationToken);
     }

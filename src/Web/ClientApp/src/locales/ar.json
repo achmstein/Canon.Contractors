@@ -91,7 +91,7 @@
     "deliveredHint": "سُلّم الموقع للعميل. تستحق دفعة 80% بعد التسليم.",
     "lastPaid": "آخر صرف {{date}}",
     "fundsReceivedOn": "تاريخ استلام مستحقاتنا من اليابان",
-    "fundsReceivedHint": "اليوم الذي وصلت فيه مستحقات هذا الموقع. تستحق دفعة 100% بعده.",
+    "fundsReceivedHint": "اليوم الذي وصلت فيه مستحقاتنا عن العقد من اليابان. تصل مرة واحدة للعقد كله، فيُسجَّل لكل مواقع رقم العقد نفسه. تستحق دفعة 100% بعده.",
     "fundsReceived": "وصلت مستحقات اليابان {{date}}",
     "device": "الجهاز والمستشفى",
     "hospital": "المستشفى",
@@ -102,12 +102,18 @@
     "warrantyMonths": "مدة الضمان (بالشهور)",
     "warranty": "الضمان",
     "invoiceNumber": "رقم الفاتورة",
-    "vat": "ضريبة القيمة المضافة",
-    "vatUnknown": "غير محدد",
-    "vatIncluded": "المبلغ شامل الضريبة",
-    "vatExcluded": "المبلغ غير شامل الضريبة",
     "documents": "المستندات",
-    "deviceModelHint": "اختر من القائمة أو اكتب موديلًا آخر."
+    "deviceModelHint": "اختر من القائمة أو اكتب موديلًا آخر.",
+    "electricalCable": "كابل الكهرباء",
+    "breakerAmps": "القاطع (أمبير)",
+    "electricalHint": "يختلفان حسب المسافة إلى اللوحة الرئيسية، ويُكتبان في خطاب متطلبات الكهرباء.",
+    "ac": "التكييفات",
+    "acSupplier": "مورد التكييفات",
+    "acInvoice": "فاتورة التكييفات",
+    "acInstalledOn": "تاريخ التوريد والتركيب",
+    "acHint": "تُصرف للمورد 90% من فاتورته بعد التوريد والتركيب، والـ10% الباقية بعد تسليم الموقع.",
+    "acPayments": "شيكات التكييفات",
+    "acNoSupplier": "اكتب اسم مورد التكييفات في بيانات الموقع لطلب شيكاته."
   },
   "alert": {
     "Duplicate": "مكرر",
@@ -139,7 +145,14 @@
     "noReceipts": "لا يوجد وارد مسجل",
     "receive": "إضافة وارد",
     "onUsSites": "مواقع التوريد من الشركة",
-    "negativeHint": "اكتب رقمًا سالبًا لتسجيل تسوية أو مرتجع."
+    "negativeHint": "اكتب رقمًا سالبًا لتسجيل تسوية أو مرتجع.",
+    "supplier": "المورد",
+    "supplierHint": "يُصرف للمورد شيك بقيمة فاتورته كاملة فور التوريد إلى المخازن.",
+    "amount": "قيمة الفاتورة",
+    "invoice": "فاتورة المورد",
+    "cheque": "شيك المورد",
+    "requestTitle": "طلب شيك مورد الإيبوكسي",
+    "payTitle": "صرف شيك مورد الإيبوكسي"
   },
   "dashboard": {
     "allClear": "كل شيء على ما يرام.",
@@ -375,7 +388,12 @@
   "blocker": {
     "NotDelivered": "تستحق عند تسليم الموقع",
     "WaitingPeriod": "تستحق في {{date}}، بعد شهرين من صرف 80%",
-    "FundsNotReceived": "تستحق عند استلام مستحقاتنا من اليابان"
+    "FundsNotReceived": "تستحق عند استلام مستحقاتنا من اليابان",
+    "ac": {
+      "NotInstalled": "تستحق بعد توريد التكييفات وتركيبها",
+      "NotDelivered": "تُصرف الـ10% الباقية عند تسليم الموقع",
+      "EarlierStageUnpaid": "بعد صرف 90%"
+    }
   },
   "print": {
     "print": "طباعة",
@@ -395,10 +413,19 @@
     "missing": {
       "epoxy": "كمية إيبوكسي من توريدنا",
       "deviceModel": "موديل الجهاز",
-      "knownModel": "موديل معروفة متطلباته (AQUILION LIGHTNING أو AQUILION PRIME)",
       "deviceSerial": "الرقم المسلسل",
       "installedOn": "تاريخ التركيب",
-      "warrantyMonths": "مدة الضمان"
-    }
+      "warrantyMonths": "مدة الضمان",
+      "electricalCable": "كابل الكهرباء",
+      "breakerAmps": "قدرة القاطع"
+    },
+    "certificates": "شهادات العقد",
+    "certificatesHint": "تُطبع فارغة برقم العقد، وتُملأ يدويًّا.",
+    "cor": "COR - شهادة الاستلام",
+    "corHint": "Certificate of Receipt",
+    "coico": "COICO - شهادة التركيب والتشغيل",
+    "coicoHint": "Certificate of Installation and Checkout",
+    "cofcom": "COFCOM - شهادة الإتمام النهائي",
+    "cofcomHint": "Certificate of Final Completion"
   }
 }

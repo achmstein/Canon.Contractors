@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Canon.Projects.Infrastructure.Data.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261217105250_SiteDeviceAndInvoice")]
-partial class _20261217105250_SiteDeviceAndInvoice
+[Migration("20261217112435_SiteDocumentsAndSupplierCheques")]
+partial class _20261217112435_SiteDocumentsAndSupplierCheques
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -115,6 +115,9 @@ partial class _20261217105250_SiteDeviceAndInvoice
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT");
 
+                b.Property<decimal?>("Amount")
+                    .HasColumnType("TEXT");
+
                 b.Property<DateTimeOffset>("Created")
                     .HasColumnType("TEXT");
 
@@ -125,12 +128,40 @@ partial class _20261217105250_SiteDeviceAndInvoice
                 b.Property<DateOnly>("Date")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("InvoiceNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Note")
                     .HasMaxLength(500)
                     .HasColumnType("TEXT");
 
                 b.Property<decimal>("Quantity")
                     .HasColumnType("TEXT");
+
+                b.Property<string>("Supplier")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Payment", "Canon.Projects.Domain.Epoxy.EpoxyReceipt.Payment#StagePayment", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("ChequeNumber")
+                            .HasMaxLength(100)
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("PaidOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("RequestedOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<string>("Status")
+                            .IsRequired()
+                            .HasMaxLength(20)
+                            .HasColumnType("TEXT");
+                    });
 
                 b.HasKey("Id");
 
@@ -208,8 +239,22 @@ partial class _20261217105250_SiteDeviceAndInvoice
                 b.Property<Guid>("Id")
                     .HasColumnType("TEXT");
 
+                b.Property<DateOnly?>("AcInstalledOn")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("AcInvoiceNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("AcSupplier")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
                 b.Property<decimal>("AcUnits")
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("BreakerAmps")
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ContractNumber")
                     .IsRequired()
@@ -228,6 +273,10 @@ partial class _20261217105250_SiteDeviceAndInvoice
 
                 b.Property<string>("DeviceSerial")
                     .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ElectricalCable")
+                    .HasMaxLength(50)
                     .HasColumnType("TEXT");
 
                 b.Property<Guid?>("EngineerId")
@@ -279,15 +328,52 @@ partial class _20261217105250_SiteDeviceAndInvoice
                 b.Property<int>("SortOrder")
                     .HasColumnType("INTEGER");
 
-                b.Property<bool?>("VatIncluded")
-                    .HasColumnType("INTEGER");
-
                 b.Property<int>("Version")
                     .IsConcurrencyToken()
                     .HasColumnType("INTEGER");
 
                 b.Property<int?>("WarrantyMonths")
                     .HasColumnType("INTEGER");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "AcPayment100", "Canon.Projects.Domain.Sites.Site.AcPayment100#StagePayment", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("ChequeNumber")
+                            .HasMaxLength(100)
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("PaidOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("RequestedOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<string>("Status")
+                            .IsRequired()
+                            .HasMaxLength(20)
+                            .HasColumnType("TEXT");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "AcPayment90", "Canon.Projects.Domain.Sites.Site.AcPayment90#StagePayment", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("ChequeNumber")
+                            .HasMaxLength(100)
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("PaidOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<DateOnly?>("RequestedOn")
+                            .HasColumnType("TEXT");
+
+                        b1.Property<string>("Status")
+                            .IsRequired()
+                            .HasMaxLength(20)
+                            .HasColumnType("TEXT");
+                    });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Payment100", "Canon.Projects.Domain.Sites.Site.Payment100#StagePayment", b1 =>
                     {

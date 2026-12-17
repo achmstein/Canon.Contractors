@@ -7,6 +7,7 @@ import {
   PaymentAction,
   PaymentRequest,
   PaymentStatus,
+  PaymentTrack,
   SiteAlert,
   type SiteDto,
   StageBlocker,
@@ -39,7 +40,8 @@ import { NextStep } from '@/components/next-step'
 import { DetailSheet, PropertyList } from '@/components/page'
 import { StageProgress } from '@/components/stage-progress'
 import { StatusBadge } from '@/components/status-badge'
-import { durationText, missingFor, siteDocumentUrl, siteDocuments } from '@/features/print/site-documents'
+import { certificates, durationText, missingFor, siteDocumentUrl, siteDocuments, type SiteDocument } from '@/features/print/site-documents'
+import { chequeRequestUrl } from '@/features/print/cheque-request'
 import { SiteForm } from './site-form'
 
 /** One site over whatever page it was opened from (?site=<id>): its money, its four cheques, its history. */
@@ -204,7 +206,8 @@ function SiteFacts({ site }: { site: SiteDto }) {
           { label: t('sites.warranty'), value: site.warrantyMonths ? durationText(site.warrantyMonths) : undefined },
           { label: t('money.finalInvoice'), value: site.finalInvoice != null ? money(site.finalInvoice) : undefined },
           { label: t('sites.invoiceNumber'), value: site.invoiceNumber ?? undefined },
-          { label: t('money.acUnits'), value: site.acUnits ? money(site.acUnits) : undefined },
+          { label: t('sites.acInvoice'), value: site.acUnits ? money(site.acUnits) : undefined },
+          { label: t('sites.acInstalledOn'), value: site.acInstalledOn ? date(site.acInstalledOn) : undefined },
           { label: t('money.leadGlass'), value: site.leadGlass ? money(site.leadGlass) : undefined },
           {
             label: t('nav.epoxy'),
@@ -223,9 +226,34 @@ function SiteFacts({ site }: { site: SiteDto }) {
 /** The site's papers besides the cheque requests: each one prints once the site holds what it says. */
 function Documents({ site }: { site: SiteDto }) {
   const { t } = useTranslation()
+  const own = siteDocuments.filter((d) => !certificates.includes(d))
+  return (
+    <div className='space-y-5'>
+      <DocumentList site={site} docs={own} />
+      <section className='space-y-2'>
+        <div>
+          <h3 className='text-sm font-semibold'>{t('documents.certificates')}</h3>
+          <p className='text-xs text-muted-foreground'>
+            {t('documents.certificatesHint')}
+            {site.contractNumber && (
+              <>
+                {' '}
+                <bdi dir='ltr'>{site.contractNumber}</bdi>
+              </>
+            )}
+          </p>
+        </div>
+        <DocumentList site={site} docs={certificates} />
+      </section>
+    </div>
+  )
+}
+
+function DocumentList({ site, docs }: { site: SiteDto; docs: SiteDocument[] }) {
+  const { t } = useTranslation()
   return (
     <ul className='divide-y rounded-xl border'>
-      {siteDocuments.map((doc) => {
+      {docs.map((doc) => {
         const missing = missingFor(doc, site)
         return (
           <li key={doc} className='flex items-center justify-between gap-3 p-3'>
@@ -254,28 +282,63 @@ function Documents({ site }: { site: SiteDto }) {
 
 type Step = { stage: number; action: PaymentAction.Request | PaymentAction.Pay }
 
-/** The printable cheque request (طلب إصدار شيك) for one stage. It opens in its own tab. */
-const chequeRequestUrl = (siteId: string, stage: number) => `/print/cheque-request?site=${siteId}&stage=${stage}`
+/** Whose cheques a timeline shows: the contractor's four, or the air conditioning supplier's two. */
+type Track = PaymentTrack.Contractor | PaymentTrack.AirConditioning
+
+const trackOf = (site: SiteDto, track: Track) =>
+  track === PaymentTrack.AirConditioning
+    ? { payments: site.acPayments, known: site.acUnits > 0, beneficiary: site.acSupplier ?? '', print: (stage: number) => chequeRequestUrl(site.id, stage, 'ac') }
+    : { payments: site.payments, known: site.finalInvoice != null, beneficiary: site.contractorName, print: (stage: number) => chequeRequestUrl(site.id, stage) }
+
+/** The contractor's four cheques and, when the site has air conditioning, its supplier's two. */
+function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
+  const { t } = useTranslation()
+  const hasAc = site.acUnits > 0 || !!site.acSupplier || site.acPayments.some((p) => p.status !== PaymentStatus.NotRequested)
+  return (
+    <div className='space-y-6'>
+      <PaymentTimeline site={site} track={PaymentTrack.Contractor} canEdit={canEdit} />
+      {hasAc && (
+        <section className='space-y-3'>
+          <h3 className='text-sm font-semibold'>
+            {t('sites.acPayments')}
+            {site.acSupplier && <span className='font-normal text-muted-foreground'> · {site.acSupplier}</span>}
+          </h3>
+          {site.acSupplier ? (
+            <PaymentTimeline site={site} track={PaymentTrack.AirConditioning} canEdit={canEdit} />
+          ) : (
+            <p className='text-xs text-muted-foreground'>{t('sites.acNoSupplier')}</p>
+          )}
+        </section>
+      )}
+      <p className='flex gap-2 text-xs text-muted-foreground'>
+        <Info className='mt-0.5 size-3.5 shrink-0' />
+        {t('cheque.howTo')}
+      </p>
+    </div>
+  )
+}
 
 /**
- * The four stages as a timeline, in order. Each stage's cheque is requested, then paid; only the
- * first unpaid stage can move, and only the latest step can be undone.
+ * One track's stages as a timeline, in order. Each stage's cheque is requested, then paid; only
+ * the first unpaid stage can move, and only the latest step can be undone.
  */
-function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
+function PaymentTimeline({ site, track, canEdit }: { site: SiteDto; track: Track; canEdit: boolean }) {
   const { t } = useTranslation()
   const [step, setStep] = useState<Step>()
   const [undoing, setUndoing] = useState<StagePaymentDto>()
-  const update = usePaymentUpdate(site)
+  const update = usePaymentUpdate(site, track)
+  const { payments, known, print } = trackOf(site, track)
+  const overdue = track === PaymentTrack.Contractor && site.alerts.includes(SiteAlert.ChequeOverdue)
 
-  const current = site.payments.find((p) => p.status !== PaymentStatus.Paid)
-  const latest = [...site.payments].reverse().find((p) => p.status !== PaymentStatus.NotRequested)
+  const current = payments.find((p) => p.status !== PaymentStatus.Paid)
+  const latest = [...payments].reverse().find((p) => p.status !== PaymentStatus.NotRequested)
 
   return (
-    <div className='space-y-4'>
+    <div>
       <ol>
-        {site.payments.map((p, i) => {
+        {payments.map((p, i) => {
           const isCurrent = p.stage === current?.stage
-          const last = i === site.payments.length - 1
+          const last = i === payments.length - 1
           const paid = p.status === PaymentStatus.Paid
           const requested = p.status === PaymentStatus.Requested
           // The first unpaid stage can move only once its own condition is met.
@@ -311,7 +374,7 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                 <div className='min-w-0 flex-1'>
                   <div className='flex flex-wrap items-baseline gap-x-2'>
                     <span className={cn('text-base font-semibold tabular-nums', !paid && !requested && !isCurrent && 'text-muted-foreground')}>
-                      {site.finalInvoice != null ? money(p.amount) : '—'}
+                      {known ? money(p.amount) : '—'}
                     </span>
                     <span className='text-xs text-muted-foreground'>
                       {t('dashboard.tranche', { stage: p.stage })} · {percent(p.share)}
@@ -331,14 +394,14 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                       </>
                     )}
                     {requested && (
-                      <span className={cn(site.alerts.includes(SiteAlert.ChequeOverdue) && 'text-destructive')}>
+                      <span className={cn(overdue && 'text-destructive')}>
                         {p.requestedOn ? t('cheque.requestedOn', { date: date(p.requestedOn) }) : t('payment.Requested')}
                         {p.daysWaiting != null && ` · ${t('cheque.waitingDays', { count: p.daysWaiting })}`}
                       </span>
                     )}
-                    {blocked && t(`blocker.${p.blocker}`, { date: date(p.dueOn) })}
-                    {!paid && !requested && isCurrent && !blocked && (site.finalInvoice == null ? t('cheque.noAmount') : t('cheque.dueNow'))}
-                    {!paid && !requested && !isCurrent && t('cheque.after', { stage: site.payments[i - 1]?.stage })}
+                    {blocked && t(track === PaymentTrack.AirConditioning ? `blocker.ac.${p.blocker}` : `blocker.${p.blocker}`, { date: date(p.dueOn) })}
+                    {!paid && !requested && isCurrent && !blocked && (known ? t('cheque.dueNow') : t('cheque.noAmount'))}
+                    {!paid && !requested && !isCurrent && t('cheque.after', { stage: payments[i - 1]?.stage })}
                   </div>
                 </div>
 
@@ -368,7 +431,7 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button asChild variant='ghost' size='icon' className='size-8'>
-                            <a href={chequeRequestUrl(site.id, p.stage)} target='_blank' rel='noreferrer' aria-label={t('cheque.print')}>
+                            <a href={print(p.stage)} target='_blank' rel='noreferrer' aria-label={t('cheque.print')}>
                               <Printer />
                             </a>
                           </Button>
@@ -394,15 +457,11 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
         })}
       </ol>
 
-      <p className='flex gap-2 text-xs text-muted-foreground'>
-        <Info className='mt-0.5 size-3.5 shrink-0' />
-        {t('cheque.howTo')}
-      </p>
-
       {step && (
         <ChequeDialog
           key={`${step.stage}-${step.action}`}
           site={site}
+          track={track}
           step={step}
           onOpenChange={(open) => !open && setStep(undefined)}
         />
@@ -427,12 +486,12 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
   )
 }
 
-function usePaymentUpdate(site: SiteDto) {
+function usePaymentUpdate(site: SiteDto, track: Track) {
   const queryClient = useQueryClient()
   const refresh = useRefresh()
   return useMutation({
     mutationFn: ({ stage, action, on, chequeNumber }: { stage: number; action: PaymentAction; on?: string; chequeNumber?: string }) =>
-      sitesApi.updatePayment(site.id, stage, new PaymentRequest({ action, on, chequeNumber, version: site.version })),
+      sitesApi.updatePayment(site.id, stage, new PaymentRequest({ action, on, chequeNumber, version: site.version, track })),
     onSuccess: (updated) => {
       queryClient.setQueryData(['site', site.id], updated)
       refresh()
@@ -441,13 +500,14 @@ function usePaymentUpdate(site: SiteDto) {
 }
 
 /** Request a stage's cheque, or record it paid: a date (today by default) and, when paid, its number. */
-function ChequeDialog({ site, step, onOpenChange }: { site: SiteDto; step: Step; onOpenChange: (open: boolean) => void }) {
+function ChequeDialog({ site, track, step, onOpenChange }: { site: SiteDto; track: Track; step: Step; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
-  const update = usePaymentUpdate(site)
+  const update = usePaymentUpdate(site, track)
+  const { payments, known, beneficiary, print } = trackOf(site, track)
   const [on, setOn] = useState(today())
   const [number, setNumber] = useState('')
   const pay = step.action === PaymentAction.Pay
-  const payment = site.payments.find((p) => p.stage === step.stage)
+  const payment = payments.find((p) => p.stage === step.stage)
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -458,7 +518,7 @@ function ChequeDialog({ site, step, onOpenChange }: { site: SiteDto; step: Step;
           if (pay) toast.success(t('cheque.paid'))
           else
             toast.success(t('cheque.requested'), {
-              action: { label: t('cheque.print'), onClick: () => window.open(chequeRequestUrl(site.id, step.stage), '_blank') },
+              action: { label: t('cheque.print'), onClick: () => window.open(print(step.stage), '_blank') },
             })
           onOpenChange(false)
         },
@@ -474,9 +534,11 @@ function ChequeDialog({ site, step, onOpenChange }: { site: SiteDto; step: Step;
             <DialogTitle>{t(pay ? 'cheque.payTitle' : 'cheque.requestTitle', { stage: step.stage })}</DialogTitle>
             <DialogDescription>{t(pay ? 'cheque.payHint' : 'cheque.requestHint')}</DialogDescription>
           </DialogHeader>
-          {payment && site.finalInvoice != null && (
+          {payment && known && (
             <div className='rounded-xl bg-muted/60 px-4 py-3'>
-              <div className='text-xs text-muted-foreground'>{site.name}</div>
+              <div className='text-xs text-muted-foreground'>
+                {beneficiary} · {site.name}
+              </div>
               <div className='text-2xl font-semibold tabular-nums'>{money(payment.amount)}</div>
             </div>
           )}

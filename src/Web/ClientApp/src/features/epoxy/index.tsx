@@ -1,18 +1,25 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { FileText, Plus, Printer, Trash2, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { AddEpoxyReceiptCommand } from '@/web-api-client'
+import {
+  AddEpoxyReceiptCommand,
+  EpoxyInvoiceRequest,
+  EpoxyPaymentRequest,
+  type EpoxyReceiptDto,
+  PaymentAction,
+  PaymentStatus,
+} from '@/web-api-client'
 import { epoxyApi } from '@/lib/api'
-import { date, quantity, today } from '@/lib/format'
+import { date, money, quantity, today } from '@/lib/format'
 import { useRefresh } from '@/lib/queries'
 import { epoxyTone } from '@/lib/tone'
 import { useCanEdit, useIsAdmin } from '@/stores/auth-store'
 import { useSiteSheet } from '@/hooks/use-sheet-param'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { DateField } from '@/components/ui/date-field'
@@ -22,6 +29,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Main } from '@/components/layout/main'
 import { PageHeader, StatCard } from '@/components/page'
 import { StatusBadge } from '@/components/status-badge'
+import { epoxyChequeUrl } from '@/features/print/cheque-request'
 
 export function Epoxy() {
   const { t } = useTranslation()
@@ -30,6 +38,8 @@ export function Epoxy() {
   const refresh = useRefresh()
   const sheet = useSiteSheet()
   const [adding, setAdding] = useState(false)
+  const [invoicing, setInvoicing] = useState<EpoxyReceiptDto>()
+  const [acting, setActing] = useState<Acting>()
   const { data, isLoading } = useQuery({ queryKey: ['epoxy'], queryFn: () => epoxyApi.getEpoxy() })
   const s = data?.summary
   const unit = s?.unit ?? ''
@@ -79,20 +89,29 @@ export function Epoxy() {
               ) : (
                 <ul className='divide-y'>
                   {data.receipts.map((r) => (
-                    <li key={r.id} className='flex items-center gap-3 px-3 py-2.5'>
-                      <div className='min-w-0 flex-1'>
-                        <div className='font-medium tabular-nums'>
-                          {quantity(r.quantity)} {unit}
+                    <li key={r.id} className='space-y-2 px-3 py-2.5'>
+                      <div className='flex items-center gap-3'>
+                        <div className='min-w-0 flex-1'>
+                          <div className='font-medium tabular-nums'>
+                            {quantity(r.quantity)} {unit}
+                            {r.supplier && <span className='font-normal text-muted-foreground'> · {r.supplier}</span>}
+                          </div>
+                          <div className='truncate text-xs text-muted-foreground'>
+                            {[date(r.date), r.note, r.createdBy].filter(Boolean).join(' · ')}
+                          </div>
                         </div>
-                        <div className='truncate text-xs text-muted-foreground'>
-                          {[date(r.date), r.note, r.createdBy].filter(Boolean).join(' · ')}
-                        </div>
+                        {canEdit && r.quantity > 0 && (
+                          <Button variant='ghost' size='icon' aria-label={t('epoxy.invoice')} onClick={() => setInvoicing(r)}>
+                            <FileText />
+                          </Button>
+                        )}
+                        {isAdmin && (
+                          <Button variant='ghost' size='icon' aria-label={t('common.delete')} disabled={remove.isPending} onClick={() => remove.mutate(r.id)}>
+                            <Trash2 />
+                          </Button>
+                        )}
                       </div>
-                      {isAdmin && (
-                        <Button variant='ghost' size='icon' aria-label={t('common.delete')} disabled={remove.isPending} onClick={() => remove.mutate(r.id)}>
-                          <Trash2 />
-                        </Button>
-                      )}
+                      {r.supplier && <ReceiptCheque receipt={r} canEdit={canEdit} onAct={setActing} />}
                     </li>
                   ))}
                 </ul>
@@ -137,6 +156,8 @@ export function Epoxy() {
       )}
 
       {adding && <ReceiptForm unit={unit} onClose={() => setAdding(false)} />}
+      {invoicing && <InvoiceForm receipt={invoicing} onClose={() => setInvoicing(undefined)} />}
+      {acting && <ChequeForm receipt={acting.receipt} action={acting.action} onClose={() => setActing(undefined)} />}
     </Main>
   )
 }
@@ -147,10 +168,23 @@ function ReceiptForm({ unit, onClose }: { unit: string; onClose: () => void }) {
   const [day, setDay] = useState(today())
   const [qty, setQty] = useState('')
   const [note, setNote] = useState('')
+  const [supplier, setSupplier] = useState('')
+  const [invoice, setInvoice] = useState('')
+  const [amount, setAmount] = useState<number | null>(null)
+  const correction = Number(qty) < 0
 
   const save = useMutation({
     mutationFn: () =>
-      epoxyApi.addEpoxyReceipt(new AddEpoxyReceiptCommand({ date: day, quantity: Number(qty), note: note || undefined })),
+      epoxyApi.addEpoxyReceipt(
+        new AddEpoxyReceiptCommand({
+          date: day,
+          quantity: Number(qty),
+          note: note || undefined,
+          supplier: correction ? undefined : supplier || undefined,
+          invoiceNumber: correction ? undefined : invoice || undefined,
+          amount: correction ? undefined : (amount ?? undefined),
+        })
+      ),
     onSuccess: () => {
       refresh()
       toast.success(t('common.saved'))
@@ -183,6 +217,7 @@ function ReceiptForm({ unit, onClose }: { unit: string; onClose: () => void }) {
               <FieldLabel id='r-date-label'>{t('common.date')}</FieldLabel>
               <DateField aria-labelledby='r-date-label' required value={day || null} onValueChange={(v) => setDay(v ?? '')} />
             </Field>
+            {!correction && <SupplierFields supplier={supplier} invoice={invoice} amount={amount} onSupplier={setSupplier} onInvoice={setInvoice} onAmount={setAmount} />}
             <Field>
               <FieldLabel htmlFor='r-note'>{t('sites.notes')}</FieldLabel>
               <Input id='r-note' value={note} onChange={(e) => setNote(e.target.value)} />
@@ -198,6 +233,224 @@ function ReceiptForm({ unit, onClose }: { unit: string; onClose: () => void }) {
             {t('common.save')}
           </Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+type Acting = { receipt: EpoxyReceiptDto; action: PaymentAction }
+
+/** The supplier's one cheque for a delivery, due as soon as the epoxy is in the stores. */
+function ReceiptCheque({ receipt: r, canEdit, onAct }: { receipt: EpoxyReceiptDto; canEdit: boolean; onAct: (a: Acting) => void }) {
+  const { t } = useTranslation()
+  const paid = r.paymentStatus === PaymentStatus.Paid
+  const requested = r.paymentStatus === PaymentStatus.Requested
+  return (
+    <div className='flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs'>
+      <span className='font-medium'>{t('epoxy.cheque')}</span>
+      {r.amount != null && <span className='tabular-nums'>{money(r.amount)}</span>}
+      <span className='text-muted-foreground'>
+        {paid
+          ? [t('cheque.paidOn', { date: date(r.paidOn) }), r.chequeNumber && t('cheque.number_short', { number: r.chequeNumber })].filter(Boolean).join(' · ')
+          : requested
+            ? t('cheque.requestedOn', { date: date(r.requestedOn) })
+            : t('cheque.dueNow')}
+      </span>
+      <span className='ms-auto flex gap-1'>
+        {(requested || paid) && (
+          <Button asChild variant='ghost' size='icon' className='size-8' aria-label={t('cheque.print')}>
+            <a href={epoxyChequeUrl(r.id)} target='_blank' rel='noreferrer'>
+              <Printer />
+            </a>
+          </Button>
+        )}
+        {canEdit && !paid && !requested && (
+          <Button size='sm' variant='outline' onClick={() => onAct({ receipt: r, action: PaymentAction.Request })}>
+            {t('cheque.request')}
+          </Button>
+        )}
+        {canEdit && !paid && (
+          <Button size='sm' variant={requested ? 'default' : 'ghost'} onClick={() => onAct({ receipt: r, action: PaymentAction.Pay })}>
+            {requested ? t('cheque.pay') : t('cheque.payDirect')}
+          </Button>
+        )}
+        {canEdit && (requested || paid) && (
+          <Button size='icon' className='size-8' variant='ghost' aria-label={t('cheque.undo')} onClick={() => onAct({ receipt: r, action: PaymentAction.Undo })}>
+            <Undo2 />
+          </Button>
+        )}
+      </span>
+    </div>
+  )
+}
+
+function SupplierFields(props: {
+  supplier: string
+  invoice: string
+  amount: number | null
+  onSupplier: (v: string) => void
+  onInvoice: (v: string) => void
+  onAmount: (v: number | null) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Field>
+        <FieldLabel htmlFor='r-supplier'>{t('epoxy.supplier')}</FieldLabel>
+        <Input id='r-supplier' value={props.supplier} onChange={(e) => props.onSupplier(e.target.value)} />
+        <FieldDescription>{t('epoxy.supplierHint')}</FieldDescription>
+      </Field>
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <Field>
+          <FieldLabel htmlFor='r-invoice'>{t('sites.invoiceNumber')}</FieldLabel>
+          <Input id='r-invoice' dir='ltr' className='rtl:text-right' value={props.invoice} onChange={(e) => props.onInvoice(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor='r-amount'>{t('epoxy.amount')}</FieldLabel>
+          <NumberField id='r-amount' min={0} step={0.01} value={props.amount} onValueChange={props.onAmount} />
+        </Field>
+      </div>
+    </>
+  )
+}
+
+/** The supplier and its invoice, often entered after the epoxy arrives. */
+function InvoiceForm({ receipt, onClose }: { receipt: EpoxyReceiptDto; onClose: () => void }) {
+  const { t } = useTranslation()
+  const refresh = useRefresh()
+  const [supplier, setSupplier] = useState(receipt.supplier ?? '')
+  const [invoice, setInvoice] = useState(receipt.invoiceNumber ?? '')
+  const [amount, setAmount] = useState<number | null>(receipt.amount ?? null)
+
+  const save = useMutation({
+    mutationFn: () =>
+      epoxyApi.updateEpoxyInvoice(
+        receipt.id,
+        new EpoxyInvoiceRequest({ supplier: supplier || undefined, invoiceNumber: invoice || undefined, amount: amount ?? undefined })
+      ),
+    onSuccess: () => {
+      refresh()
+      toast.success(t('common.saved'))
+      onClose()
+    },
+  })
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='sm:max-w-sm'>
+        <DialogHeader>
+          <DialogTitle>{t('epoxy.invoice')}</DialogTitle>
+          <DialogDescription>
+            {quantity(receipt.quantity)} · {date(receipt.date)}
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          id='invoice-form'
+          onSubmit={(e) => {
+            e.preventDefault()
+            save.mutate()
+          }}
+        >
+          <FieldGroup className='gap-4'>
+            <SupplierFields supplier={supplier} invoice={invoice} amount={amount} onSupplier={setSupplier} onInvoice={setInvoice} onAmount={setAmount} />
+          </FieldGroup>
+        </form>
+        <DialogFooter>
+          <Button variant='outline' onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type='submit' form='invoice-form' disabled={save.isPending}>
+            {save.isPending && <Spinner />}
+            {t('common.save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Request, pay or undo the supplier's cheque for one delivery. */
+function ChequeForm({ receipt, action, onClose }: { receipt: EpoxyReceiptDto; action: PaymentAction; onClose: () => void }) {
+  const { t } = useTranslation()
+  const refresh = useRefresh()
+  const [on, setOn] = useState(today())
+  const [number, setNumber] = useState('')
+  const pay = action === PaymentAction.Pay
+  const undo = action === PaymentAction.Undo
+
+  const save = useMutation({
+    mutationFn: () =>
+      epoxyApi.updateEpoxyPayment(
+        receipt.id,
+        new EpoxyPaymentRequest({ action, on: undo ? undefined : on, chequeNumber: pay ? number || undefined : undefined })
+      ),
+    onSuccess: () => {
+      refresh()
+      if (undo) toast.success(t('cheque.undone'))
+      else if (pay) toast.success(t('cheque.paid'))
+      else
+        toast.success(t('cheque.requested'), {
+          action: { label: t('cheque.print'), onClick: () => window.open(epoxyChequeUrl(receipt.id), '_blank') },
+        })
+      onClose()
+    },
+  })
+
+  const title = undo ? t('cheque.undo') : pay ? t('epoxy.payTitle') : t('epoxy.requestTitle')
+  const hint = undo
+    ? receipt.paymentStatus === PaymentStatus.Paid
+      ? t('cheque.undoPaid')
+      : t('cheque.undoRequested')
+    : pay
+      ? t('cheque.payHint')
+      : t('cheque.requestHint')
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='sm:max-w-md'>
+        <form
+          className='grid gap-5'
+          onSubmit={(e) => {
+            e.preventDefault()
+            save.mutate()
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{hint}</DialogDescription>
+          </DialogHeader>
+          {receipt.amount != null && (
+            <div className='rounded-xl bg-muted/60 px-4 py-3'>
+              <div className='text-xs text-muted-foreground'>{receipt.supplier}</div>
+              <div className='text-2xl font-semibold tabular-nums'>{money(receipt.amount)}</div>
+            </div>
+          )}
+          {!undo && (
+            <FieldGroup>
+              <Field>
+                <FieldLabel id='epoxy-cheque-on-label'>{t('cheque.date')}</FieldLabel>
+                <DateField aria-labelledby='epoxy-cheque-on-label' required min={receipt.date} max={today()} value={on || null} onValueChange={(v) => setOn(v ?? '')} />
+              </Field>
+              {pay && (
+                <Field>
+                  <FieldLabel htmlFor='epoxy-cheque-number'>
+                    {t('cheque.number')} <span className='font-normal text-muted-foreground'>({t('cheque.optional')})</span>
+                  </FieldLabel>
+                  <Input id='epoxy-cheque-number' dir='ltr' className='rtl:text-right' autoComplete='off' value={number} onChange={(e) => setNumber(e.target.value)} />
+                </Field>
+              )}
+            </FieldGroup>
+          )}
+          <DialogFooter>
+            <Button type='button' variant='outline' onClick={onClose}>
+              {t('common.cancel')}
+            </Button>
+            <Button type='submit' variant={undo ? 'destructive' : 'default'} disabled={save.isPending || (!undo && !on)}>
+              {save.isPending && <Spinner />}
+              {undo ? t('cheque.undo') : pay ? t('cheque.pay') : t('cheque.request')}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

@@ -19,9 +19,8 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { OptionSelect } from '@/components/option-select'
 import { DateField } from '@/components/ui/date-field'
 import { NumberField } from '@/components/ui/number-field'
-import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 import { SuggestField } from '@/components/ui/suggest-field'
-import { deviceModels } from '@/features/print/site-documents'
+import { deviceModelNamed, deviceModels } from '@/features/print/site-documents'
 
 type Form = {
   contractorId?: string
@@ -34,7 +33,11 @@ type Form = {
   installedOn: string
   warrantyMonths: string
   invoiceNumber: string
-  vatIncluded?: boolean
+  electricalCable: string
+  breakerAmps: string
+  acSupplier: string
+  acInvoiceNumber: string
+  acInstalledOn: string
   finalInvoice: string
   acUnits: string
   leadGlass: string
@@ -56,7 +59,11 @@ const fromSite = (s?: SiteDto, contractorId?: string): Form => ({
   installedOn: s?.installedOn ?? '',
   warrantyMonths: s?.warrantyMonths?.toString() ?? '',
   invoiceNumber: s?.invoiceNumber ?? '',
-  vatIncluded: s?.vatIncluded ?? undefined,
+  electricalCable: s?.electricalCable ?? '',
+  breakerAmps: s?.breakerAmps?.toString() ?? '',
+  acSupplier: s?.acSupplier ?? '',
+  acInvoiceNumber: s?.acInvoiceNumber ?? '',
+  acInstalledOn: s?.acInstalledOn ?? '',
   finalInvoice: s?.finalInvoice?.toString() ?? '',
   acUnits: s?.acUnits ? String(s.acUnits) : '',
   leadGlass: s?.leadGlass ? String(s.leadGlass) : '',
@@ -90,6 +97,7 @@ export function SiteForm({
   const [form, setForm] = useState<Form>(() => fromSite(site, contractorId))
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }))
+  const typical = deviceModelNamed(form.deviceModel)
 
   const save = useMutation({
     mutationFn: () => {
@@ -104,7 +112,11 @@ export function SiteForm({
         installedOn: form.installedOn || undefined,
         warrantyMonths: num(form.warrantyMonths),
         invoiceNumber: form.invoiceNumber || undefined,
-        vatIncluded: form.vatIncluded,
+        electricalCable: form.electricalCable || undefined,
+        breakerAmps: num(form.breakerAmps),
+        acSupplier: form.acSupplier || undefined,
+        acInvoiceNumber: form.acInvoiceNumber || undefined,
+        acInstalledOn: form.acInstalledOn || undefined,
         finalInvoice: num(form.finalInvoice),
         acUnits: num(form.acUnits) ?? 0,
         leadGlass: num(form.leadGlass) ?? 0,
@@ -213,38 +225,45 @@ export function SiteForm({
                 <NumberField id='warrantyMonths' min={1} max={240} step={1} value={numValue(form.warrantyMonths)} onValueChange={(v) => set('warrantyMonths', v == null ? '' : String(v))} />
                 {error('warrantyMonths')}
               </Field>
+              <Field>
+                <FieldLabel htmlFor='electricalCable'>{t('sites.electricalCable')}</FieldLabel>
+                <Input
+                  id='electricalCable'
+                  dir='ltr'
+                  className='rtl:text-right'
+                  placeholder={typical?.cable}
+                  value={form.electricalCable}
+                  onChange={(e) => set('electricalCable', e.target.value)}
+                />
+                {error('electricalCable')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='breakerAmps'>{t('sites.breakerAmps')}</FieldLabel>
+                <NumberField
+                  id='breakerAmps'
+                  min={1}
+                  max={5000}
+                  step={1}
+                  placeholder={typical?.breakerAmps.toString()}
+                  value={numValue(form.breakerAmps)}
+                  onValueChange={(v) => set('breakerAmps', v == null ? '' : String(v))}
+                />
+                {error('breakerAmps')}
+              </Field>
+              <FieldDescription className='sm:col-span-2'>{t('sites.electricalHint')}</FieldDescription>
             </div>
 
             <FieldSeparator>{t('sites.amounts')}</FieldSeparator>
-            <div className='grid gap-4 sm:grid-cols-[1fr_auto]'>
-              <Field>
-                <FieldLabel htmlFor='invoiceNumber'>{t('sites.invoiceNumber')}</FieldLabel>
-                <Input id='invoiceNumber' dir='ltr' className='rtl:text-right' value={form.invoiceNumber} onChange={(e) => set('invoiceNumber', e.target.value)} />
-                {error('invoiceNumber')}
-              </Field>
-              <Field>
-                <FieldLabel id='vat-label'>{t('sites.vat')}</FieldLabel>
-                <SegmentedControl
-                  aria-labelledby='vat-label'
-                  className='h-9'
-                  value={form.vatIncluded == null ? 'unknown' : form.vatIncluded ? 'yes' : 'no'}
-                  onValueChange={(v) => set('vatIncluded', v === 'unknown' ? undefined : v === 'yes')}
-                >
-                  <SegmentedControlItem value='unknown'>{t('sites.vatUnknown')}</SegmentedControlItem>
-                  <SegmentedControlItem value='yes'>{t('sites.vatIncluded')}</SegmentedControlItem>
-                  <SegmentedControlItem value='no'>{t('sites.vatExcluded')}</SegmentedControlItem>
-                </SegmentedControl>
-              </Field>
-            </div>
-            <div className='grid gap-4 sm:grid-cols-3'>
+            <Field>
+              <FieldLabel htmlFor='invoiceNumber'>{t('sites.invoiceNumber')}</FieldLabel>
+              <Input id='invoiceNumber' dir='ltr' className='rtl:text-right' value={form.invoiceNumber} onChange={(e) => set('invoiceNumber', e.target.value)} />
+              {error('invoiceNumber')}
+            </Field>
+            <div className='grid gap-4 sm:grid-cols-2'>
               <Field>
                 <FieldLabel htmlFor='finalInvoice'>{t('money.finalInvoice')}</FieldLabel>
                 <NumberField id='finalInvoice' min={0} step={0.01} value={numValue(form.finalInvoice)} onValueChange={(v) => set('finalInvoice', v == null ? '' : String(v))} />
                 {error('finalInvoice')}
-              </Field>
-              <Field>
-                <FieldLabel htmlFor='acUnits'>{t('money.acUnits')}</FieldLabel>
-                <NumberField id='acUnits' min={0} step={0.01} value={numValue(form.acUnits)} onValueChange={(v) => set('acUnits', v == null ? '' : String(v))} />
               </Field>
               <Field>
                 <FieldLabel htmlFor='leadGlass'>{t('money.leadGlass')}</FieldLabel>
@@ -272,6 +291,31 @@ export function SiteForm({
               <FieldDescription>{t('sites.fundsReceivedHint')}</FieldDescription>
               {error('fundsReceivedOn')}
             </Field>
+
+            <FieldSeparator>{t('sites.ac')}</FieldSeparator>
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <Field>
+                <FieldLabel htmlFor='acSupplier'>{t('sites.acSupplier')}</FieldLabel>
+                <Input id='acSupplier' value={form.acSupplier} onChange={(e) => set('acSupplier', e.target.value)} />
+                {error('acSupplier')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='acInvoiceNumber'>{t('sites.invoiceNumber')}</FieldLabel>
+                <Input id='acInvoiceNumber' dir='ltr' className='rtl:text-right' value={form.acInvoiceNumber} onChange={(e) => set('acInvoiceNumber', e.target.value)} />
+                {error('acInvoiceNumber')}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='acUnits'>{t('sites.acInvoice')}</FieldLabel>
+                <NumberField id='acUnits' min={0} step={0.01} value={numValue(form.acUnits)} onValueChange={(v) => set('acUnits', v == null ? '' : String(v))} />
+                {error('acUnits')}
+              </Field>
+              <Field>
+                <FieldLabel id='acInstalledOn-label'>{t('sites.acInstalledOn')}</FieldLabel>
+                <DateField aria-labelledby='acInstalledOn-label' max={today()} value={form.acInstalledOn || null} onValueChange={(v) => set('acInstalledOn', v ?? '')} />
+                {error('acInstalledOn')}
+              </Field>
+              <FieldDescription className='sm:col-span-2'>{t('sites.acHint')}</FieldDescription>
+            </div>
 
             <FieldSeparator>{t('nav.epoxy')}</FieldSeparator>
             <div className='grid gap-4 sm:grid-cols-2'>
