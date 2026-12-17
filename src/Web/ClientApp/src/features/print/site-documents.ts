@@ -27,6 +27,22 @@ export const deviceModelNamed = (name: string | null | undefined) =>
 /** Who the papers are addressed to: the hospital, or the site's name when none is entered. */
 export const addresseeOf = (site: SiteDto) => site.hospital || site.name
 
+/** The room each family of models goes in, as the cheque requests name it; known by the model's first word. */
+const rooms: [family: RegExp, room: string][] = [
+  [/^AQUILION\b/, 'الأشعة المقطعية'],
+  [/^VANTAGE\b/, 'الرنين المغناطيسي'],
+  [/^(ALPHENIX|INFINIX)\b/, 'القسطرة'],
+]
+
+export const roomOf = (model: string | null | undefined) => (model ? rooms.find(([family]) => family.test(normal(model)))?.[1] : undefined)
+
+/** The room being prepared, as the cheque requests' purpose names it: "غرفة الأشعة المقطعية بمستشفى فاقوس العام". */
+export function roomText(site: SiteDto): string {
+  const room = roomOf(site.deviceModel)
+  const what = room ? `غرفة ${room}` : site.deviceModel ? `غرفة جهاز ${site.deviceModel.trim()}` : 'غرفة الجهاز'
+  return `${what} ب${addresseeOf(site).trim()}`
+}
+
 /** Signs the letters and certificates: the position only. */
 export const signatory = { company: 'ميديكال تكنولوجي للتجارة', title: 'مدير المشروعات' }
 

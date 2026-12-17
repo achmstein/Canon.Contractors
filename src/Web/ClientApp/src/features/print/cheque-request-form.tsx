@@ -1,21 +1,18 @@
 import type { ReactNode } from 'react'
-import { tafqeet } from '@/lib/tafqeet'
 import { cn } from '@/lib/utils'
-import { type ChequeRequest, type PreviousPayment, chequeCategories } from './cheque-request'
+import { type ChequeRequest, chequeCategories } from './cheque-request'
 
 /**
  * The company's cheque request (طلب إصدار شيك), laid out as the paper form accounts already
- * knows: one A4 page, always in Arabic, filled in from what the system holds. What the system
- * does not hold (the government-payments part, and anything not entered on the site) is left
- * blank for a pen, and so are the signatures.
+ * knows: one A4 page, always in Arabic. The projects department fills in only the date, the
+ * department, who is paid, the payment, the purpose and the contract and invoice numbers. The
+ * amounts, the category, the tax and the payments made are accounts' to write, so they print
+ * blank, and so do the government-payments part and the signatures.
  */
 
 const TAX_RATES = [0, 0.01, 0.03, 0.05]
 const PREVIOUS_ROWS = 4
 const CLAIM_TYPES = ['كسب عمل', 'ضريبة ق.م', 'ضريبة منبع', 'ضريبة دخل', 'تأمينات اجتماعية', 'مساهمة تكافلية', 'صندوق طوارئ', 'أخرى']
-
-const amountText = (v: number | undefined) =>
-  v == null ? '' : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
 
 const percentText = (v: number | undefined) => (v == null ? '' : `${Math.round(v * 10000) / 100}`)
 
@@ -24,8 +21,6 @@ const dateText = (v: string | undefined) => {
   const [y, m, d] = v.split('-')
   return `${d} / ${m} / ${y}`
 }
-
-const sameRate = (a: number, b: number) => Math.abs(a - b) < 0.00001
 
 /** A square to tick with a pen, or ticked already. */
 function Tick({ on, label, className }: { on?: boolean; label: ReactNode; className?: string }) {
@@ -51,16 +46,9 @@ function Blank({ label, children, className, ltr }: { label?: ReactNode; childre
   )
 }
 
-/** A boxed figure. */
-function Figure({ value, className }: { value?: number; className?: string }) {
-  return (
-    <span
-      dir='ltr'
-      className={cn('flex h-[8mm] w-[38mm] shrink-0 items-center justify-center border-2 border-black font-bold tabular-nums', className)}
-    >
-      {amountText(value)}
-    </span>
-  )
+/** A box for accounts to write a figure in. */
+function Figure({ className }: { className?: string }) {
+  return <span className={cn('h-[8mm] w-[38mm] shrink-0 border-2 border-black', className)} />
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -68,11 +56,6 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
-  const tax = request.amount != null && request.taxRate > 0 ? Math.round(request.amount * request.taxRate * 100) / 100 : undefined
-  const listedRate = TAX_RATES.some((r) => sameRate(r, request.taxRate))
-  const previousTotal = request.previous.length ? request.previous.reduce((sum, p) => sum + p.amount, 0) : undefined
-  const previous: (PreviousPayment | undefined)[] = Array.from({ length: PREVIOUS_ROWS }, (_, i) => request.previous[i])
-
   return (
     <div
       dir='rtl'
@@ -102,7 +85,7 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
           <div>
             <div className='flex items-end gap-[2mm]'>
               <span className='shrink-0 font-bold'>المبلغ المطلوب :</span>
-              <Figure value={request.amount} className='w-[28mm]' />
+              <Figure className='w-[28mm]' />
               <Blank label='نوع الدفعة :' className='flex-1 whitespace-nowrap'>
                 {request.paymentType}
               </Blank>
@@ -110,31 +93,26 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
                 <span dir='ltr'>{percentText(request.share)} %</span>
               </Blank>
             </div>
-            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='mt-[1.5mm]'>
-              {tafqeet(request.amount)}
-            </Blank>
+            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='mt-[1.5mm]' />
           </div>
 
           <div>
             <div className='flex items-end gap-[4mm]'>
               <span className='shrink-0 font-bold'>ضريبة منبع :</span>
-              <Figure value={tax} className='w-[28mm]' />
+              <Figure className='w-[28mm]' />
               <div className='flex flex-1 items-center justify-between pb-1'>
                 {TAX_RATES.map((r) => (
-                  <Tick key={r} on={sameRate(r, request.taxRate)} label={r === 0 ? 'غير خاضع' : <span dir='ltr'>{r * 100}%</span>} />
+                  <Tick key={r} label={r === 0 ? 'غير خاضع' : <span dir='ltr'>{r * 100}%</span>} />
                 ))}
-                {!listedRate && <Tick on label={<span dir='ltr'>{percentText(request.taxRate)}%</span>} />}
               </div>
             </div>
-            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='mt-[1.5mm]'>
-              {tafqeet(tax)}
-            </Blank>
+            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='mt-[1.5mm]' />
           </div>
         </div>
 
         <div className='flex w-[44mm] shrink-0 flex-col gap-[0.6mm] border border-black px-2 py-1.5 paper-text font-bold'>
           {chequeCategories.map((c) => (
-            <Tick key={c} on={c === request.category} label={c} />
+            <Tick key={c} label={c} />
           ))}
         </div>
       </div>
@@ -154,7 +132,7 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
             <span className='flex shrink-0 items-center gap-2'>
               <span className='font-bold'>نوع التعاقد :</span>
               <span className='flex items-center gap-2 border border-black px-1.5 py-0.5 paper-tiny'>
-                <Tick on label='شامل ضريبة ق.م' />
+                <Tick label='شامل ضريبة ق.م' />
                 <Tick label='غير شامل' />
               </span>
             </span>
@@ -167,36 +145,30 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
 
           <div className='flex items-end gap-[4mm]'>
             <span className='shrink-0 font-bold'>إجمالي الفاتورة :</span>
-            <Figure value={request.invoiceTotal} />
-            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='flex-1'>
-              {tafqeet(request.invoiceTotal)}
-            </Blank>
+            <Figure />
+            <Blank label={<span className='paper-small font-normal'>المبلغ بالحروف</span>} className='flex-1' />
           </div>
 
           <div>
             <div className='mb-[1.5mm] font-bold underline underline-offset-4'>الدفعات المسددة</div>
             <div className='flex flex-col'>
-              {previous.map((p, i) => (
+              {Array.from({ length: PREVIOUS_ROWS }, (_, i) => (
                 <div key={i} className='flex items-end gap-[3mm]'>
-                  <Blank label={<span dir='ltr'>{i + 1}-</span>} className='w-[52mm]'>
-                    <span dir='ltr' className='tabular-nums'>
-                      {amountText(p?.amount)}
-                    </span>
-                  </Blank>
+                  <Blank label={<span dir='ltr'>{i + 1}-</span>} className='w-[52mm]' />
                   <span className='-mb-px flex border border-black'>
-                    <Tick label='نقدًا' on={p && !p.byCheque} className='w-[19mm] px-1.5 py-1' />
-                    <Tick label='بشيك' on={p?.byCheque} className='w-[19mm] border-s border-black px-1.5 py-1' />
+                    <Tick label='نقدًا' className='w-[19mm] px-1.5 py-1' />
+                    <Tick label='بشيك' className='w-[19mm] border-s border-black px-1.5 py-1' />
                   </span>
                   <span className='flex w-[26mm] items-end gap-1 pb-1'>
                     <span className='paper-small'>نسبة</span>
                     <span dir='ltr' className='flex-1 text-center font-semibold'>
-                      {percentText(p?.share)} %
+                      %
                     </span>
                   </span>
                   <span className='flex flex-1 items-end gap-2 pb-1'>
                     <span className='font-bold'>بتاريخ :</span>
                     <span dir='ltr' className='font-semibold whitespace-pre tabular-nums'>
-                      {dateText(p?.paidOn)}
+                      {dateText(undefined)}
                     </span>
                   </span>
                 </div>
@@ -206,7 +178,7 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
 
           <div className='flex items-end gap-[4mm]'>
             <span className='w-[24mm] shrink-0 font-bold'>الإجمالي :</span>
-            <Figure value={previousTotal} />
+            <Figure />
           </div>
           <Blank label='الجهات :' />
         </div>

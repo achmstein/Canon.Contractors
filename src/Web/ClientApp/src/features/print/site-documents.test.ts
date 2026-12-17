@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EpoxySupply, type SiteDto } from '@/web-api-client'
-import { certificateWording, deviceModelNamed, durationText, missingFor } from './site-documents'
+import { certificateWording, deviceModelNamed, durationText, missingFor, roomText } from './site-documents'
 
 const site = (over: Partial<SiteDto>) => ({ name: 'موقع', epoxySupply: EpoxySupply.None, ...over }) as SiteDto
 
@@ -42,5 +42,19 @@ describe('missingFor', () => {
     expect(
       missingFor('warranty', site({ deviceModel: 'AQUILION PRIME', deviceSerial: 'A1', installedOn: '2026-05-01', warrantyMonths: 24 })),
     ).toEqual([])
+  })
+})
+
+describe('roomText', () => {
+  it('names the room from the model and the hospital it is in', () => {
+    expect(roomText(site({ deviceModel: 'Aquilion Lightning', hospital: 'مستشفى فاقوس العام' }))).toBe(
+      'غرفة الأشعة المقطعية بمستشفى فاقوس العام'
+    )
+    expect(roomText(site({ deviceModel: 'VANTAGE ORIAN', hospital: 'المستشفى الجامعي' }))).toBe('غرفة الرنين المغناطيسي بالمستشفى الجامعي')
+  })
+
+  it('falls back to the model, then to the device, and to the site when no hospital is entered', () => {
+    expect(roomText(site({ deviceModel: 'Radrex-i' }))).toBe('غرفة جهاز Radrex-i بموقع')
+    expect(roomText(site({}))).toBe('غرفة الجهاز بموقع')
   })
 })

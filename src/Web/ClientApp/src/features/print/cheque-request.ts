@@ -1,5 +1,9 @@
-/** What a cheque request (طلب إصدار شيك) says: the facts the printed form is filled in from. */
+/**
+ * What a cheque request (طلب إصدار شيك) says. The projects department fills in only who is paid
+ * and why; every amount, the category and the tax are for accounts to write.
+ */
 
+/** The categories printed on the form, for accounts to tick. */
 export const chequeCategories = [
   'مشتريات بغرض البيع',
   'مشتريات عقود صيانة',
@@ -12,28 +16,17 @@ export const chequeCategories = [
   'أخرى',
 ] as const
 
-export type ChequeCategory = (typeof chequeCategories)[number]
-
-/** A payment already made against the same invoice. */
-export type PreviousPayment = { amount: number; share: number; paidOn?: string; byCheque: boolean }
-
 export type ChequeRequest = {
   /** The day the cheque is requested, as the API's date ("2026-03-10"). */
   date?: string
   department: string
-  category: ChequeCategory
   beneficiary: string
-  amount?: number
   paymentType: string
-  /** The stage this payment completes, as a fraction of the invoice: 0.9 for the 90% stage. */
+  /** The stage this payment completes, as a fraction: 0.8 for the 80% stage. */
   share?: number
-  /** Withholding tax as a fraction; 0 is "not subject". */
-  taxRate: number
   purpose: string
   contractNumber?: string
   invoiceNumber?: string
-  invoiceTotal?: number
-  previous: PreviousPayment[]
 }
 
 /** The printable cheque requests open in their own tab. */

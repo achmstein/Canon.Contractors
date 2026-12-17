@@ -197,7 +197,7 @@ export function SiteForm({
                 <FieldDescription>{t('sites.hospitalHint')}</FieldDescription>
                 {error('hospital')}
               </Field>
-              <Field>
+              <Field className='sm:col-span-2'>
                 <FieldLabel htmlFor='deviceModel'>{t('sites.deviceModel')}</FieldLabel>
                 <SuggestField
                   id='deviceModel'
