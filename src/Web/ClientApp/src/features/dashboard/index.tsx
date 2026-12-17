@@ -138,11 +138,14 @@ export function Dashboard() {
                     </div>
                     <div className='mt-2 flex items-center gap-3'>
                       {/* The contractor's remaining, split into what is awaiting a cheque and what is not requested. */}
-                      <div className='flex h-2 flex-1 gap-0.5' style={{ maxWidth: `${(c.remaining / maxOwed) * 100}%` }}>
-                        {c.requested > 0 && (
-                          <div className='h-full rounded-s-full bg-warning last:rounded-e-full' style={{ width: `${(c.requested / c.remaining) * 100}%` }} />
-                        )}
-                        <div className='h-full flex-1 rounded-e-full bg-muted-foreground/25 first:rounded-s-full' />
+                      {/* A full-width track keeps the label in place however long the bar is. */}
+                      <div className='min-w-0 flex-1'>
+                        <div className='flex h-2 gap-0.5' style={{ width: `${(c.remaining / maxOwed) * 100}%` }}>
+                          {c.requested > 0 && (
+                            <div className='h-full rounded-s-full bg-warning last:rounded-e-full' style={{ width: `${(c.requested / c.remaining) * 100}%` }} />
+                          )}
+                          <div className='h-full flex-1 rounded-e-full bg-muted-foreground/25 first:rounded-s-full' />
+                        </div>
                       </div>
                       <span className='w-28 shrink-0 text-end text-xs text-muted-foreground'>
                         {c.needsFollowUp > 0 ? (

@@ -111,3 +111,9 @@
 .paper-form * {
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Phones must not enlarge a form's text on their own: its sizes are set to fit the page. */
+.paper-form {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
