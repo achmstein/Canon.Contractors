@@ -25,6 +25,7 @@ export const paymentTone = (status: PaymentStatus): Tone => paymentTones[status]
 
 const alertTones: Record<SiteAlert, Tone> = {
   [SiteAlert.ChequeOverdue]: 'problem',
+  [SiteAlert.ChequeDue]: 'attention',
   [SiteAlert.NoProgress]: 'attention',
   [SiteAlert.MissingInvoice]: 'problem',
   [SiteAlert.Duplicate]: 'problem',

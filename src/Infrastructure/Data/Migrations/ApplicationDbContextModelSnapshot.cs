@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216143605_PaymentsPerStage";
+    public override string LastMigrationId => "20261217101417_StageConditionsAndTaxRate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -175,6 +175,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Share90")
                     .HasColumnType("TEXT");
 
+                b.Property<decimal>("WithholdingTaxRate")
+                    .HasColumnType("TEXT");
+
                 b.HasKey("Id");
 
                 b.ToTable("Settings");
@@ -191,7 +194,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                         Share100 = 0.1m,
                         Share60 = 0.6m,
                         Share80 = 0.2m,
-                        Share90 = 0.1m
+                        Share90 = 0.1m,
+                        WithholdingTaxRate = 0.01m
                     });
             });
 
@@ -226,6 +230,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<decimal?>("FinalInvoice")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly?>("FundsReceivedOn")
                     .HasColumnType("TEXT");
 
                 b.Property<bool>("IsDelivered")

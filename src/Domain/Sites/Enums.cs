@@ -30,6 +30,20 @@ public enum SitePhase
     Completed = 3,
 }
 
+/// <summary>Why a stage's cheque cannot be requested yet. Each stage has its own condition.</summary>
+public enum StageBlocker
+{
+    None = 0,
+    /// <summary>The stage before it is not paid yet.</summary>
+    EarlierStageUnpaid,
+    /// <summary>80%: the site has not been handed over.</summary>
+    NotDelivered,
+    /// <summary>90%: two months have not passed since the 80% cheque was paid.</summary>
+    WaitingPeriod,
+    /// <summary>100%: our own money has not arrived from Japan.</summary>
+    FundsNotReceived,
+}
+
 public enum EpoxySupply
 {
     None = 0,
@@ -42,6 +56,8 @@ public enum SiteAlert
 {
     /// <summary>A cheque was requested and has waited longer than the allowed days.</summary>
     ChequeOverdue,
+    /// <summary>The next stage's condition is met and its cheque has not been requested yet.</summary>
+    ChequeDue,
     /// <summary>No cheque has moved for longer than the allowed days, and none is requested.</summary>
     NoProgress,
     /// <summary>The final invoice is missing, so stage amounts are unknown.</summary>

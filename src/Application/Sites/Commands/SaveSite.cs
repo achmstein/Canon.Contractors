@@ -16,6 +16,7 @@ public abstract record SiteFields
     public decimal AcUnits { get; init; }
     public decimal? FinalInvoice { get; init; }
     public bool IsDelivered { get; init; }
+    public DateOnly? FundsReceivedOn { get; init; }
     public EpoxySupply EpoxySupply { get; init; }
     public decimal? EpoxyQuantity { get; init; }
     public string? Notes { get; init; }
@@ -30,6 +31,7 @@ public abstract record SiteFields
         site.AcUnits = AcUnits;
         site.FinalInvoice = FinalInvoice;
         site.IsDelivered = IsDelivered;
+        site.FundsReceivedOn = FundsReceivedOn;
         site.SetEpoxy(EpoxySupply, EpoxyQuantity);
         site.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
     }
@@ -37,8 +39,12 @@ public abstract record SiteFields
 
 public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
 {
-    public SiteFieldsValidator(IApplicationDbContext db)
+    public SiteFieldsValidator(IApplicationDbContext db, TimeProvider clock)
     {
+        RuleFor(x => x.FundsReceivedOn)
+            .Must(d => d <= DateOnly.FromDateTime(clock.GetLocalNow().DateTime))
+            .When(x => x.FundsReceivedOn is not null)
+            .WithMessage("التاريخ في المستقبل");
         RuleFor(x => x.Name).NotEmpty().WithMessage("اكتب اسم الموقع").MaximumLength(300);
         RuleFor(x => x.ContractNumber).MaximumLength(100);
         RuleFor(x => x.ContractorId)
@@ -59,7 +65,7 @@ public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
 [Authorize(Roles = Roles.Editors)]
 public record CreateSiteCommand : SiteFields, IRequest<Guid>;
 
-public class CreateSiteCommandValidator(IApplicationDbContext db) : SiteFieldsValidator<CreateSiteCommand>(db);
+public class CreateSiteCommandValidator(IApplicationDbContext db, TimeProvider clock) : SiteFieldsValidator<CreateSiteCommand>(db, clock);
 
 public class CreateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<CreateSiteCommand, Guid>
 {
@@ -81,7 +87,7 @@ public record UpdateSiteCommand : SiteFields, IRequest
     public int Version { get; init; }
 }
 
-public class UpdateSiteCommandValidator(IApplicationDbContext db) : SiteFieldsValidator<UpdateSiteCommand>(db);
+public class UpdateSiteCommandValidator(IApplicationDbContext db, TimeProvider clock) : SiteFieldsValidator<UpdateSiteCommand>(db, clock);
 
 public class UpdateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<UpdateSiteCommand>
 {

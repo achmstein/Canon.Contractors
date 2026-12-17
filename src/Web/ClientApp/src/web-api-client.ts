@@ -1806,6 +1806,7 @@ export class CreateSiteCommand implements ICreateSiteCommand {
     acUnits?: number;
     finalInvoice?: number | undefined;
     isDelivered?: boolean;
+    fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
     notes?: string | undefined;
@@ -1835,6 +1836,7 @@ export class CreateSiteCommand implements ICreateSiteCommand {
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
             this.isDelivered = _data["isDelivered"];
+            this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
             this.notes = _data["notes"];
@@ -1862,6 +1864,7 @@ export class CreateSiteCommand implements ICreateSiteCommand {
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
         data["isDelivered"] = this.isDelivered;
+        data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
         data["notes"] = this.notes;
@@ -1878,6 +1881,7 @@ export interface ICreateSiteCommand {
     acUnits?: number;
     finalInvoice?: number | undefined;
     isDelivered?: boolean;
+    fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
     notes?: string | undefined;
@@ -2754,6 +2758,7 @@ export class SettingsDto implements ISettingsDto {
     share80!: number;
     share90!: number;
     share100!: number;
+    withholdingTaxRate!: number;
     epoxyItemName!: string;
     epoxyUnit!: string;
     epoxyMinimum!: number;
@@ -2781,6 +2786,7 @@ export class SettingsDto implements ISettingsDto {
             this.share80 = _data["share80"];
             this.share90 = _data["share90"];
             this.share100 = _data["share100"];
+            this.withholdingTaxRate = _data["withholdingTaxRate"];
             this.epoxyItemName = _data["epoxyItemName"];
             this.epoxyUnit = _data["epoxyUnit"];
             this.epoxyMinimum = _data["epoxyMinimum"];
@@ -2806,6 +2812,7 @@ export class SettingsDto implements ISettingsDto {
         data["share80"] = this.share80;
         data["share90"] = this.share90;
         data["share100"] = this.share100;
+        data["withholdingTaxRate"] = this.withholdingTaxRate;
         data["epoxyItemName"] = this.epoxyItemName;
         data["epoxyUnit"] = this.epoxyUnit;
         data["epoxyMinimum"] = this.epoxyMinimum;
@@ -2820,6 +2827,7 @@ export interface ISettingsDto {
     share80: number;
     share90: number;
     share100: number;
+    withholdingTaxRate: number;
     epoxyItemName: string;
     epoxyUnit: string;
     epoxyMinimum: number;
@@ -2881,6 +2889,7 @@ export interface ISignInRequest {
 
 export enum SiteAlert {
     ChequeOverdue = "ChequeOverdue",
+    ChequeDue = "ChequeDue",
     NoProgress = "NoProgress",
     MissingInvoice = "MissingInvoice",
     Duplicate = "Duplicate",
@@ -2955,6 +2964,7 @@ export class SiteDto implements ISiteDto {
     leadGlass!: number;
     acUnits!: number;
     isDelivered!: boolean;
+    fundsReceivedOn!: string | undefined;
     epoxySupply!: EpoxySupply;
     epoxyQuantity!: number | undefined;
     notes!: string | undefined;
@@ -3004,6 +3014,7 @@ export class SiteDto implements ISiteDto {
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.isDelivered = _data["isDelivered"];
+            this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
             this.notes = _data["notes"];
@@ -3055,6 +3066,7 @@ export class SiteDto implements ISiteDto {
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["isDelivered"] = this.isDelivered;
+        data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
         data["notes"] = this.notes;
@@ -3095,6 +3107,7 @@ export interface ISiteDto {
     leadGlass: number;
     acUnits: number;
     isDelivered: boolean;
+    fundsReceivedOn: string | undefined;
     epoxySupply: EpoxySupply;
     epoxyQuantity: number | undefined;
     notes: string | undefined;
@@ -3197,6 +3210,14 @@ export enum SitePhase {
     Completed = "Completed",
 }
 
+export enum StageBlocker {
+    None = "None",
+    EarlierStageUnpaid = "EarlierStageUnpaid",
+    NotDelivered = "NotDelivered",
+    WaitingPeriod = "WaitingPeriod",
+    FundsNotReceived = "FundsNotReceived",
+}
+
 export class StagePaymentDto implements IStagePaymentDto {
     stage!: number;
     share!: number;
@@ -3206,6 +3227,8 @@ export class StagePaymentDto implements IStagePaymentDto {
     paidOn!: string | undefined;
     chequeNumber!: string | undefined;
     daysWaiting!: number | undefined;
+    blocker!: StageBlocker;
+    dueOn!: string | undefined;
 
     [key: string]: any;
 
@@ -3232,6 +3255,8 @@ export class StagePaymentDto implements IStagePaymentDto {
             this.paidOn = _data["paidOn"];
             this.chequeNumber = _data["chequeNumber"];
             this.daysWaiting = _data["daysWaiting"];
+            this.blocker = _data["blocker"];
+            this.dueOn = _data["dueOn"];
         }
     }
 
@@ -3256,6 +3281,8 @@ export class StagePaymentDto implements IStagePaymentDto {
         data["paidOn"] = this.paidOn;
         data["chequeNumber"] = this.chequeNumber;
         data["daysWaiting"] = this.daysWaiting;
+        data["blocker"] = this.blocker;
+        data["dueOn"] = this.dueOn;
         return data;
     }
 }
@@ -3269,6 +3296,8 @@ export interface IStagePaymentDto {
     paidOn: string | undefined;
     chequeNumber: string | undefined;
     daysWaiting: number | undefined;
+    blocker: StageBlocker;
+    dueOn: string | undefined;
 
     [key: string]: any;
 }
@@ -3548,6 +3577,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
     share80!: number;
     share90!: number;
     share100!: number;
+    withholdingTaxRate!: number;
     epoxyItemName!: string;
     epoxyUnit!: string;
     epoxyMinimum!: number;
@@ -3575,6 +3605,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
             this.share80 = _data["share80"];
             this.share90 = _data["share90"];
             this.share100 = _data["share100"];
+            this.withholdingTaxRate = _data["withholdingTaxRate"];
             this.epoxyItemName = _data["epoxyItemName"];
             this.epoxyUnit = _data["epoxyUnit"];
             this.epoxyMinimum = _data["epoxyMinimum"];
@@ -3600,6 +3631,7 @@ export class UpdateSettingsCommand implements IUpdateSettingsCommand {
         data["share80"] = this.share80;
         data["share90"] = this.share90;
         data["share100"] = this.share100;
+        data["withholdingTaxRate"] = this.withholdingTaxRate;
         data["epoxyItemName"] = this.epoxyItemName;
         data["epoxyUnit"] = this.epoxyUnit;
         data["epoxyMinimum"] = this.epoxyMinimum;
@@ -3614,6 +3646,7 @@ export interface IUpdateSettingsCommand {
     share80: number;
     share90: number;
     share100: number;
+    withholdingTaxRate: number;
     epoxyItemName: string;
     epoxyUnit: string;
     epoxyMinimum: number;
@@ -3632,6 +3665,7 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
     acUnits?: number;
     finalInvoice?: number | undefined;
     isDelivered?: boolean;
+    fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
     notes?: string | undefined;
@@ -3663,6 +3697,7 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
             this.isDelivered = _data["isDelivered"];
+            this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
             this.notes = _data["notes"];
@@ -3692,6 +3727,7 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
         data["isDelivered"] = this.isDelivered;
+        data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
         data["notes"] = this.notes;
@@ -3710,6 +3746,7 @@ export interface IUpdateSiteCommand {
     acUnits?: number;
     finalInvoice?: number | undefined;
     isDelivered?: boolean;
+    fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
     notes?: string | undefined;

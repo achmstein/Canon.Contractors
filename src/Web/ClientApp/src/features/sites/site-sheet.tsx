@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, Info, MoreHorizontal, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { PaymentAction, PaymentRequest, PaymentStatus, SiteAlert, type SiteDto, type StagePaymentDto } from '@/web-api-client'
+import {
+  PaymentAction,
+  PaymentRequest,
+  PaymentStatus,
+  SiteAlert,
+  type SiteDto,
+  StageBlocker,
+  type StagePaymentDto,
+} from '@/web-api-client'
 import { sitesApi } from '@/lib/api'
 import { date, dateTime, money, percent, quantity, today } from '@/lib/format'
 import { useRefresh } from '@/lib/queries'
@@ -67,6 +75,9 @@ export function SiteSheet() {
             <>
               <StatusBadge tone={phaseTone(site.phase)}>{t(`phase.${site.phase}`)}</StatusBadge>
               {site.isDelivered && <StatusBadge tone='neutral'>{t('sites.delivered')}</StatusBadge>}
+              {site.fundsReceivedOn && (
+                <StatusBadge tone='neutral'>{t('sites.fundsReceived', { date: date(site.fundsReceivedOn) })}</StatusBadge>
+              )}
             </>
           )
         }
@@ -220,6 +231,8 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
           const last = i === site.payments.length - 1
           const paid = p.status === PaymentStatus.Paid
           const requested = p.status === PaymentStatus.Requested
+          // The first unpaid stage can move only once its own condition is met.
+          const blocked = isCurrent && !requested && p.blocker !== StageBlocker.None
           return (
             <li key={p.stage} className='relative flex gap-4 pb-4 last:pb-0'>
               {!last && (
@@ -276,14 +289,15 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
                         {p.daysWaiting != null && ` · ${t('cheque.waitingDays', { count: p.daysWaiting })}`}
                       </span>
                     )}
-                    {!paid && !requested && isCurrent && site.finalInvoice == null && t('cheque.noAmount')}
+                    {blocked && t(`blocker.${p.blocker}`, { date: date(p.dueOn) })}
+                    {!paid && !requested && isCurrent && !blocked && (site.finalInvoice == null ? t('cheque.noAmount') : t('cheque.dueNow'))}
                     {!paid && !requested && !isCurrent && t('cheque.after', { stage: site.payments[i - 1]?.stage })}
                   </div>
                 </div>
 
                 {canEdit && (
                   <div className='flex items-center gap-1'>
-                    {isCurrent && !requested && (
+                    {isCurrent && !requested && !blocked && (
                       <>
                         <Button
                           variant='link'

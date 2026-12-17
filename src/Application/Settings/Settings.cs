@@ -12,6 +12,7 @@ public sealed record SettingsDto
     public required decimal Share80 { get; init; }
     public required decimal Share90 { get; init; }
     public required decimal Share100 { get; init; }
+    public required decimal WithholdingTaxRate { get; init; }
     public required string EpoxyItemName { get; init; } = "";
     public required string EpoxyUnit { get; init; } = "";
     public required decimal EpoxyMinimum { get; init; }
@@ -24,6 +25,7 @@ public sealed record SettingsDto
         Share80 = s.Share80,
         Share90 = s.Share90,
         Share100 = s.Share100,
+        WithholdingTaxRate = s.WithholdingTaxRate,
         EpoxyItemName = s.EpoxyItemName,
         EpoxyUnit = s.EpoxyUnit,
         EpoxyMinimum = s.EpoxyMinimum,
@@ -48,6 +50,7 @@ public record UpdateSettingsCommand : IRequest
     public required decimal Share80 { get; init; }
     public required decimal Share90 { get; init; }
     public required decimal Share100 { get; init; }
+    public required decimal WithholdingTaxRate { get; init; }
     public required string EpoxyItemName { get; init; } = "";
     public required string EpoxyUnit { get; init; } = "";
     public required decimal EpoxyMinimum { get; init; }
@@ -67,6 +70,7 @@ public class UpdateSettingsCommandValidator : AbstractValidator<UpdateSettingsCo
             .Equal(1m)
             .OverridePropertyName("shares")
             .WithMessage("مجموع النسب لازم يبقى 100%");
+        RuleFor(x => x.WithholdingTaxRate).InclusiveBetween(0, 1).WithMessage("نسبة الضريبة بين 0 و 100%");
         RuleFor(x => x.EpoxyItemName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.EpoxyUnit).NotEmpty().MaximumLength(20);
         RuleFor(x => x.EpoxyMinimum).GreaterThanOrEqualTo(0);
@@ -84,6 +88,7 @@ public class UpdateSettingsCommandHandler(IApplicationDbContext db) : IRequestHa
         s.Share80 = request.Share80;
         s.Share90 = request.Share90;
         s.Share100 = request.Share100;
+        s.WithholdingTaxRate = request.WithholdingTaxRate;
         s.EpoxyItemName = request.EpoxyItemName.Trim();
         s.EpoxyUnit = request.EpoxyUnit.Trim();
         s.EpoxyMinimum = request.EpoxyMinimum;

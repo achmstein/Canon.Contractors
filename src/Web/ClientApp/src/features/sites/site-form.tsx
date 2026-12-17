@@ -4,12 +4,13 @@ import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { CreateSiteCommand, EpoxySupply, type SiteDto, UpdateSiteCommand } from '@/web-api-client'
 import { sitesApi } from '@/lib/api'
+import { today } from '@/lib/format'
 import { problemOf } from '@/lib/handle-server-error'
 import { useContractors, useEngineers, useRefresh } from '@/lib/queries'
 import { useSiteSheet } from '@/hooks/use-sheet-param'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
@@ -26,6 +27,7 @@ type Form = {
   acUnits: string
   leadGlass: string
   isDelivered: boolean
+  fundsReceivedOn: string
   epoxySupply: EpoxySupply
   epoxyQuantity: string
   notes: string
@@ -40,6 +42,7 @@ const fromSite = (s?: SiteDto, contractorId?: string): Form => ({
   acUnits: s?.acUnits ? String(s.acUnits) : '',
   leadGlass: s?.leadGlass ? String(s.leadGlass) : '',
   isDelivered: s?.isDelivered ?? false,
+  fundsReceivedOn: s?.fundsReceivedOn ?? '',
   epoxySupply: s?.epoxySupply ?? EpoxySupply.None,
   epoxyQuantity: s?.epoxyQuantity?.toString() ?? '',
   notes: s?.notes ?? '',
@@ -82,6 +85,7 @@ export function SiteForm({
         epoxyQuantity: form.epoxySupply === EpoxySupply.None ? undefined : num(form.epoxyQuantity),
         notes: form.notes || undefined,
         isDelivered: form.isDelivered,
+        fundsReceivedOn: form.fundsReceivedOn || undefined,
       }
       return site
         ? sitesApi.updateSite(site.id, new UpdateSiteCommand({ ...fields, id: site.id, version: site.version }))
@@ -170,6 +174,20 @@ export function SiteForm({
               </span>
               <ToggleSwitch checked={form.isDelivered} onCheckedChange={(v) => set('isDelivered', v)} />
             </Label>
+
+            <Field>
+              <FieldLabel htmlFor='fundsReceivedOn'>{t('sites.fundsReceivedOn')}</FieldLabel>
+              <Input
+                id='fundsReceivedOn'
+                type='date'
+                className='w-48'
+                max={today()}
+                value={form.fundsReceivedOn}
+                onChange={(e) => set('fundsReceivedOn', e.target.value)}
+              />
+              <FieldDescription>{t('sites.fundsReceivedHint')}</FieldDescription>
+              {error('fundsReceivedOn')}
+            </Field>
 
             <FieldSeparator>{t('nav.epoxy')}</FieldSeparator>
             <div className='grid gap-4 sm:grid-cols-2'>

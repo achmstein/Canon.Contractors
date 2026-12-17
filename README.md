@@ -8,7 +8,18 @@ Tracks contractor sites, the four payments per site (60 / 80 / 90 / 100%, one ch
 
 ## How payments work
 
-Each site has a final invoice (المستخلص النهائي) paid in four stages, in order. A stage moves **Not requested → Requested (cheque awaited) → Paid**. Only the latest stage that has started can be undone. The in-app guide (the **?** in the header) explains this to users.
+Each site has a final invoice (المستخلص النهائي) paid in four stages, in order. A stage moves **Not requested → Requested (cheque awaited) → Paid**. Only the latest stage that has started can be undone.
+
+A stage's cheque can be requested only once the stage is due:
+
+| Stage | Falls due |
+|-------|-----------|
+| 60%   | as soon as the site is added |
+| 80%   | when the site is marked handed over |
+| 90%   | two months after the 80% cheque is paid |
+| 100%  | when the date our money arrived from Japan is recorded |
+
+A site whose next stage is due and not yet requested carries the **Cheque due** alert. The withholding tax rate is in Settings. The in-app guide (the **?** in the header) explains this to users.
 
 ## Run
 

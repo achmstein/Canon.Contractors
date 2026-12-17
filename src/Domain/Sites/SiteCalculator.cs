@@ -10,7 +10,11 @@ public sealed record TrancheMetrics(
     DateOnly? RequestedOn,
     DateOnly? PaidOn,
     string? ChequeNumber,
-    int? DaysWaiting);
+    int? DaysWaiting,
+    /// <summary>Why the cheque cannot be requested today. None once it is requested or paid.</summary>
+    StageBlocker Blocker,
+    /// <summary>The day the stage falls due, where that is a date and the stage is not started.</summary>
+    DateOnly? DueOn);
 
 public sealed record SiteMetrics(
     decimal Total,
@@ -40,7 +44,9 @@ public static class SiteCalculator
                 var p = site.Payment(s);
                 var share = settings.ShareFor(s);
                 int? waiting = p is { Status: PaymentStatus.Requested, RequestedOn: { } on } ? Math.Max(0, today.DayNumber - on.DayNumber) : null;
-                return new TrancheMetrics(s, share, Math.Round(total * share, 2), p.Status, p.RequestedOn, p.PaidOn, p.ChequeNumber, waiting);
+                var open = p.Status == PaymentStatus.NotRequested;
+                return new TrancheMetrics(s, share, Math.Round(total * share, 2), p.Status, p.RequestedOn, p.PaidOn, p.ChequeNumber, waiting,
+                    open ? site.BlockerFor(s, today) : StageBlocker.None, open ? site.DueOn(s) : null);
             })
             .ToList();
 
@@ -67,6 +73,8 @@ public static class SiteCalculator
 
         var alerts = new List<SiteAlert>();
         if (tranches.Any(t => t.DaysWaiting > settings.ChequeOverdueDays)) alerts.Add(SiteAlert.ChequeOverdue);
+        if (tranches.FirstOrDefault(t => t.Status != PaymentStatus.Paid) is { Status: PaymentStatus.NotRequested, Blocker: StageBlocker.None })
+            alerts.Add(SiteAlert.ChequeDue);
         if ((phase is SitePhase.NotStarted or SitePhase.InProgress) && site.Created != default && idleDays > settings.NoProgressDays)
             alerts.Add(SiteAlert.NoProgress);
         if (site.FinalInvoice is null) alerts.Add(SiteAlert.MissingInvoice);

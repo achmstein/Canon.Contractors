@@ -11,7 +11,11 @@ public sealed record StagePaymentDto(
     DateOnly? RequestedOn,
     DateOnly? PaidOn,
     string? ChequeNumber,
-    int? DaysWaiting);
+    int? DaysWaiting,
+    /// <summary>Why the cheque cannot be requested today. None when it can, or once it is requested or paid.</summary>
+    StageBlocker Blocker,
+    /// <summary>The day a waiting stage falls due (90%: two months after 80% is paid).</summary>
+    DateOnly? DueOn);
 
 public sealed record SiteDto
 {
@@ -26,6 +30,8 @@ public sealed record SiteDto
     public required decimal LeadGlass { get; init; }
     public required decimal AcUnits { get; init; }
     public required bool IsDelivered { get; init; }
+    /// <summary>The day our money for this site arrived from Japan.</summary>
+    public required DateOnly? FundsReceivedOn { get; init; }
     public required EpoxySupply EpoxySupply { get; init; }
     public required decimal? EpoxyQuantity { get; init; }
     public required string? Notes { get; init; }
@@ -65,6 +71,7 @@ public sealed record SiteDto
             LeadGlass = s.LeadGlass,
             AcUnits = s.AcUnits,
             IsDelivered = s.IsDelivered,
+            FundsReceivedOn = s.FundsReceivedOn,
             EpoxySupply = s.EpoxySupply,
             EpoxyQuantity = s.EpoxyQuantity,
             Notes = s.Notes,
@@ -81,7 +88,7 @@ public sealed record SiteDto
             DaysSinceLastPayment = m.DaysSinceLastPayment,
             Alerts = m.Alerts,
             Payments = m.Tranches
-                .Select(t => new StagePaymentDto((int)t.Stage, t.Share, t.Amount, t.Status, t.RequestedOn, t.PaidOn, t.ChequeNumber, t.DaysWaiting))
+                .Select(t => new StagePaymentDto((int)t.Stage, t.Share, t.Amount, t.Status, t.RequestedOn, t.PaidOn, t.ChequeNumber, t.DaysWaiting, t.Blocker, t.DueOn))
                 .ToList(),
         };
     }

@@ -7,6 +7,8 @@ namespace Canon.Contractors.Domain.Sites;
 /// <summary>
 /// A site a contractor works on. The contractor is paid the final invoice in four stages
 /// (60%, 80%, 90%, 100%), one cheque each, in order: a stage's cheque is requested, then paid.
+/// Each stage falls due on its own condition: 60% once the site is entered, 80% once the site is
+/// handed over, 90% two months after the 80% cheque is paid, 100% once our money arrives from Japan.
 /// </summary>
 public class Site : BaseEntity
 {
@@ -25,8 +27,14 @@ public class Site : BaseEntity
     public decimal LeadGlass { get; set; }
     public decimal AcUnits { get; set; }
 
-    /// <summary>The project was handed over to the client. Independent of payments.</summary>
+    /// <summary>The site was handed over to the client. The 80% stage falls due on it.</summary>
     public bool IsDelivered { get; set; }
+
+    /// <summary>The day our own money for this site arrived from Japan. The 100% stage falls due on it.</summary>
+    public DateOnly? FundsReceivedOn { get; set; }
+
+    /// <summary>How long after the 80% cheque is paid the 90% stage falls due.</summary>
+    public const int Stage90WaitMonths = 2;
 
     public StagePayment Payment60 { get; private set; } = new();
     public StagePayment Payment80 { get; private set; } = new();
@@ -54,13 +62,31 @@ public class Site : BaseEntity
         _ => throw new ArgumentOutOfRangeException(nameof(stage)),
     };
 
-    /// <summary>Ask for this stage's cheque. The stages before it must already be paid.</summary>
+    /// <summary>The first day the stage can fall due, where that is a date: only 90%, once 80% is paid.</summary>
+    public DateOnly? DueOn(Stage stage) =>
+        stage == Stage.S90 ? Payment80.PaidOn?.AddMonths(Stage90WaitMonths) : null;
+
+    /// <summary>What stops this stage's cheque from being requested on a given day, if anything.</summary>
+    public StageBlocker BlockerFor(Stage stage, DateOnly on)
+    {
+        if (Stages.Any(s => s < stage && Payment(s).Status != PaymentStatus.Paid)) return StageBlocker.EarlierStageUnpaid;
+        return stage switch
+        {
+            Stage.S80 when !IsDelivered => StageBlocker.NotDelivered,
+            Stage.S90 when DueOn(stage) is { } due && on < due => StageBlocker.WaitingPeriod,
+            Stage.S100 when FundsReceivedOn is null => StageBlocker.FundsNotReceived,
+            _ => StageBlocker.None,
+        };
+    }
+
+    /// <summary>Ask for this stage's cheque. The stages before it must be paid, and its own condition met.</summary>
     public void RequestCheque(Stage stage, DateOnly on)
     {
         var payment = Payment(stage);
         if (payment.Status != PaymentStatus.NotRequested)
             throw new DomainException("AlreadyRequested", $"شيك {(int)stage}% اتطلب قبل كده.");
         EnsureEarlierStagesPaid(stage);
+        EnsureDue(stage, on);
         payment.Request(on);
     }
 
@@ -71,6 +97,8 @@ public class Site : BaseEntity
         if (payment.Status == PaymentStatus.Paid)
             throw new DomainException("AlreadyPaid", $"دفعة {(int)stage}% اتصرفت قبل كده.");
         EnsureEarlierStagesPaid(stage);
+        // A cheque already requested passed its condition then.
+        if (payment.Status == PaymentStatus.NotRequested) EnsureDue(stage, on);
         if (payment.RequestedOn is { } requested && on < requested)
             throw new DomainException("PaidBeforeRequested", "تاريخ الصرف قبل تاريخ طلب الشيك.");
         payment.Pay(on, chequeNumber);
@@ -96,6 +124,20 @@ public class Site : BaseEntity
     {
         EpoxySupply = supply;
         EpoxyQuantity = supply == EpoxySupply.None ? null : quantity;
+    }
+
+    private void EnsureDue(Stage stage, DateOnly on)
+    {
+        switch (BlockerFor(stage, on))
+        {
+            case StageBlocker.NotDelivered:
+                throw new DomainException("NotDelivered", "دفعة 80% بتتصرف بعد تسليم الموقع. علّم إن الموقع اتسلم الأول.");
+            case StageBlocker.WaitingPeriod:
+                throw new DomainException("WaitingPeriod",
+                    $"دفعة 90% بتتصرف بعد {Stage90WaitMonths} شهر من صرف 80%، يعني من {DueOn(stage):yyyy/MM/dd}.");
+            case StageBlocker.FundsNotReceived:
+                throw new DomainException("FundsNotReceived", "دفعة 100% بتتصرف لما فلوسنا توصل من اليابان. سجل تاريخ وصولها الأول.");
+        }
     }
 
     private void EnsureEarlierStagesPaid(Stage stage)

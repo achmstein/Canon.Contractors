@@ -15,6 +15,8 @@ public class SystemSettings
     public decimal Share80 { get; set; } = 0.2m;
     public decimal Share90 { get; set; } = 0.1m;
     public decimal Share100 { get; set; } = 0.1m;
+    /// <summary>Withholding tax (ضريبة المنبع) taken off each cheque, as a fraction: 0.01 is 1%.</summary>
+    public decimal WithholdingTaxRate { get; set; } = 0.01m;
     public string EpoxyItemName { get; set; } = "ايبوكسي";
     public string EpoxyUnit { get; set; } = "كجم";
     public decimal EpoxyMinimum { get; set; }

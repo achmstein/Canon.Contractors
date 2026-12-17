@@ -27,6 +27,7 @@ export function Guide() {
     { tone: 'ok', text: t('guide.tPaid') },
     { tone: 'attention', text: t('guide.tRequested') },
     { tone: 'neutral', text: t('guide.tNotRequested') },
+    { tone: 'attention', text: t('guide.tDue') },
     { tone: 'problem', text: t('guide.tOverdue', { days: overdue }) },
     { tone: 'attention', text: t('guide.tFollowUp', { days: idle }) },
   ]

@@ -28,6 +28,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
   const [noProgress, setNoProgress] = useState(String(settings.noProgressDays))
   const [overdue, setOverdue] = useState(String(settings.chequeOverdueDays))
   const [shares, setShares] = useState([settings.share60, settings.share80, settings.share90, settings.share100].map(pct))
+  const [taxRate, setTaxRate] = useState(pct(settings.withholdingTaxRate))
   const [item, setItem] = useState(settings.epoxyItemName)
   const [unit, setUnit] = useState(settings.epoxyUnit)
   const [minimum, setMinimum] = useState(String(settings.epoxyMinimum))
@@ -43,6 +44,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
           share80: Number(shares[1]) / 100,
           share90: Number(shares[2]) / 100,
           share100: Number(shares[3]) / 100,
+          withholdingTaxRate: Number(taxRate) / 100,
           epoxyItemName: item,
           epoxyUnit: unit,
           epoxyMinimum: Number(minimum),
@@ -90,6 +92,11 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
               <p className={total === 100 ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'}>
                 {t('settings.sharesTotal', { total })}
               </p>
+              <Field>
+                <FieldLabel htmlFor='taxRate'>{t('settings.taxRate')}</FieldLabel>
+                <Input id='taxRate' type='number' inputMode='decimal' min={0} max={100} step='any' className='w-32' value={taxRate} onChange={(e) => setTaxRate(e.target.value)} />
+                <FieldDescription>{t('settings.taxRateHint')}</FieldDescription>
+              </Field>
               <Field>
                 <FieldLabel htmlFor='overdue'>{t('settings.chequeOverdue')}</FieldLabel>
                 <Input id='overdue' type='number' min={1} className='w-32' readOnly={!isAdmin} value={overdue} onChange={(e) => setOverdue(e.target.value)} />

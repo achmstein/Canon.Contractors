@@ -88,15 +88,19 @@
     },
     "next": "Next step",
     "delivered": "Delivered",
-    "deliveredHint": "The site was handed over to the client. Separate from payments.",
-    "lastPaid": "Last paid {{date}}"
+    "deliveredHint": "The site was handed over to the client. The 80% cheque falls due on this.",
+    "lastPaid": "Last paid {{date}}",
+    "fundsReceivedOn": "Money received from Japan on",
+    "fundsReceivedHint": "The day our money for this site arrived. The 100% cheque falls due on this.",
+    "fundsReceived": "Money received {{date}}"
   },
   "alert": {
     "Duplicate": "Duplicate",
     "MissingInvoice": "No final invoice",
     "EpoxyQuantityMissing": "Epoxy quantity missing",
     "ChequeOverdue": "Cheque overdue",
-    "NoProgress": "Needs follow-up"
+    "NoProgress": "Needs follow-up",
+    "ChequeDue": "Cheque due"
   },
   "epoxySupply": {
     "None": "None",
@@ -180,7 +184,9 @@
     "noProgress": "Follow up a site after (days)",
     "noProgressHint": "If no cheque is requested or paid for this long, the site shows under \"Needs follow-up\".",
     "chequeOverdue": "A cheque is overdue after (days)",
-    "chequeOverdueHint": "Counted from the day the cheque was requested."
+    "chequeOverdueHint": "Counted from the day the cheque was requested.",
+    "taxRate": "Withholding tax (%)",
+    "taxRateHint": "The rate the law sets for contractors, taken off each cheque."
   },
   "users": {
     "new": "New user",
@@ -227,7 +233,8 @@
       "RequestedOn": "requested on",
       "PaidOn": "paid on",
       "ChequeNumber": "cheque number"
-    }
+    },
+    "FundsReceivedOn": "Money received from Japan"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -282,7 +289,12 @@
     "request": "Request {{stage}}% cheque",
     "waiting": "Awaiting {{stage}}% cheque",
     "done": "Settled",
-    "label": "Next step"
+    "label": "Next step",
+    "blocked": {
+      "NotDelivered": "Waiting for hand-over",
+      "WaitingPeriod": "{{stage}}% due {{date}}",
+      "FundsNotReceived": "Waiting for money from Japan"
+    }
   },
   "cheque": {
     "request": "Request cheque",
@@ -306,9 +318,10 @@
     "requested": "Cheque request recorded",
     "paid": "Payment recorded",
     "undone": "Step undone",
-    "howTo": "Each stage has its own cheque, in order: request it when the site reaches the stage, then record it when it is issued.",
+    "howTo": "Each stage has its own cheque, in order: 60% once the site is added, 80% when the site is handed over, 90% two months after 80% is paid, 100% once our money arrives from Japan.",
     "noAmount": "Amount shows once the final invoice is added",
-    "number_short": "Cheque {{number}}"
+    "number_short": "Cheque {{number}}",
+    "dueNow": "Due now"
   },
   "guide": {
     "title": "How it works",
@@ -316,7 +329,7 @@
     "s1t": "Add the site",
     "s1": "From Sites → New site: pick the contractor, then enter the site name, contract number and final invoice.",
     "s2t": "Request the cheque",
-    "s2": "When the site reaches a stage (60%, say), open it and press Request cheque. The stage is now awaiting its cheque.",
+    "s2": "Each stage falls due on its own condition: 60% as soon as the site is added, 80% when you mark it handed over, 90% two months after the 80% cheque is paid, and 100% once you record the money from Japan. When a stage is due, open the site and press Request cheque.",
     "s3t": "Record the payment",
     "s3": "When the cheque is issued, press Record payment and enter its date and number. The stage is paid and the next one opens.",
     "s4t": "Follow up from the dashboard",
@@ -324,13 +337,19 @@
     "termsTitle": "What the words mean",
     "tPaid": "Paid: the cheque was issued.",
     "tRequested": "Awaiting cheque: requested, not yet issued.",
-    "tNotRequested": "Not requested yet: the site has not reached that stage.",
+    "tNotRequested": "Not requested yet: the stage is not due, or its cheque has not been asked for.",
     "tRemaining": "Left to pay: the final invoice minus what was paid.",
     "tOverdue": "Cheque overdue: requested more than {{days}} days ago and not issued.",
     "tFollowUp": "Needs follow-up: no cheque requested or paid for more than {{days}} days.",
     "tips": "Tips",
     "tip1": "Made a mistake? Open the site and press Undo on the latest stage.",
     "tip2": "Every change is kept in the site's History: who did what, and when.",
-    "tip3": "Export gives the old sheet's layout: the paid date under each stage, and in red the request date."
+    "tip3": "Export gives the old sheet's layout: the paid date under each stage, and in red the request date.",
+    "tDue": "Cheque due: the stage's condition is met and its cheque has not been requested."
+  },
+  "blocker": {
+    "NotDelivered": "Falls due when the site is handed over",
+    "WaitingPeriod": "Falls due {{date}}, two months after 80% was paid",
+    "FundsNotReceived": "Falls due when our money arrives from Japan"
   }
 }

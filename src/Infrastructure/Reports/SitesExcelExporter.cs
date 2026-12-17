@@ -14,6 +14,7 @@ public sealed class SitesExcelExporter : ISitesExporter
     public static string AlertLabel(SiteAlert a) => a switch
     {
         SiteAlert.ChequeOverdue => "شيك متأخر",
+        SiteAlert.ChequeDue => "اطلب الشيك",
         SiteAlert.NoProgress => "محتاج متابعة",
         SiteAlert.MissingInvoice => "مستخلص ناقص",
         SiteAlert.Duplicate => "مكرر؟",
