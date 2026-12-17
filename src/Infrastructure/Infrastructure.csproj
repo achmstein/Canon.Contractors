@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Canon.Contractors.Infrastructure</RootNamespace>
-    <AssemblyName>Canon.Contractors.Infrastructure</AssemblyName>
+    <RootNamespace>Canon.Projects.Infrastructure</RootNamespace>
+    <AssemblyName>Canon.Projects.Infrastructure</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

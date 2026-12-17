@@ -1,8 +1,8 @@
-using Canon.Contractors.Domain.Common;
-using Canon.Contractors.Domain.Contractors;
-using Canon.Contractors.Domain.Engineers;
+using Canon.Projects.Domain.Common;
+using Canon.Projects.Domain.Contractors;
+using Canon.Projects.Domain.Engineers;
 
-namespace Canon.Contractors.Domain.Sites;
+namespace Canon.Projects.Domain.Sites;
 
 /// <summary>
 /// A site a contractor works on. The contractor is paid the final invoice in four stages

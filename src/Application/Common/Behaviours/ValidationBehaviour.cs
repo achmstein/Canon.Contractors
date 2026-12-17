@@ -1,6 +1,6 @@
-using ValidationException = Canon.Contractors.Application.Common.Exceptions.ValidationException;
+using ValidationException = Canon.Projects.Application.Common.Exceptions.ValidationException;
 
-namespace Canon.Contractors.Application.Common.Behaviours;
+namespace Canon.Projects.Application.Common.Behaviours;
 
 public class ValidationBehaviour<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>

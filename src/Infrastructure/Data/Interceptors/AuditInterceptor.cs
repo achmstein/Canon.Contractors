@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text.Json;
-using Canon.Contractors.Application.Common.AuditLog;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Domain.Common;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.AuditLog;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Domain.Common;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Canon.Contractors.Infrastructure.Data.Interceptors;
+namespace Canon.Projects.Infrastructure.Data.Interceptors;
 
 public class AuditInterceptor(IUser user, TimeProvider clock) : SaveChangesInterceptor
 {

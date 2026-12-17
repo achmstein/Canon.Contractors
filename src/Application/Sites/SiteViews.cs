@@ -1,8 +1,8 @@
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Sites;
+namespace Canon.Projects.Application.Sites;
 
 public sealed record SiteView(Site Site, SiteMetrics Metrics);
 

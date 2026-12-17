@@ -1,9 +1,9 @@
-using Canon.Contractors.Application.Sites;
-using Canon.Contractors.Application.Sites.Commands;
-using Canon.Contractors.Application.Sites.Queries;
+using Canon.Projects.Application.Sites;
+using Canon.Projects.Application.Sites.Commands;
+using Canon.Projects.Application.Sites.Queries;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 /// <summary>Request, pay or undo one stage's cheque. <c>On</c> defaults to today.</summary>
 public sealed record PaymentRequest(PaymentAction Action, DateOnly? On, string? ChequeNumber, int Version);

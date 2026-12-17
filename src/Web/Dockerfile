@@ -1,5 +1,5 @@
-# Canon.Contractors — the web app (API + React client) in one image.
-# Build from the repository root:  docker build -f src/Web/Dockerfile -t canon-contractors .
+# Canon.Projects — the web app (API + React client) in one image.
+# Build from the repository root:  docker build -f src/Web/Dockerfile -t canon-projects .
 
 # 1. The React client
 # Stages 1 and 2 run on the build machine: their output (JS, framework-dependent IL) runs on any CPU.
@@ -36,4 +36,4 @@ RUN mkdir -p /app/App_Data && chown "$APP_UID" /app/App_Data
 USER $APP_UID
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "Canon.Contractors.Web.dll"]
+ENTRYPOINT ["dotnet", "Canon.Projects.Web.dll"]

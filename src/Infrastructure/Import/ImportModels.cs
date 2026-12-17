@@ -1,6 +1,6 @@
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Infrastructure.Import;
+namespace Canon.Projects.Infrastructure.Import;
 
 public sealed record ImportIssue(string Sheet, int Row, string? Column, string Message);
 

@@ -1,12 +1,12 @@
-# Puts contractors-web on the Docker network of Chillax's Caddy, which owns ports 80/443 on the
-# server, so Caddy can proxy contractors.chillax.site to contractors-web:8080.
+# Puts projects-web on the Docker network of Chillax's Caddy, which owns ports 80/443 on the
+# server, so Caddy can proxy projects.chillax.site to projects-web:8080.
 # Usage: docker compose -f docker-compose.yaml -f docker-compose.proxy.yml up -d
 #
 # PROXY_NETWORK (in .env) is that network's name, as `docker network ls` shows it: Compose names
 # it <chillax compose project>_aspire, e.g. chillax_aspire.
 
 services:
-  contractors-web:
+  projects-web:
     networks:
       - aspire
       - proxy

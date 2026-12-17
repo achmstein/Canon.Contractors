@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Domain.Common;
+namespace Canon.Projects.Domain.Common;
 
 public class DomainException(string code, string message) : Exception(message)
 {

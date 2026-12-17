@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Canon.Contractors.Web.Infrastructure;
+namespace Canon.Projects.Web.Infrastructure;
 
 public static class WebApplicationExtensions
 {

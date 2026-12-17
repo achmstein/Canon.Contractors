@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Canon.Contractors.Application</RootNamespace>
-    <AssemblyName>Canon.Contractors.Application</AssemblyName>
+    <RootNamespace>Canon.Projects.Application</RootNamespace>
+    <AssemblyName>Canon.Projects.Application</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

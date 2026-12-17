@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common;
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Engineers;
+using Canon.Projects.Application.Common;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Engineers;
 
-namespace Canon.Contractors.Application.Engineers;
+namespace Canon.Projects.Application.Engineers;
 
 public sealed record EngineerDto(Guid Id, string Name, bool IsActive, int Sites);
 

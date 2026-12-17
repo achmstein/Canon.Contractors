@@ -77,8 +77,8 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
     <div
       dir='rtl'
       lang='ar'
-      className='mx-auto box-border flex h-[297mm] w-[210mm] flex-col gap-[4mm] bg-white px-[13mm] py-[11mm] paper-text leading-snug text-black'
-      style={{ fontFamily: "'NotoKufiArabic', 'Inter', sans-serif", printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
+      className='mx-auto box-border flex h-[297mm] w-[210mm] flex-col gap-[3mm] overflow-hidden bg-white px-[13mm] py-[8mm] paper-text leading-snug text-black paper-form'
+      style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
     >
       <h1 className='mx-auto rounded-lg border border-black bg-neutral-200 px-[14mm] py-1.5 paper-title font-bold underline underline-offset-4'>
         طلب إصدار شيك
@@ -231,7 +231,7 @@ export function ChequeRequestForm({ request }: { request: ChequeRequest }) {
         <span>مقدم الطلب</span>
         <span className='invisible'>مراجع</span>
       </div>
-      <div className='flex justify-between px-[4mm] pt-[9mm] pb-[10mm] font-bold underline underline-offset-4'>
+      <div className='flex justify-between px-[4mm] pt-[8mm] pb-[2mm] font-bold underline underline-offset-4'>
         <span>اعتماد رئيس القسم</span>
         <span>اعتماد إدارة الحسابات</span>
         <span>اعتماد الإدارة للصرف</span>

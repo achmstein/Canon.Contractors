@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common;
+namespace Canon.Projects.Application.Common;
 
 public static class Text
 {

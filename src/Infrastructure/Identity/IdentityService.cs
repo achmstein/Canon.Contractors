@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Application.Users;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Application.Users;
 using Microsoft.AspNetCore.Identity;
 
-namespace Canon.Contractors.Infrastructure.Identity;
+namespace Canon.Projects.Infrastructure.Identity;
 
 public class IdentityService(UserManager<ApplicationUser> users) : IIdentityService
 {

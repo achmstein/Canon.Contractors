@@ -1,7 +1,7 @@
-using Canon.Contractors.Application.Epoxy;
+using Canon.Projects.Application.Epoxy;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public class Epoxy : IEndpointGroup
 {

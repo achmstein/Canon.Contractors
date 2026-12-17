@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Domain.Sites;
+namespace Canon.Projects.Domain.Sites;
 
 /// <summary>The four payment stages of a site. Each is paid to the contractor by its own cheque.</summary>
 public enum Stage

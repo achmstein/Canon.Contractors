@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Web.Services;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Web.Services;
 
 namespace Microsoft.Extensions.DependencyInjection;
 

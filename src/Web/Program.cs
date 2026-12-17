@@ -1,6 +1,6 @@
-using Canon.Contractors.Infrastructure.Data;
-using Canon.Contractors.Infrastructure.Identity;
-using Canon.Contractors.Infrastructure.Import;
+using Canon.Projects.Infrastructure.Data;
+using Canon.Projects.Infrastructure.Identity;
+using Canon.Projects.Infrastructure.Import;
 using Scalar.AspNetCore;
 
 var importing = args is ["import", ..];

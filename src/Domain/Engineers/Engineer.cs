@@ -1,7 +1,7 @@
-using Canon.Contractors.Domain.Common;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Common;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Domain.Engineers;
+namespace Canon.Projects.Domain.Engineers;
 
 public class Engineer : BaseEntity
 {

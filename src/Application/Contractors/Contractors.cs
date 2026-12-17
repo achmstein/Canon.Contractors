@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common;
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Contractors;
+using Canon.Projects.Application.Common;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Contractors;
 
-namespace Canon.Contractors.Application.Contractors;
+namespace Canon.Projects.Application.Contractors;
 
 public sealed record ContractorDto(Guid Id, string Name, string? Alias, string? Phone, bool IsActive, int Sites);
 

@@ -1,6 +1,6 @@
-using Canon.Contractors.Application.Sites;
+using Canon.Projects.Application.Sites;
 
-namespace Canon.Contractors.Application.Common.Interfaces;
+namespace Canon.Projects.Application.Common.Interfaces;
 
 public interface ISitesExporter
 {

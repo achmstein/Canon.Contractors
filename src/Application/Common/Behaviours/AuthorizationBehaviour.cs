@@ -1,9 +1,9 @@
 using System.Reflection;
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
 
-namespace Canon.Contractors.Application.Common.Behaviours;
+namespace Canon.Projects.Application.Common.Behaviours;
 
 public class AuthorizationBehaviour<TRequest, TResponse>(IUser user) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull

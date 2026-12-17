@@ -1,2 +1,2 @@
 global using MediatR;
-global using Canon.Contractors.Web.Infrastructure;
+global using Canon.Projects.Web.Infrastructure;

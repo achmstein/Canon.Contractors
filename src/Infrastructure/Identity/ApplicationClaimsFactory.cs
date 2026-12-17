@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 
-namespace Canon.Contractors.Infrastructure.Identity;
+namespace Canon.Projects.Infrastructure.Identity;
 
 /// <summary>Adds the user's display name, and a mark while they still have to set their own password.</summary>
 public class ApplicationClaimsFactory(

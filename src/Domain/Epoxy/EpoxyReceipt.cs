@@ -1,6 +1,6 @@
-using Canon.Contractors.Domain.Common;
+using Canon.Projects.Domain.Common;
 
-namespace Canon.Contractors.Domain.Epoxy;
+namespace Canon.Projects.Domain.Epoxy;
 
 public class EpoxyReceipt : BaseEntity
 {

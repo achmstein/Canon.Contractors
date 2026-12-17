@@ -1,8 +1,8 @@
 using System.Globalization;
 using ClosedXML.Excel;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Infrastructure.Import;
+namespace Canon.Projects.Infrastructure.Import;
 
 // Reads the original Contractors.xlsx: one sheet per contractor, company name in A1,
 // headers in row 2 (B invoice, C A/C'S, D Lead Glass, E-H stage dates 100/90/80/60, I engineer, J contract, K site).

@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Application.Epoxy;
-using Canon.Contractors.Application.Sites;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Application.Epoxy;
+using Canon.Projects.Application.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Dashboard;
+namespace Canon.Projects.Application.Dashboard;
 
 public sealed record Totals(
     int Sites,

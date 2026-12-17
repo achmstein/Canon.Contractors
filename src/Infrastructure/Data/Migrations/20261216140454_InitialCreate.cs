@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Canon.Contractors.Infrastructure.Data.Migrations;
+namespace Canon.Projects.Infrastructure.Data.Migrations;
 
 /// <inheritdoc />
 public partial class _20261216140454_InitialCreate : Migration

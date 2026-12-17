@@ -1,6 +1,6 @@
 using FluentValidation.Results;
 
-namespace Canon.Contractors.Application.Common.Exceptions;
+namespace Canon.Projects.Application.Common.Exceptions;
 
 public class ValidationException() : Exception("One or more validation failures have occurred.")
 {

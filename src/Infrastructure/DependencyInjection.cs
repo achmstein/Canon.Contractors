@@ -1,9 +1,9 @@
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Infrastructure.Data;
-using Canon.Contractors.Infrastructure.Data.Interceptors;
-using Canon.Contractors.Infrastructure.Identity;
-using Canon.Contractors.Infrastructure.Import;
-using Canon.Contractors.Infrastructure.Reports;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Infrastructure.Data;
+using Canon.Projects.Infrastructure.Data.Interceptors;
+using Canon.Projects.Infrastructure.Identity;
+using Canon.Projects.Infrastructure.Import;
+using Canon.Projects.Infrastructure.Reports;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -17,8 +17,8 @@ public static class DependencyInjection
 {
     public static void AddInfrastructureServices(this IHostApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString("ContractorsDb")
-                               ?? "Data Source=App_Data/contractors.db";
+        var connectionString = builder.Configuration.GetConnectionString("ProjectsDb")
+                               ?? "Data Source=App_Data/projects.db";
 
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditInterceptor>();
         builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
@@ -34,7 +34,7 @@ public static class DependencyInjection
         // The keys that sign the sign-in cookie live beside the database, so a restarted or
         // redeployed container doesn't sign everyone out.
         builder.Services.AddDataProtection()
-            .SetApplicationName("Canon.Contractors")
+            .SetApplicationName("Canon.Projects")
             .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")));
 
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -42,7 +42,7 @@ public static class DependencyInjection
 
         builder.Services.ConfigureApplicationCookie(options =>
         {
-            options.Cookie.Name = "contractors.session";
+            options.Cookie.Name = "projects.session";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;

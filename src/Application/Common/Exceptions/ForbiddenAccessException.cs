@@ -1,3 +1,3 @@
-namespace Canon.Contractors.Application.Common.Exceptions;
+namespace Canon.Projects.Application.Common.Exceptions;
 
 public class ForbiddenAccessException() : Exception("Forbidden");

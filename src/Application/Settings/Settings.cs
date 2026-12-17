@@ -1,8 +1,8 @@
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Settings;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Settings;
 
-namespace Canon.Contractors.Application.Settings;
+namespace Canon.Projects.Application.Settings;
 
 public sealed record SettingsDto
 {

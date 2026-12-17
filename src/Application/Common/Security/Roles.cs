@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common.Security;
+namespace Canon.Projects.Application.Common.Security;
 
 public static class Roles
 {

@@ -1,14 +1,14 @@
-using Canon.Contractors.Application.Common.AuditLog;
-using Canon.Contractors.Domain.Contractors;
-using Canon.Contractors.Domain.Engineers;
-using Canon.Contractors.Domain.Epoxy;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
-using Canon.Contractors.Infrastructure.Identity;
+using Canon.Projects.Application.Common.AuditLog;
+using Canon.Projects.Domain.Contractors;
+using Canon.Projects.Domain.Engineers;
+using Canon.Projects.Domain.Epoxy;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
+using Canon.Projects.Infrastructure.Identity;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Canon.Contractors.Infrastructure.Data.Configurations;
+namespace Canon.Projects.Infrastructure.Data.Configurations;
 
 public class ContractorConfiguration : IEntityTypeConfiguration<Contractor>
 {

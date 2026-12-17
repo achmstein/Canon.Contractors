@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common.Interfaces;
+namespace Canon.Projects.Application.Common.Interfaces;
 
 public interface IUser
 {

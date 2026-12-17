@@ -1,9 +1,9 @@
 using ClosedXML.Excel;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Sites;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Infrastructure.Reports;
+namespace Canon.Projects.Infrastructure.Reports;
 
 /// <summary>
 /// Writes sites the way the original sheet kept them: under each stage, the date its cheque was paid,

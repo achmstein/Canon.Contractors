@@ -15,7 +15,7 @@ import {
 const http = {
   fetch(url: RequestInfo, init?: RequestInit): Promise<Response> {
     const headers = new Headers(init?.headers)
-    headers.set('X-Requested-With', 'contractors')
+    headers.set('X-Requested-With', 'projects')
     return window.fetch(url, { ...init, headers, credentials: 'same-origin' })
   },
 }

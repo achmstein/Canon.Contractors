@@ -1,6 +1,6 @@
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Sites;
+namespace Canon.Projects.Application.Sites;
 
 /// <summary>One stage's cheque, with its share and amount of the final invoice.</summary>
 public sealed record StagePaymentDto(

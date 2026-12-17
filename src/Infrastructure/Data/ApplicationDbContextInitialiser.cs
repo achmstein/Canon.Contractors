@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Infrastructure.Identity;
-using Canon.Contractors.Infrastructure.Import;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Infrastructure.Identity;
+using Canon.Projects.Infrastructure.Import;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Canon.Contractors.Infrastructure.Data;
+namespace Canon.Projects.Infrastructure.Data;
 
 public static class InitialiserExtensions
 {

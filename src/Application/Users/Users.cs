@@ -1,8 +1,8 @@
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
 
-namespace Canon.Contractors.Application.Users;
+namespace Canon.Projects.Application.Users;
 
 public sealed record UserDto(string Id, string UserName, string DisplayName, string Role, bool IsActive, bool IsLockedOut);
 

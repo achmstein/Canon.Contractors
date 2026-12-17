@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Sites.Queries;
+namespace Canon.Projects.Application.Sites.Queries;
 
 [Authorize]
 public record GetSitesQuery(Guid? ContractorId = null) : IRequest<List<SiteDto>>;

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Canon.Contractors.Domain.UnitTests</RootNamespace>
-    <AssemblyName>Canon.Contractors.Domain.UnitTests</AssemblyName>
+    <RootNamespace>Canon.Projects.Domain.UnitTests</RootNamespace>
+    <AssemblyName>Canon.Projects.Domain.UnitTests</AssemblyName>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common.AuditLog;
+namespace Canon.Projects.Application.Common.AuditLog;
 
 public class AuditLogEntry
 {

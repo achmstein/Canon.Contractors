@@ -1,6 +1,6 @@
-using Canon.Contractors.Application.Dashboard;
+using Canon.Projects.Application.Dashboard;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public class Dashboard : IEndpointGroup
 {

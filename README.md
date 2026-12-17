@@ -1,6 +1,6 @@
-# Canon.Contractors
+# Canon.Projects
 
-Tracks contractor sites, the four payments per site (60 / 80 / 90 / 100%, one cheque each) and epoxy stock. It replaces `Contractors.xlsx`.
+The Projects Department's system (قسم المشروعات), formerly Canon.Contractors. It tracks contractor sites, the four payments per site (60 / 80 / 90 / 100%, one cheque each) and epoxy stock. It replaces `Contractors.xlsx`.
 
 - `src/Domain`, `src/Application`, `src/Infrastructure`, `src/Web`: Clean Architecture on .NET 11, EF Core with SQLite, and ASP.NET Core Identity.
 - `src/Web/ClientApp`: React 19, Vite, TanStack Router and Query, Tailwind and ui-sdk. The .NET host serves it.
@@ -37,7 +37,7 @@ aspire run   # from src/AppHost
 
 On first start the app:
 
-1. creates `src/Web/App_Data/contractors.db` and applies the migrations;
+1. creates `src/Web/App_Data/projects.db` and applies the migrations;
 2. creates the `admin` user. In Development the password comes from `Seed:AdminPassword` in `appsettings.Development.json`. Elsewhere it comes from the `Seed__AdminPassword` environment variable, or is generated and printed once in the log. The first sign-in asks for a new password;
 3. imports the workbook named in `Seed:ImportFile` (`Contractors.xlsx` in the repository root, which git ignores), but only if the database has no sites yet.
 
@@ -74,12 +74,12 @@ dotnet ef migrations add <Name> --project src/Infrastructure --startup-project s
 
 ## Deploy
 
-The app runs on the same server as Chillax, at https://contractors.chillax.site, in its own folder and Compose project (`canon-contractors`). Chillax's Caddy, which owns ports 80/443, ends TLS and proxies to `contractors-web:8080` over its Docker network.
+The app runs on the same server as Chillax, at https://projects.chillax.site, in its own folder and Compose project (`canon-projects`). Chillax's Caddy, which owns ports 80/443, ends TLS and proxies to `projects-web:8080` over its Docker network.
 
-- **Build image** (`.github/workflows/docker-build.yml`) runs on every push to `main`. It builds `src/Web/Dockerfile` (the React client and the .NET app in one image) and pushes `ghcr.io/achmstein/canon-contractors:latest`.
+- **Build image** (`.github/workflows/docker-build.yml`) runs on every push to `main`. It builds `src/Web/Dockerfile` (the React client and the .NET app in one image) and pushes `ghcr.io/achmstein/canon-projects:latest`.
 - **Deploy to Server** (`.github/workflows/deploy.yml`) is started by hand from the Actions tab. It runs `aspire publish` on `src/AppHost`, adds `deploy/docker-compose.proxy.yml`, copies the result to the server, pulls the image and starts it. It then checks `/health` from inside Caddy's container.
 
-The database and the sign-in keys live in the `canon-contractors_contractors-data` Docker volume and survive redeploys.
+The database and the sign-in keys live in the `canon-projects_projects-data` Docker volume and survive redeploys.
 
 ### One-time setup
 
@@ -88,17 +88,17 @@ The database and the sign-in keys live in the `canon-contractors_contractors-dat
    | Secret | Value |
    |--------|-------|
    | `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY` | the same as Chillax's |
-   | `CONTRACTORS_DEPLOY_PATH` | a folder of its own on the server, e.g. `/opt/canon-contractors`. Never Chillax's folder; the workflow refuses it. |
-   | `CONTRACTORS_ADMIN_PASSWORD` | the first `admin` password, at least 8 characters with a digit, used only when the database is created. The first sign-in asks for a new one. |
+   | `PROJECTS_DEPLOY_PATH` | a folder of its own on the server, e.g. `/opt/canon-projects`. Never Chillax's folder; the workflow refuses it. |
+   | `PROJECTS_ADMIN_PASSWORD` | the first `admin` password, at least 8 characters with a digit, used only when the database is created. The first sign-in asks for a new one. |
    | `GHCR_TOKEN` *(optional)* | a token with `read:packages`. Without it, the run's own token pulls the image. |
 
-2. **DNS:** add an `A` record for `contractors.chillax.site` pointing to the server.
+2. **DNS:** add an `A` record for `projects.chillax.site` pointing to the server.
 
 3. **Caddy:** add this site to Chillax's `deploy/Caddyfile` and deploy Chillax once:
 
    ```caddyfile
-   contractors.chillax.site {
-   	reverse_proxy contractors-web:8080
+   projects.chillax.site {
+   	reverse_proxy projects-web:8080
    }
    ```
 
@@ -107,15 +107,48 @@ The database and the sign-in keys live in the `canon-contractors_contractors-dat
 5. **Import the workbook once,** on the server, from the deploy folder:
 
    ```bash
-   docker compose -p canon-contractors cp Contractors.xlsx contractors-web:/app/App_Data/Contractors.xlsx
-   docker compose -p canon-contractors exec contractors-web dotnet Canon.Contractors.Web.dll import /app/App_Data/Contractors.xlsx
+   docker compose -p canon-projects cp Contractors.xlsx projects-web:/app/App_Data/Contractors.xlsx
+   docker compose -p canon-projects exec projects-web dotnet Canon.Projects.Web.dll import /app/App_Data/Contractors.xlsx
    ```
 
    Add `--replace` to the second command to discard what is already there.
 
+### Moving from the old name (canon-contractors)
+
+The app used to be called Canon.Contractors. Its image, Compose project, service, volume, web address and secrets were renamed, so a deploy under the new name starts a second, empty app beside the old one. The old app and its data are untouched until the last step. Do this once:
+
+1. **Secrets:** add `PROJECTS_DEPLOY_PATH` (a new folder, e.g. `/opt/canon-projects`) and `PROJECTS_ADMIN_PASSWORD`. The `CONTRACTORS_…` secrets are no longer read.
+2. **DNS and Caddy:** add the `projects.chillax.site` record and Caddy site as in the one-time setup above. Keep the old Caddy site for now.
+3. Run **Build image**, then **Deploy to Server**. The new app comes up with an empty database.
+4. **Copy the data across,** on the server. Both apps are stopped while the files are copied, and the database file takes its new name:
+
+   ```bash
+   docker compose -p canon-contractors stop
+   docker compose -p canon-projects stop
+   docker run --rm \
+     -v canon-contractors_contractors-data:/from:ro \
+     -v canon-projects_projects-data:/to \
+     alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/ && cd /to && for f in contractors.db*; do mv "$f" "projects${f#contractors}"; done && ls -la /to'
+   docker compose -p canon-projects start
+   ```
+
+   The listing must show `projects.db`. Everyone signs in again, with the passwords they already have.
+5. **Check** https://projects.chillax.site: the sites and payments are all there.
+6. **Retire the old app,** only after the check. In Caddy, replace the old site with a redirect:
+
+   ```caddyfile
+   contractors.chillax.site {
+   	redir https://projects.chillax.site{uri} permanent
+   }
+   ```
+
+   Then, from the old deploy folder, `docker compose -p canon-contractors down`. Keep the `canon-contractors_contractors-data` volume as a backup until you are sure, then remove it with `docker volume rm`.
+
+The GitHub repository can be renamed in its Settings (GitHub redirects the old address); afterwards run `git remote set-url origin <new address>` in each clone.
+
 ### Build the image locally
 
 ```bash
-docker build -f src/Web/Dockerfile -t canon-contractors .
-docker run -p 8080:8080 -e Seed__AdminPassword=<password> -v canon-contractors-data:/app/App_Data canon-contractors
+docker build -f src/Web/Dockerfile -t canon-projects .
+docker run -p 8080:8080 -e Seed__AdminPassword=<password> -v canon-projects-data:/app/App_Data canon-projects
 ```

@@ -1,6 +1,6 @@
-using Canon.Contractors.Domain.Settings;
+using Canon.Projects.Domain.Settings;
 
-namespace Canon.Contractors.Domain.Sites;
+namespace Canon.Projects.Domain.Sites;
 
 public sealed record TrancheMetrics(
     Stage Stage,

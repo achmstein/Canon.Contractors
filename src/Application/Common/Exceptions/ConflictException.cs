@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common.Exceptions;
+namespace Canon.Projects.Application.Common.Exceptions;
 
 public class ConflictException(string code, string message) : Exception(message)
 {

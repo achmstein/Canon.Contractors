@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Canon.Contractors.Application.Common.Behaviours;
+namespace Canon.Projects.Application.Common.Behaviours;
 
 public class UnhandledExceptionBehaviour<TRequest, TResponse>(ILogger<TRequest> logger)
     : IPipelineBehavior<TRequest, TResponse>

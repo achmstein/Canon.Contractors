@@ -1,7 +1,7 @@
-using Canon.Contractors.Application.Users;
+using Canon.Projects.Application.Users;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public sealed record UpdateUserRequest(string DisplayName, string Role, bool IsActive);
 

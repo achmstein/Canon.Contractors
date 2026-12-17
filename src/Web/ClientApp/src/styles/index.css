@@ -90,17 +90,24 @@
 
 /* Type sizes for printed forms, in millimetres: paper is measured, unlike a screen. */
 @utility paper-title {
-  font-size: 5.5mm;
+  font-size: 6.2mm;
 }
 @utility paper-heading {
-  font-size: 4.2mm;
+  font-size: 4.6mm;
 }
 @utility paper-text {
-  font-size: 3.5mm;
+  font-size: 4.1mm;
 }
 @utility paper-small {
-  font-size: 3mm;
+  font-size: 3.5mm;
 }
 @utility paper-tiny {
-  font-size: 2.85mm;
+  font-size: 3.2mm;
+}
+
+/* Printed forms are set in Arial, as the company's own Word and Excel forms are. The app's base
+   rule puts its screen font on every element, so the form's elements are named here too. */
+.paper-form,
+.paper-form * {
+  font-family: Arial, Helvetica, sans-serif;
 }

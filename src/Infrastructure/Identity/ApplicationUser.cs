@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace Canon.Contractors.Infrastructure.Identity;
+namespace Canon.Projects.Infrastructure.Identity;
 
 public class ApplicationUser : IdentityUser
 {

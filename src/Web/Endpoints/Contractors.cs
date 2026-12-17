@@ -1,7 +1,7 @@
-using Canon.Contractors.Application.Contractors;
+using Canon.Projects.Application.Contractors;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public class Contractors : IEndpointGroup
 {

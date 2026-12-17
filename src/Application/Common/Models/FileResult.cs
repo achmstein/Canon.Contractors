@@ -1,3 +1,3 @@
-namespace Canon.Contractors.Application.Common.Models;
+namespace Canon.Projects.Application.Common.Models;
 
 public sealed record ExportFile(string FileName, string ContentType, byte[] Content);

@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Application.Common.Security;
+namespace Canon.Projects.Application.Common.Security;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = true)]
 public class AuthorizeAttribute : Attribute

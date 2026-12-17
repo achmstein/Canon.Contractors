@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Infrastructure.Identity;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public sealed record SignInRequest(string UserName, string Password);
 

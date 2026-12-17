@@ -518,7 +518,7 @@ src/DataMigration/appsettings.Local.json
 data-migration-report.md
 data-migration-buildings.csv
 
-# Canon.Contractors: data stays out of the repository
+# Canon.Projects: data stays out of the repository
 **/App_Data/
 *.xlsx
 deploy-artifacts/

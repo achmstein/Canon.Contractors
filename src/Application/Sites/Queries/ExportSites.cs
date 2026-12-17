@@ -1,8 +1,8 @@
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Models;
-using Canon.Contractors.Application.Common.Security;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Models;
+using Canon.Projects.Application.Common.Security;
 
-namespace Canon.Contractors.Application.Sites.Queries;
+namespace Canon.Projects.Application.Sites.Queries;
 
 [Authorize]
 public record ExportSitesQuery(Guid? ContractorId = null) : IRequest<ExportFile>;

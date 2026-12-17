@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace Canon.Contractors.Web.Infrastructure;
+namespace Canon.Projects.Web.Infrastructure;
 
 // Endpoint names come from the handler's method name; they become the OpenAPI operationId the NSwag client uses.
 public static class EndpointRouteBuilderExtensions

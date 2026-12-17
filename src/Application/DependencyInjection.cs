@@ -1,6 +1,6 @@
 using System.Reflection;
-using Canon.Contractors.Application.Common.Behaviours;
-using Canon.Contractors.Application.Sites;
+using Canon.Projects.Application.Common.Behaviours;
+using Canon.Projects.Application.Sites;
 using Microsoft.Extensions.Hosting;
 
 namespace Microsoft.Extensions.DependencyInjection;

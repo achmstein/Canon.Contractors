@@ -1,6 +1,6 @@
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Domain.Settings;
+namespace Canon.Projects.Domain.Settings;
 
 public class SystemSettings
 {

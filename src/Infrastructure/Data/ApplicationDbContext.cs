@@ -1,15 +1,15 @@
 using System.Reflection;
-using Canon.Contractors.Application.Common.AuditLog;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Domain.Contractors;
-using Canon.Contractors.Domain.Engineers;
-using Canon.Contractors.Domain.Epoxy;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
-using Canon.Contractors.Infrastructure.Identity;
+using Canon.Projects.Application.Common.AuditLog;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Domain.Contractors;
+using Canon.Projects.Domain.Engineers;
+using Canon.Projects.Domain.Epoxy;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
+using Canon.Projects.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
-namespace Canon.Contractors.Infrastructure.Data;
+namespace Canon.Projects.Infrastructure.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<ApplicationUser>(options), IApplicationDbContext

@@ -1,6 +1,6 @@
-using Canon.Contractors.Application.Users;
+using Canon.Projects.Application.Users;
 
-namespace Canon.Contractors.Application.Common.Interfaces;
+namespace Canon.Projects.Application.Common.Interfaces;
 
 public interface IIdentityService
 {

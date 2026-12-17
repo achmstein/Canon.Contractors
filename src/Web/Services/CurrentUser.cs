@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using Canon.Contractors.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Interfaces;
 
-namespace Canon.Contractors.Web.Services;
+namespace Canon.Projects.Web.Services;
 
 public class CurrentUser(IHttpContextAccessor accessor) : IUser
 {

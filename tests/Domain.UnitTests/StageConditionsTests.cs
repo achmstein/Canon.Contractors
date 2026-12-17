@@ -1,8 +1,8 @@
-using Canon.Contractors.Domain.Common;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Domain.Common;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Domain.UnitTests;
+namespace Canon.Projects.Domain.UnitTests;
 
 /// <summary>
 /// Each stage falls due on its own condition: 60% once the site exists, 80% on hand-over,

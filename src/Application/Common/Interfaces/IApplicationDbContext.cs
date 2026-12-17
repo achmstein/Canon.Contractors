@@ -1,11 +1,11 @@
-using Canon.Contractors.Application.Common.AuditLog;
-using Canon.Contractors.Domain.Contractors;
-using Canon.Contractors.Domain.Engineers;
-using Canon.Contractors.Domain.Epoxy;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common.AuditLog;
+using Canon.Projects.Domain.Contractors;
+using Canon.Projects.Domain.Engineers;
+using Canon.Projects.Domain.Epoxy;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Common.Interfaces;
+namespace Canon.Projects.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {

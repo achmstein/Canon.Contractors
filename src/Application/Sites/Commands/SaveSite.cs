@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common;
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Sites.Commands;
+namespace Canon.Projects.Application.Sites.Commands;
 
 public abstract record SiteFields
 {

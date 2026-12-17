@@ -1,4 +1,4 @@
-namespace Canon.Contractors.Domain.Sites;
+namespace Canon.Projects.Domain.Sites;
 
 /// <summary>
 /// One stage's cheque: requested on a date, then paid (issued) on a date, with its number.

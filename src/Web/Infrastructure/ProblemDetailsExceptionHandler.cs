@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common.Exceptions;
-using Canon.Contractors.Domain.Common;
+using Canon.Projects.Application.Common.Exceptions;
+using Canon.Projects.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Canon.Contractors.Web.Infrastructure;
+namespace Canon.Projects.Web.Infrastructure;
 
 public class ProblemDetailsExceptionHandler : IExceptionHandler
 {

@@ -1,10 +1,10 @@
-using Canon.Contractors.Application.Common.AuditLog;
-using Canon.Contractors.Domain.Contractors;
-using Canon.Contractors.Domain.Engineers;
-using Canon.Contractors.Domain.Sites;
-using Canon.Contractors.Infrastructure.Data;
+using Canon.Projects.Application.Common.AuditLog;
+using Canon.Projects.Domain.Contractors;
+using Canon.Projects.Domain.Engineers;
+using Canon.Projects.Domain.Sites;
+using Canon.Projects.Infrastructure.Data;
 
-namespace Canon.Contractors.Infrastructure.Import;
+namespace Canon.Projects.Infrastructure.Import;
 
 public sealed class InitialImporter(ApplicationDbContext db, TimeProvider clock)
 {

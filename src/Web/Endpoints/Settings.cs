@@ -1,6 +1,6 @@
-using Canon.Contractors.Application.Settings;
+using Canon.Projects.Application.Settings;
 
-namespace Canon.Contractors.Web.Endpoints;
+namespace Canon.Projects.Web.Endpoints;
 
 public class Settings : IEndpointGroup
 {

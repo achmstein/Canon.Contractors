@@ -1,11 +1,11 @@
-using Canon.Contractors.Application.Common;
-using Canon.Contractors.Application.Common.Interfaces;
-using Canon.Contractors.Application.Common.Security;
-using Canon.Contractors.Domain.Epoxy;
-using Canon.Contractors.Domain.Settings;
-using Canon.Contractors.Domain.Sites;
+using Canon.Projects.Application.Common;
+using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
+using Canon.Projects.Domain.Epoxy;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
 
-namespace Canon.Contractors.Application.Epoxy;
+namespace Canon.Projects.Application.Epoxy;
 
 public enum EpoxyState
 {
