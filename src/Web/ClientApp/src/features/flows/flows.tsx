@@ -30,7 +30,8 @@ import { chequeRequestUrl } from '@/features/print/cheque-request'
 import { type FactKey } from '@/features/sites/journey'
 import { type SiteFieldValues, siteFields, updateCommand } from '@/features/sites/site-fields'
 import { FactInput } from './fact-fields'
-import { pagesFor } from './facts'
+import { factLabel, pagesFor } from './facts'
+import { fillFromProfile, modelSuggestions, profileOf, type ProfileFact } from '@/features/sites/device-profile'
 import { FlowDone, FlowFrame } from './flow-frame'
 import { type Flow, suggestFor, useFlow } from './flow-store'
 
@@ -517,7 +518,24 @@ function FactsFlow({ site, facts }: { site: SiteDto; facts: FactKey[] }) {
   const pages = pagesFor(facts)
   const [at, setAt] = useState(0)
   const [values, setValues] = useState<SiteFieldValues>(() => siteFields(site))
-  const set = (patch: Partial<SiteFieldValues>) => setValues((v) => ({ ...v, ...patch }))
+  const sites = useSites().data ?? []
+  // The specs the chosen model filled in, so that choosing another model swaps them.
+  const [filled, setFilled] = useState<Set<ProfileFact>>(new Set())
+  const set = (patch: Partial<SiteFieldValues>) => {
+    if ('deviceModel' in patch && patch.deviceModel !== values.deviceModel) {
+      const fill = fillFromProfile({ ...values, ...patch }, profileOf(patch.deviceModel, sites, site.id), filled)
+      setFilled(fill.filled)
+      patch = { ...patch, ...fill.patch }
+    }
+    setValues((v) => ({ ...v, ...patch }))
+  }
+  // What choosing the model filled in, and where it was learned.
+  const learnedFrom = profileOf(values.deviceModel, sites, site.id)?.learnedFrom ?? 0
+  const modelNote = filled.size
+    ? `${t('flow.facts.modelFilled', { what: [...filled].map((f) => `${t(factLabel[f])} ${values[f]}`).join(' · ') })} ${
+        learnedFrom ? t('flow.facts.modelLearned', { count: learnedFrom }) : t('flow.facts.modelCatalogue')
+      }`
+    : undefined
 
   if (save.isSuccess) return <FlowDone title={t('flow.facts.done')} detail={t('flow.facts.doneHint')} next={suggestFor(save.data)} />
 
@@ -537,7 +555,7 @@ function FactsFlow({ site, facts }: { site: SiteDto; facts: FactKey[] }) {
       }}
     >
       {page.map((fact) => (
-        <FactInput key={fact} fact={fact} values={values} set={set} />
+        <FactInput key={fact} fact={fact} values={values} set={set} models={modelSuggestions(sites)} modelNote={modelNote} />
       ))}
     </FlowFrame>
   )

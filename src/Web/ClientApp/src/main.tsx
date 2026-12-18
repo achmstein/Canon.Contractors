@@ -88,3 +88,8 @@ if (!rootElement.innerHTML) {
     </StrictMode>
   )
 }
+
+// Installable as an app (Add to Home Screen); the worker keeps nothing offline.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'))
+}

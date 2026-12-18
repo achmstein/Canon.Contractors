@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
 import { useFlow } from '@/features/flows/flow-store'
+import { InstallCard } from '@/features/install/install-sheet'
 import {
   type TodayItem,
   groupTasks,
@@ -102,6 +103,8 @@ export function Today() {
           </Button>
         )}
       </div>
+
+      <InstallCard />
 
       {/* The assistant's briefing: how much needs the user, then each job in one line, in order. */}
       <section className='relative overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm sm:p-6'>
@@ -331,7 +334,9 @@ function GroupCard({
   const daysKey =
     item.taskKind === TaskKind.Stage90Soon
       ? 'task.row.inDays'
-      : 'task.row.daysAgo'
+      : item.taskKind === TaskKind.RequestCheque || item.taskKind === TaskKind.EpoxyCheque
+        ? 'task.row.dueFor'
+        : 'task.row.waitingFor'
 
   return (
     <li
@@ -372,12 +377,13 @@ function GroupCard({
             (task.contractNumber
               ? t('task.row.contract', { contract: task.contractNumber })
               : task.payee)
+          // The waiting time first: it sets the order, and must not be the part cut off.
           const facts = [
+            task.days != null ? t(daysKey, { days: task.days }) : undefined,
             task.stage != null && task.kind !== TaskKind.ConfirmHandover
               ? t('task.row.stage', { stage: task.stage })
               : undefined,
             task.contractorName ?? (task.siteName ? task.payee : undefined),
-            task.days != null ? t(daysKey, { days: task.days }) : undefined,
             task.count != null && task.count > 1
               ? t('flow.catchUp.sites', { count: task.count })
               : undefined,

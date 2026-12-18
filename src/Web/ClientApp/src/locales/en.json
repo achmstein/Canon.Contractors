@@ -30,7 +30,8 @@
     "pickDate": "Pick a date",
     "save": "Save",
     "saved": "Saved",
-    "search": "Search"
+    "search": "Search",
+    "close": "Close"
   },
   "auth": {
     "signIn": "Sign in",
@@ -195,16 +196,16 @@
     "name": "Name"
   },
   "settings": {
-    "general": "General",
+    "general": "Work rules",
     "engineers": "Engineers",
     "users": "Users",
     "payments": "Payment plan",
-    "sharesHint": "Each stage's share of the final invoice.",
+    "sharesHint": "How the final invoice is split into the four cheques. Every cheque amount on Today and on the papers comes from this.",
     "sharesTotal": "Total {{total}}% — must be 100%",
     "itemName": "Item",
     "unit": "Unit",
-    "minimum": "Reorder level",
-    "minimumHint": "Warns when the balance reaches it.",
+    "minimum": "Tell me when the epoxy stock falls to",
+    "minimumHint": "Today then shows \"Epoxy stock is running out\".",
     "language": "Language",
     "appearance": "Appearance",
     "theme": {
@@ -212,14 +213,19 @@
       "dark": "Dark",
       "system": "System"
     },
-    "noProgress": "Follow up a site after (days)",
-    "noProgressHint": "If no cheque is requested or paid for this long, the site shows under \"Needs follow-up\".",
-    "chequeOverdue": "A cheque is overdue after (days)",
-    "chequeOverdueHint": "Counted from the day the cheque was requested.",
+    "noProgress": "Tell me a site has stalled after (days)",
+    "noProgressHint": "If no cheque is requested or paid for this long, Today lists the site under \"Sites with no progress\".",
+    "chequeOverdue": "Remind me to chase a cheque after (days)",
+    "chequeOverdueHint": "Counted from the day it was requested. After that it shows on Today under \"Chase overdue cheques\".",
     "taxRate": "Withholding tax (%)",
-    "taxRateHint": "The rate the law sets for contractors, taken off each cheque.",
+    "taxRateHint": "The rate the law sets for contractors. It is taken off every contractor cheque.",
     "partNumber": "Part number",
-    "partNumberHint": "Printed on the store issue request."
+    "partNumberHint": "Printed on the store issue request.",
+    "rulesIntro": "The rules the app follows to work out Today. Set them once; change them only when the way you work changes.",
+    "nowOverdue_one": "Now: 1 site has an overdue cheque.",
+    "nowOverdue_other": "Now: {{count}} sites have overdue cheques.",
+    "nowNoProgress_one": "Now: 1 site has stalled.",
+    "nowNoProgress_other": "Now: {{count}} sites have stalled."
   },
   "users": {
     "new": "New user",
@@ -564,7 +570,9 @@
       "stage": "{{stage}}%",
       "daysAgo": "{{days}} days",
       "inDays": "in {{days}} days",
-      "contract": "Contract {{contract}}"
+      "contract": "Contract {{contract}}",
+      "dueFor": "due for {{days}} days",
+      "waitingFor": "waiting {{days}} days"
     }
   },
   "flow": {
@@ -649,7 +657,11 @@
         "acUnits": "Air conditioning",
         "acInvoiceNumber": "Air conditioning",
         "acInstalledOn": "Air conditioning installation"
-      }
+      },
+      "modelFilled": "Filled in: {{what}}.",
+      "modelLearned_one": "Learned from 1 of your sites with this model. Change any that differ.",
+      "modelLearned_other": "Learned from {{count}} of your sites with this model. Change any that differ.",
+      "modelCatalogue": "The usual figures for this model. Change any that differ."
     },
     "catchUp": {
       "title": "Which of these {{count}} contracts got their dues?",
@@ -697,5 +709,52 @@
     },
     "add": "Add",
     "fillAll": "Fill in the {{count}} missing"
+  },
+  "tour": {
+    "today": {
+      "title": "Hi {{name}}, this is Today",
+      "body": "Each morning the app reads your sites, cheques and epoxy, and lists what needs you, most urgent first. No need to search for it."
+    },
+    "steps": {
+      "title": "Tap a job, the app walks you through it",
+      "body": "Every job is a few short steps: request a cheque and print it, record one that arrived, confirm a hand-over. One question at a time."
+    },
+    "journey": {
+      "title": "Each site shows what is missing",
+      "body": "Open a site to see its path: Contract, Installation, Hand-over, Contract dues, Settled. Anything missing is marked \"Add\". Tap it and fill it in."
+    },
+    "rules": {
+      "title": "The rules are yours",
+      "body": "When a cheque counts as late, when a site has stalled, how the invoice is split: all under Settings, Work rules. Set once."
+    },
+    "yours": {
+      "title_one": "You have 1 thing today",
+      "title_other": "You have {{count}} things today",
+      "clear": "Nothing needs you today",
+      "body": "Start with: {{first}}.",
+      "bodyClear": "Everything is in order. New jobs show on Today as soon as they come up."
+    },
+    "news": {
+      "title": "What is new",
+      "body": "A few things changed since you last opened the app."
+    },
+    "skip": "Skip",
+    "start": "Show me my day",
+    "gotIt": "Got it",
+    "again": "Show the tour"
+  },
+  "install": {
+    "title": "Install the app",
+    "why": "It opens from your home screen in one tap, full screen, like any other app.",
+    "ios1": "Tap the Share button in Safari",
+    "ios1Hint": "At the bottom of the screen. On newer iPhones, tap ⋯ first.",
+    "ios2": "Choose \"Add to Home Screen\"",
+    "ios2Hint": "Scroll down the list if you do not see it.",
+    "ios3": "Tap \"Add\", then open the app from its icon",
+    "other1": "Open the browser menu",
+    "other2": "Choose \"Install app\" or \"Add to Home screen\"",
+    "cardTitle": "Put the app on your home screen",
+    "cardBody": "One tap to open, full screen.",
+    "action": "Install"
   }
 }

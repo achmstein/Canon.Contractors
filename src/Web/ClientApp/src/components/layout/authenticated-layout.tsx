@@ -5,6 +5,8 @@ import { Header } from '@/components/layout/header'
 import { BottomNav } from '@/components/layout/nav'
 import { SkipToMain } from '@/components/skip-to-main'
 import { FlowHost } from '@/features/flows/flows'
+import { Onboarding } from '@/features/onboarding/tour'
+import { InstallSheet } from '@/features/install/install-sheet'
 import { SiteSheet } from '@/features/sites/site-sheet'
 
 export function AuthenticatedLayout() {
@@ -25,6 +27,8 @@ export function AuthenticatedLayout() {
       <BottomNav />
       <SiteSheet />
       <FlowHost />
+      <Onboarding />
+      <InstallSheet />
     </div>
   )
 }

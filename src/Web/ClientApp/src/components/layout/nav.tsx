@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCanInstall, useInstall } from '@/features/install/install-store'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { BarChart3, Building2, ChevronLeft, CircleHelp, FlaskConical, HardHat, House, type LucideIcon, Menu, Settings } from 'lucide-react'
+import { BarChart3, Building2, ChevronLeft, CircleHelp, FlaskConical, HardHat, House, type LucideIcon, Menu, Settings, Download } from 'lucide-react'
 import { useNowCount } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -69,6 +70,8 @@ export function BottomNav() {
   const { t } = useTranslation()
   const now = useNowCount()
   const [open, setOpen] = useState(false)
+  const canInstall = useCanInstall()
+  const install = useInstall((s) => s.install)
   const path = useRouterState({ select: (s) => s.location.pathname })
   const inMore = more.some((m) => path.startsWith(m.to))
 
@@ -115,6 +118,24 @@ export function BottomNav() {
                 </Link>
               </li>
             ))}
+            {canInstall && (
+              <li>
+                <button
+                  type='button'
+                  onClick={() => {
+                    setOpen(false)
+                    void install()
+                  }}
+                  className='flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start text-base transition-colors hover:bg-muted'
+                >
+                  <span className='flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
+                    <Download className='size-5' />
+                  </span>
+                  <span className='flex-1'>{t('install.title')}</span>
+                  <ChevronLeft className='size-4 text-muted-foreground ltr:rotate-180' />
+                </button>
+              </li>
+            )}
           </ul>
         </DialogContent>
       </Dialog>

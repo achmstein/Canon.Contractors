@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Sparkles } from 'lucide-react'
 import { EpoxySupply } from '@/web-api-client'
 import { today } from '@/lib/format'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -18,7 +19,21 @@ type Set = (patch: Partial<Values>) => void
 const ltr = { dir: 'ltr' as const, className: 'rtl:text-right' }
 
 /** One fact's input, with its label and, where it helps, a hint. */
-export function FactInput({ fact, values, set }: { fact: FactKey; values: Values; set: Set }) {
+export function FactInput({
+  fact,
+  values,
+  set,
+  models,
+  modelNote,
+}: {
+  fact: FactKey
+  values: Values
+  set: Set
+  /** The models to suggest, most used first. */
+  models?: string[]
+  /** Under the model: what choosing it filled in. */
+  modelNote?: string
+}) {
   const { t } = useTranslation()
   const id = `fact-${fact}`
   const label = <FieldLabel htmlFor={id} id={`${id}-label`}>{t(factLabel[fact])}</FieldLabel>
@@ -84,8 +99,15 @@ export function FactInput({ fact, values, set }: { fact: FactKey; values: Values
       return (
         <Field>
           {label}
-          <SuggestField id={id} {...ltr} value={values.deviceModel ?? ''} onValueChange={(v) => set({ deviceModel: v || undefined })} suggestions={deviceModels.map((m) => m.model)} />
-          <FieldDescription>{t('sites.deviceModelHint')}</FieldDescription>
+          <SuggestField id={id} {...ltr} value={values.deviceModel ?? ''} onValueChange={(v) => set({ deviceModel: v || undefined })} suggestions={models ?? deviceModels.map((m) => m.model)} />
+          {modelNote ? (
+            <FieldDescription className='flex items-start gap-1.5 text-primary'>
+              <Sparkles className='mt-0.5 size-3.5 shrink-0' />
+              {modelNote}
+            </FieldDescription>
+          ) : (
+            <FieldDescription>{t('sites.deviceModelHint')}</FieldDescription>
+          )}
         </Field>
       )
     case 'deviceSerial':

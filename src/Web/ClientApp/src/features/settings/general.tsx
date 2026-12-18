@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@/lib/toast'
-import { type SettingsDto, UpdateSettingsCommand } from '@/web-api-client'
+import { type SettingsDto, SiteAlert, UpdateSettingsCommand } from '@/web-api-client'
 import { settingsApi } from '@/lib/api'
-import { useRefresh, useSettings } from '@/lib/queries'
+import { useRefresh, useSettings, useSites } from '@/lib/queries'
 import { useIsAdmin } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -38,6 +38,12 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
   const [unit, setUnit] = useState(settings.epoxyUnit)
   const [partNumber, setPartNumber] = useState(settings.epoxyPartNumber)
   const [minimum, setMinimum] = useState(String(settings.epoxyMinimum))
+  // Each rule's effect right now, so it is clear what it does.
+  const sites = useSites().data ?? []
+  const withAlert = (a: SiteAlert) => sites.filter((s) => s.alerts.includes(a)).length
+  const now = (key: string, count: number) => (
+    <span className='mt-1 block font-medium text-foreground/80'>{t(key, { count })}</span>
+  )
   const total = shares.reduce((a, s) => a + (Number(s) || 0), 0)
 
   const save = useMutation({
@@ -71,6 +77,7 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
       }}
       className='grid gap-4 lg:grid-cols-2'
     >
+      <p className='text-sm text-muted-foreground lg:col-span-2'>{t('settings.rulesIntro')}</p>
       <fieldset disabled={!isAdmin} className='contents'>
         <Card>
           <CardHeader>
@@ -105,12 +112,18 @@ function GeneralForm({ settings }: { settings: SettingsDto }) {
               <Field>
                 <FieldLabel htmlFor='overdue'>{t('settings.chequeOverdue')}</FieldLabel>
                 <NumberField id='overdue' min={1} max={3650} step={1} className='w-32' readOnly={!isAdmin} value={numValue(overdue)} onValueChange={(v) => setOverdue(text(v))} />
-                <FieldDescription>{t('settings.chequeOverdueHint')}</FieldDescription>
+                <FieldDescription>
+                  {t('settings.chequeOverdueHint')}
+                  {now('settings.nowOverdue', withAlert(SiteAlert.ChequeOverdue))}
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor='noProgress'>{t('settings.noProgress')}</FieldLabel>
                 <NumberField id='noProgress' min={1} max={3650} step={1} className='w-32' readOnly={!isAdmin} value={numValue(noProgress)} onValueChange={(v) => setNoProgress(text(v))} />
-                <FieldDescription>{t('settings.noProgressHint')}</FieldDescription>
+                <FieldDescription>
+                  {t('settings.noProgressHint')}
+                  {now('settings.nowNoProgress', withAlert(SiteAlert.NoProgress))}
+                </FieldDescription>
               </Field>
             </FieldGroup>
           </CardContent>

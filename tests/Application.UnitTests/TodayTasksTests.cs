@@ -58,6 +58,22 @@ public class TodayTasksTests
     }
 
     [Test]
+    public void HandoversWaitingLongest_ComeFirst()
+    {
+        Site Paid60(string name, int daysAgo)
+        {
+            var site = NewSite(name);
+            site.RecordPayment(Stage.S60, Today.AddDays(-daysAgo), null);
+            return site;
+        }
+
+        var tasks = Build([Paid60("Alpha", 5), Paid60("Beta", 40), Paid60("Gamma", 12)]);
+
+        tasks.Select(t => t.SiteName).ShouldBe(["Beta", "Gamma", "Alpha"]);
+        tasks.Select(t => t.Days).ShouldBe([40, 12, 5]);
+    }
+
+    [Test]
     public void FundsFromJapan_OneTaskPerContract()
     {
         Site Waiting(string name, string contract)

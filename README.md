@@ -25,6 +25,13 @@ A site whose next stage is due and not yet requested carries the **Cheque due** 
 
 The home page lists the day's tasks, worked out from the sites' own facts by `TodayTasks` (`src/Application/Today`): cheques due to request, cheques overdue or awaited, hand-overs and contract dues to confirm, missing facts and epoxy stock. Each task says why it is there, and its button opens a short guided flow (`ClientApp/src/features/flows`). A new site needs only its name, contractor and contract number; every other fact is asked for when its step comes, from the site's journey (Contract → Installation → Hand-over → Contract dues → Settled). The figures are under Reports.
 
+## Learning the app, and installing it
+
+- The first time someone signs in, a short tour explains Today, the guided steps, the site journey and the work rules, and ends on their own day. The Guide page shows it again.
+- After an update, "What's new" lists the changes once. To announce a change, add a release at the top of `ClientApp/src/features/onboarding/releases.ts`.
+- The app installs to the home screen (`public/manifest.webmanifest`, `public/sw.js`). On an iPhone, Today and the More menu show Safari's steps (Share, then Add to Home Screen). The service worker keeps nothing offline, so figures are always fresh.
+- A device model fills in its usual cable, breaker and warranty, learned from the other sites with that model (`features/sites/device-profile.ts`), else from the models in `features/print/site-documents.ts`.
+
 ## Run
 
 ```bash

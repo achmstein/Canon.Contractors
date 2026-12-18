@@ -6,7 +6,7 @@ import { CreateSiteCommand, EpoxySupply, type SiteDto, UpdateSiteCommand } from 
 import { sitesApi } from '@/lib/api'
 import { today } from '@/lib/format'
 import { problemOf } from '@/lib/handle-server-error'
-import { useContractors, useEngineers, useRefresh } from '@/lib/queries'
+import { useContractors, useEngineers, useRefresh, useSites } from '@/lib/queries'
 import { useSiteSheet } from '@/hooks/use-sheet-param'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -20,7 +20,8 @@ import { OptionSelect } from '@/components/option-select'
 import { DateField } from '@/components/ui/date-field'
 import { NumberField } from '@/components/ui/number-field'
 import { SuggestField } from '@/components/ui/suggest-field'
-import { deviceModelNamed, deviceModels } from '@/features/print/site-documents'
+import { deviceModelNamed } from '@/features/print/site-documents'
+import { modelSuggestions, profileOf } from './device-profile'
 
 type Form = {
   contractorId?: string
@@ -97,6 +98,7 @@ export function SiteForm({
   const [form, setForm] = useState<Form>(() => fromSite(site, contractorId))
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }))
+  const allSites = useSites().data ?? []
   const typical = deviceModelNamed(form.deviceModel)
 
   const save = useMutation({
@@ -204,8 +206,18 @@ export function SiteForm({
                   dir='ltr'
                   className='rtl:text-right'
                   value={form.deviceModel}
-                  onValueChange={(v) => set('deviceModel', v)}
-                  suggestions={deviceModels.map((m) => m.model)}
+                  onValueChange={(v) => {
+                    // Specs still empty take what this model usually needs.
+                    const profile = profileOf(v, allSites, site?.id)
+                    setForm((f) => ({
+                      ...f,
+                      deviceModel: v,
+                      electricalCable: f.electricalCable || profile?.electricalCable || '',
+                      breakerAmps: f.breakerAmps || profile?.breakerAmps?.toString() || '',
+                      warrantyMonths: f.warrantyMonths || profile?.warrantyMonths?.toString() || '',
+                    }))
+                  }}
+                  suggestions={modelSuggestions(allSites)}
                 />
                 <FieldDescription>{t('sites.deviceModelHint')}</FieldDescription>
                 {error('deviceModel')}

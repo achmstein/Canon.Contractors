@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { useTour } from '@/features/onboarding/tour-store'
 import { Link } from '@tanstack/react-router'
-import { Building2, CircleCheck, Hourglass, House, Lightbulb, Plus } from 'lucide-react'
+import { Building2, CircleCheck, Hourglass, House, Lightbulb, Plus, Sparkles } from 'lucide-react'
 import { useSettings } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,6 +14,7 @@ import type { Tone } from '@/lib/tone'
 /** How the app works, in four steps and a few words: for someone opening it the first time. */
 export function Guide() {
   const { t } = useTranslation()
+  const openTour = useTour((s) => s.open)
   const settings = useSettings()
   const overdue = settings.data?.chequeOverdueDays ?? 30
   const idle = settings.data?.noProgressDays ?? 90
@@ -34,7 +37,15 @@ export function Guide() {
 
   return (
     <Main className='max-w-3xl'>
-      <PageHeader title={t('guide.title')} />
+      <PageHeader
+        title={t('guide.title')}
+        actions={
+          <Button variant='outline' className='rounded-full' onClick={() => openTour('tour')}>
+            <Sparkles />
+            {t('tour.again')}
+          </Button>
+        }
+      />
       <p className='text-muted-foreground'>{t('guide.intro')}</p>
 
       {/* The four stages of one site, as the app shows them. */}

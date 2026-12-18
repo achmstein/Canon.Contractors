@@ -29,6 +29,19 @@ const inView: Record<View, (s: SiteDto) => boolean> = {
   completed: (s) => s.phase === SitePhase.Completed,
 }
 
+/**
+ * Where a site comes in the list: what needs the user first (an overdue cheque, then a cheque to
+ * request, then anything else to see to), then cheques on their way, then the rest; settled sites
+ * last. Sites of the same rank keep the sheet's order.
+ */
+const attentionRank = (s: SiteDto) =>
+  s.alerts.includes(SiteAlert.ChequeOverdue) ? 0
+  : s.alerts.includes(SiteAlert.ChequeDue) ? 1
+  : s.phase !== SitePhase.Completed && s.alerts.some((a) => a !== SiteAlert.Duplicate) ? 2
+  : s.phase === SitePhase.AwaitingCheque ? 3
+  : s.phase === SitePhase.Completed ? 5
+  : 4
+
 export function Sites() {
   const { t } = useTranslation()
   const search = route.useSearch()
@@ -53,7 +66,7 @@ export function Sites() {
       ),
     [sites.data, search.q, search.contractor, search.alert]
   )
-  const rows = useMemo(() => filtered.filter(inView[view]), [filtered, view])
+  const rows = useMemo(() => filtered.filter(inView[view]).sort((a, b) => attentionRank(a) - attentionRank(b)), [filtered, view])
 
   return (
     <Main>

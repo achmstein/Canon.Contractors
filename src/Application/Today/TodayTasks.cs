@@ -83,7 +83,7 @@ public static class TodayTasks
         DateOnly today)
     {
         var tasks = new List<TodayTask>();
-        var funds = new List<SiteView>();
+        var funds = new List<(SiteView View, int Waited)>();
 
         foreach (var view in views)
         {
@@ -107,17 +107,23 @@ public static class TodayTasks
                 var current = tranches.FirstOrDefault(t => t.Status != PaymentStatus.Paid);
                 if (current is not { Status: PaymentStatus.NotRequested }) return;
                 var stage = (int)current.Stage;
+                // How long the stage has waited on the user: since its waiting period ended, else since
+                // the stage before it was paid, else (the first stage) since the site was added.
+                var since = current.DueOn is { } d && d <= today ? d
+                    : tranches.Where(t => t.Stage < current.Stage).Max(t => t.PaidOn)
+                      ?? DateOnly.FromDateTime(site.Created.LocalDateTime);
+                var waited = Math.Max(0, today.DayNumber - since.DayNumber);
                 switch (current.Blocker)
                 {
                     case StageBlocker.None:
                         siteTasks.Add(For(TaskKind.RequestCheque, TaskUrgency.Now) with
                         {
-                            Stage = stage, Track = track, Amount = amountKnown ? current.Amount : null, Payee = payee,
+                            Stage = stage, Track = track, Amount = amountKnown ? current.Amount : null, Payee = payee, Days = waited,
                         });
                         break;
                     case StageBlocker.NotDelivered when !handover:
                         handover = true;
-                        siteTasks.Add(For(TaskKind.ConfirmHandover, TaskUrgency.Now) with { Stage = stage, Track = track });
+                        siteTasks.Add(For(TaskKind.ConfirmHandover, TaskUrgency.Now) with { Stage = stage, Track = track, Days = waited });
                         break;
                     case StageBlocker.WaitingPeriod when current.DueOn is { } due && due.DayNumber - today.DayNumber <= SoonDays:
                         siteTasks.Add(For(TaskKind.Stage90Soon, TaskUrgency.Soon) with
@@ -126,10 +132,10 @@ public static class TodayTasks
                         });
                         break;
                     case StageBlocker.FundsNotReceived:
-                        funds.Add(view);
+                        funds.Add((view, waited));
                         break;
                     case StageBlocker.NotInstalled:
-                        siteTasks.Add(For(TaskKind.RecordAcInstall, TaskUrgency.Now) with { Stage = stage, Track = track, Payee = payee });
+                        siteTasks.Add(For(TaskKind.RecordAcInstall, TaskUrgency.Now) with { Stage = stage, Track = track, Payee = payee, Days = waited });
                         break;
                 }
             }
@@ -142,7 +148,7 @@ public static class TodayTasks
             if (m.Alerts.Contains(SiteAlert.EpoxyQuantityMissing))
                 siteTasks.Add(For(TaskKind.EpoxyQuantity, TaskUrgency.Now));
             // Nothing moving is worth saying only when there is nothing else to do on the site.
-            if (m.Alerts.Contains(SiteAlert.NoProgress) && !siteTasks.Any(t => t.Urgency == TaskUrgency.Now) && !funds.Contains(view))
+            if (m.Alerts.Contains(SiteAlert.NoProgress) && !siteTasks.Any(t => t.Urgency == TaskUrgency.Now) && !funds.Any(f => f.View == view))
                 siteTasks.Add(For(TaskKind.NoProgress, TaskUrgency.Now) with { Days = m.DaysSinceLastPayment });
             if (m.Alerts.Contains(SiteAlert.MissingInvoice) && m.Phase != SitePhase.Completed)
                 siteTasks.Add(For(TaskKind.MissingInvoice, TaskUrgency.Soon));
@@ -151,15 +157,16 @@ public static class TodayTasks
         }
 
         // Our money arrives once per contract: one question for all its sites.
-        foreach (var group in funds.GroupBy(v => string.IsNullOrWhiteSpace(v.Site.ContractNumber) ? v.Site.Id.ToString() : v.Site.ContractNumber))
+        foreach (var group in funds.GroupBy(f => string.IsNullOrWhiteSpace(f.View.Site.ContractNumber) ? f.View.Site.Id.ToString() : f.View.Site.ContractNumber))
         {
-            var first = group.First().Site;
+            var first = group.First().View.Site;
             var single = group.Count() == 1;
             tasks.Add(new TodayTask(TaskKind.RecordFunds, TaskUrgency.Now, first.Id,
                 SiteName: single ? first.Name : null,
                 ContractorName: single ? first.Contractor?.Name : null,
                 ContractNumber: first.ContractNumber,
                 Stage: 100,
+                Days: group.Max(f => f.Waited),
                 Count: group.Count()));
         }
 
@@ -183,6 +190,7 @@ public static class TodayTasks
         return tasks
             .OrderBy(t => t.Urgency)
             .ThenBy(t => t.Kind)
+            // The longest wait first; what falls due soonest first among what is coming up.
             .ThenByDescending(t => t.Urgency == TaskUrgency.Soon ? -(t.Days ?? 0) : t.Days ?? 0)
             .ThenBy(t => t.SiteName)
             .ToList();
