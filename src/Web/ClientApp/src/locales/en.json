@@ -462,7 +462,8 @@
     "waitingHint": "Cheques requested, within the allowed days",
     "soon": "Coming up",
     "soonHint": "Nothing to do yet",
-    "seeReports": "See the figures in Reports"
+    "seeReports": "See the figures in Reports",
+    "openSite": "Site details"
   },
   "task": {
     "action": {

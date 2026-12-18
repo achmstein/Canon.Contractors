@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { TaskKind, type TodayTask, TaskUrgency } from '@/web-api-client'
 import {
   ArrowLeft,
   Check,
   ChevronDown,
   ChevronLeft,
+  Info,
   Landmark,
   Plus,
   Sparkles,
@@ -29,7 +30,7 @@ import {
   totalOf,
   urgencyOf,
 } from './group'
-import { type Text, taskCopy } from './task-copy'
+import { type TaskAction, type Text, taskCopy } from './task-copy'
 
 const toneTile: Record<Tone, string> = {
   problem: 'bg-destructive/12 text-destructive',
@@ -305,6 +306,13 @@ function TaskSection({
   )
 }
 
+/** Does a task's job: starts its flow, or goes to its page. */
+function useRunAction() {
+  const { start } = useFlow()
+  const navigate = useNavigate()
+  return (action: TaskAction) => ('flow' in action ? start(action.flow) : void navigate({ to: action.to }))
+}
+
 /** How many rows a group card shows before "Show all". */
 const groupPreview = 4
 
@@ -325,8 +333,8 @@ function GroupCard({
 }) {
   const { t } = useTranslation()
   const sheet = useSiteSheet()
-  const { start } = useFlow()
   const [all, setAll] = useState(false)
+  const run = useRunAction()
   const first = taskCopy(item.tasks[0], overdueDays)
   const Icon = first.icon
   const total = totalOf(item)
@@ -392,50 +400,47 @@ function GroupCard({
             task.siteId && task.siteName
               ? () => sheet.open(task.siteId!)
               : undefined
+          // Tapping a row does its job; only the small icon opens the site.
+          const act = canEdit && copy.action ? () => run(copy.action!) : open
           return (
             <li
               key={`${task.siteId ?? task.receiptId}-${task.track}-${task.stage ?? ''}-${i}`}
-              className='flex items-center gap-3 px-4 py-2.5'
+              className='flex items-center'
             >
               <button
                 type='button'
-                disabled={!open}
-                onClick={open}
-                className='min-w-0 flex-1 text-start disabled:cursor-default'
+                disabled={!act}
+                onClick={act}
+                className='flex min-w-0 flex-1 items-center gap-3 py-2.5 ps-4 pe-2 text-start transition-colors hover:bg-muted/40 active:bg-muted disabled:cursor-default'
               >
-                <div className='truncate text-sm font-medium'>{name}</div>
-                <div className='truncate text-xs text-muted-foreground'>
-                  {facts.join(' · ')}
-                </div>
-              </button>
-              {task.amount != null && (
-                <span className='shrink-0 text-sm font-semibold tabular-nums'>
-                  {money(task.amount)}
+                <span className='min-w-0 flex-1'>
+                  <span className='block truncate text-sm font-medium'>{name}</span>
+                  <span className='block truncate text-xs text-muted-foreground'>
+                    {facts.join(' · ')}
+                  </span>
                 </span>
-              )}
-              {canEdit &&
-                copy.action &&
-                ('flow' in copy.action ? (
-                  <Button
-                    size='sm'
-                    variant='secondary'
-                    className='h-8 shrink-0 rounded-full px-3'
-                    onClick={() =>
-                      'flow' in copy.action! && start(copy.action.flow)
-                    }
-                  >
+                {task.amount != null && (
+                  <span className='shrink-0 text-sm font-semibold tabular-nums'>
+                    {money(task.amount)}
+                  </span>
+                )}
+                {canEdit && copy.action && (
+                  <span className='flex h-8 shrink-0 items-center rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground'>
                     {say(copy.action.label)}
-                  </Button>
-                ) : (
-                  <Button
-                    size='sm'
-                    variant='secondary'
-                    className='h-8 shrink-0 rounded-full px-3'
-                    asChild
-                  >
-                    <Link to={copy.action.to}>{say(copy.action.label)}</Link>
-                  </Button>
-                ))}
+                  </span>
+                )}
+              </button>
+              {open && (
+                <button
+                  type='button'
+                  onClick={open}
+                  aria-label={t('today.openSite')}
+                  title={t('today.openSite')}
+                  className='me-2 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted'
+                >
+                  <Info className='size-4' />
+                </button>
+              )}
             </li>
           )
         })}
@@ -553,6 +558,9 @@ function TaskCard({
   // A site-level task opens its site; a contract-wide one names the contract instead.
   const openSite =
     task.siteId && task.siteName ? () => sheet.open(task.siteId!) : undefined
+  const run = useRunAction()
+  // Tapping the card does its job, as its button does.
+  const act = canEdit && copy.action ? () => run(copy.action!) : openSite
 
   const meta = [task.siteName, task.contractorName ?? task.payee]
     .filter(Boolean)
@@ -574,8 +582,8 @@ function TaskCard({
         <div className='min-w-0 flex-1'>
           <button
             type='button'
-            disabled={!openSite}
-            onClick={openSite}
+            disabled={!act}
+            onClick={act}
             className='block w-full text-start disabled:cursor-default'
           >
             <div className='flex items-start justify-between gap-3'>
@@ -595,6 +603,16 @@ function TaskCard({
               </div>
             )}
           </button>
+          {openSite && (
+            <button
+              type='button'
+              onClick={openSite}
+              className='mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline'
+            >
+              <Info className='size-3.5' />
+              {t('today.openSite')}
+            </button>
+          )}
           {canEdit && copy.action && (
             <div className='mt-3 flex justify-end'>
               {'flow' in copy.action ? (
