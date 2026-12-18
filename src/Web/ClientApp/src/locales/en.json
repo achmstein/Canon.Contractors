@@ -547,7 +547,7 @@
       "why": "The 100% cheques of {{count}} sites wait for them. The dates were never recorded, so tick the ones that came in"
     },
     "group": {
-      "ChequeOverdue": "Chase {{count}} overdue cheques",
+      "ChequeOverdue": "Follow up {{count}} requested cheques",
       "RequestCheque": "Request {{count}} cheques that are due",
       "ConfirmHandover": "Confirm {{count}} hand-overs",
       "RecordFunds": "Record the dues of {{count}} contracts",
@@ -568,7 +568,9 @@
       },
       "total": "{{amount}} in total",
       "more": "Show all {{count}}",
-      "less": "Show less"
+      "less": "Show less",
+      "late_one": "1 late",
+      "late_other": "{{count}} late"
     },
     "row": {
       "stage": "{{stage}}%",
@@ -576,7 +578,9 @@
       "inDays": "in {{days}} days",
       "contract": "Contract {{contract}}",
       "dueFor": "due for {{days}} days",
-      "waitingFor": "waiting {{days}} days"
+      "waitingFor": "waiting {{days}} days",
+      "requestedFor": "requested {{days}} days ago",
+      "late": "Late"
     }
   },
   "flow": {

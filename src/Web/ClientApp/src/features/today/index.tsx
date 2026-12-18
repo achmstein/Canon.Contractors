@@ -26,6 +26,7 @@ import { InstallCard } from '@/features/install/install-sheet'
 import {
   type TodayItem,
   groupTasks,
+  lateIn,
   tasksOf,
   totalOf,
   urgencyOf,
@@ -368,6 +369,12 @@ function GroupCard({
             {total != null
               ? t('task.group.total', { amount: money(total) })
               : t(`task.group.hint.${item.taskKind}`, { defaultValue: '' })}
+            {lateIn(item) > 0 && (
+              <span className='font-medium text-destructive'>
+                {' · '}
+                {t('task.group.late', { count: lateIn(item) })}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -387,7 +394,14 @@ function GroupCard({
               : task.payee)
           // The waiting time first: it sets the order, and must not be the part cut off.
           const facts = [
-            task.days != null ? t(daysKey, { days: task.days }) : undefined,
+            task.days != null
+              ? t(
+                  task.kind === TaskKind.ChequeOverdue || task.kind === TaskKind.ChequeWaiting
+                    ? 'task.row.requestedFor'
+                    : daysKey,
+                  { days: task.days }
+                )
+              : undefined,
             task.stage != null && task.kind !== TaskKind.ConfirmHandover
               ? t('task.row.stage', { stage: task.stage })
               : undefined,
@@ -414,7 +428,12 @@ function GroupCard({
                 className='flex min-w-0 flex-1 items-center gap-3 py-2.5 ps-4 pe-2 text-start transition-colors hover:bg-muted/40 active:bg-muted disabled:cursor-default'
               >
                 <span className='min-w-0 flex-1'>
-                  <span className='block truncate text-sm font-medium'>{name}</span>
+                  <span className='flex items-center gap-1.5 truncate text-sm font-medium'>
+                    {task.kind === TaskKind.ChequeOverdue && (
+                      <span className='size-2 shrink-0 rounded-full bg-destructive' aria-label={t('task.row.late')} />
+                    )}
+                    <span className='truncate'>{name}</span>
+                  </span>
                   <span className='block truncate text-xs text-muted-foreground'>
                     {facts.join(' · ')}
                   </span>

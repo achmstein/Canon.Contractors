@@ -543,7 +543,7 @@
       "why": "تنتظرها شيكات دفعة 100% لعدد {{count}} من المواقع. لم تُسجَّل تواريخها من قبل، فحدّد ما وصل منها"
     },
     "group": {
-      "ChequeOverdue": "تابِع الشيكات المتأخرة ({{count}})",
+      "ChequeOverdue": "تابِع الشيكات المطلوبة ({{count}})",
       "RequestCheque": "اطلب الشيكات المستحقة ({{count}})",
       "ConfirmHandover": "أكّد تسليم المواقع ({{count}})",
       "RecordFunds": "سجّل مستحقات العقود ({{count}})",
@@ -564,7 +564,8 @@
       },
       "total": "المجموع {{amount}}",
       "more": "عرض الكل ({{count}})",
-      "less": "عرض أقل"
+      "less": "عرض أقل",
+      "late": "المتأخر منها {{count}}"
     },
     "row": {
       "stage": "دفعة {{stage}}%",
@@ -572,7 +573,9 @@
       "inDays": "بعد {{days}} يومًا",
       "contract": "عقد {{contract}}",
       "dueFor": "مستحق منذ {{days}} يومًا",
-      "waitingFor": "ينتظر منذ {{days}} يومًا"
+      "waitingFor": "ينتظر منذ {{days}} يومًا",
+      "requestedFor": "طُلب منذ {{days}} يومًا",
+      "late": "متأخر"
     }
   },
   "flow": {
