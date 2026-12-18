@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
 import { PageHeader, StatCard } from '@/components/page'
-import { SiteForm } from '@/features/sites/site-form'
+import { useFlow } from '@/features/flows/flow-store'
 import { SitesTable } from '@/features/sites/sites-table'
 import { ContractorForm } from './contractor-form'
 
@@ -30,7 +30,7 @@ export function ContractorStatement() {
   const { contractorId } = route.useParams()
   const canEdit = useCanEdit()
   const [editing, setEditing] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const { start } = useFlow()
   const contractors = useContractors()
   const sites = useSites()
   const contractor = contractors.data?.find((c) => c.id === contractorId)
@@ -78,7 +78,7 @@ export function ContractorStatement() {
                 <Button variant='outline' size='icon' aria-label={t('common.edit')} onClick={() => setEditing(true)}>
                   <Pencil />
                 </Button>
-                <Button onClick={() => setAdding(true)}>
+                <Button onClick={() => start({ kind: 'newSite', contractorId })}>
                   <Plus />
                   {t('sites.new')}
                 </Button>
@@ -98,7 +98,6 @@ export function ContractorStatement() {
       {loading ? <Skeleton className='h-80' /> : <SitesTable sites={rows} showContractor={false} />}
 
       {editing && contractor && <ContractorForm open onOpenChange={setEditing} contractor={contractor} />}
-      {adding && <SiteForm open onOpenChange={setAdding} contractorId={contractorId} />}
     </Main>
   )
 }

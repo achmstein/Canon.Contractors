@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { CreateSiteCommand, EpoxySupply, type SiteDto, UpdateSiteCommand } from '@/web-api-client'
 import { sitesApi } from '@/lib/api'
 import { today } from '@/lib/format'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { type SettingsDto, UpdateSettingsCommand } from '@/web-api-client'
 import { settingsApi } from '@/lib/api'
 import { useRefresh, useSettings } from '@/lib/queries'

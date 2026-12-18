@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { Header } from '@/components/layout/header'
 import { BottomNav } from '@/components/layout/nav'
 import { SkipToMain } from '@/components/skip-to-main'
+import { FlowHost } from '@/features/flows/flows'
 import { SiteSheet } from '@/features/sites/site-sheet'
 
 export function AuthenticatedLayout() {
@@ -23,6 +24,7 @@ export function AuthenticatedLayout() {
       <Outlet />
       <BottomNav />
       <SiteSheet />
+      <FlowHost />
     </div>
   )
 }

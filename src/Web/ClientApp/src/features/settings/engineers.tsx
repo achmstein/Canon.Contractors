@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { Pencil, Plus } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { CreateEngineerCommand, type EngineerDto, UpdateEngineerCommand } from '@/web-api-client'
 import { engineersApi } from '@/lib/api'
 import { problemOf } from '@/lib/handle-server-error'
@@ -31,7 +31,7 @@ export function Engineers() {
           {t('engineers.new')}
         </Button>
       )}
-      <ul className='divide-y rounded-lg border bg-card'>
+      <ul className='divide-y divide-border/70 overflow-hidden rounded-2xl border bg-card'>
         {(engineers.data ?? []).map((e) => (
           <li key={e.id} className='flex items-center gap-3 px-4 py-3'>
             <div className='min-w-0 flex-1'>

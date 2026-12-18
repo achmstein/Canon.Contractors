@@ -52,7 +52,7 @@ export function Contractors() {
       {contractors.isLoading ? (
         <Skeleton className='h-80' />
       ) : (
-        <ul className='divide-y rounded-lg border bg-card'>
+        <ul className='divide-y divide-border/70 overflow-hidden rounded-2xl border bg-card'>
           {rows.map((c) => (
             <li key={c.id}>
               <Link

@@ -20,6 +20,7 @@ import { Route as errors500RouteImport } from './routes/(errors)/500'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedEpoxyRouteImport } from './routes/_authenticated/epoxy'
 import { Route as AuthenticatedGuideRouteImport } from './routes/_authenticated/guide'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/sites'
 import { Route as AuthenticatedContractorsIndexRouteImport } from './routes/_authenticated/contractors/index'
@@ -81,6 +82,11 @@ const AuthenticatedGuideRoute = AuthenticatedGuideRouteImport.update({
   path: '/guide',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/500': typeof errors500Route
   '/epoxy': typeof AuthenticatedEpoxyRoute
   '/guide': typeof AuthenticatedGuideRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/500': typeof errors500Route
   '/epoxy': typeof AuthenticatedEpoxyRoute
   '/guide': typeof AuthenticatedGuideRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/sites': typeof AuthenticatedSitesRoute
   '/contractors/$contractorId': typeof AuthenticatedContractorsContractorIdRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/(errors)/500': typeof errors500Route
   '/_authenticated/epoxy': typeof AuthenticatedEpoxyRoute
   '/_authenticated/guide': typeof AuthenticatedGuideRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/sites': typeof AuthenticatedSitesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/500'
     | '/epoxy'
     | '/guide'
+    | '/reports'
     | '/settings'
     | '/sites'
     | '/contractors/$contractorId'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/500'
     | '/epoxy'
     | '/guide'
+    | '/reports'
     | '/settings'
     | '/sites'
     | '/contractors/$contractorId'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/(errors)/500'
     | '/_authenticated/epoxy'
     | '/_authenticated/guide'
+    | '/_authenticated/reports'
     | '/_authenticated/settings'
     | '/_authenticated/sites'
     | '/_authenticated/'
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuideRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -380,6 +399,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedEpoxyRoute: typeof AuthenticatedEpoxyRoute
   AuthenticatedGuideRoute: typeof AuthenticatedGuideRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSitesRoute: typeof AuthenticatedSitesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -390,6 +410,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEpoxyRoute: AuthenticatedEpoxyRoute,
   AuthenticatedGuideRoute: AuthenticatedGuideRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSitesRoute: AuthenticatedSitesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

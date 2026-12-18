@@ -8,7 +8,7 @@ type Site = Pick<SiteDto, 'phase' | 'nextStage' | 'payments' | 'alerts'>
 
 /**
  * The one thing to do on a site now, in words: request a cheque, wait for one, wait for the next
- * stage to fall due (hand-over, the two months, the money from Japan), or nothing (settled).
+ * stage to fall due (hand-over, the two months, the contract dues), or nothing (settled).
  */
 function nextStep(site: Site, t: TFunction) {
   if (site.phase === SitePhase.Completed) return { label: t('next.done'), tone: 'ok' as const }

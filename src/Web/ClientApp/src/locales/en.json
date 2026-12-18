@@ -3,13 +3,15 @@
     "name": "Projects Department"
   },
   "nav": {
-    "dashboard": "Home",
     "sites": "Sites",
     "contractors": "Contractors",
     "epoxy": "Epoxy",
     "settings": "Settings",
     "main": "Main menu",
-    "guide": "How it works"
+    "guide": "How it works",
+    "today": "Today",
+    "reports": "Reports",
+    "more": "More"
   },
   "common": {
     "active": "Active",
@@ -90,9 +92,9 @@
     "delivered": "Delivered",
     "deliveredHint": "The site was handed over to the client. The 80% cheque falls due on this.",
     "lastPaid": "Last paid {{date}}",
-    "fundsReceivedOn": "Money received from Japan on",
-    "fundsReceivedHint": "The day our money for the contract arrived from Japan. It comes once for the whole contract, so every site on the same contract number gets this day. The 100% cheque falls due on it.",
-    "fundsReceived": "Money received {{date}}",
+    "fundsReceivedOn": "Contract dues received on",
+    "fundsReceivedHint": "The day the dues for the contract were received. They come once for the whole contract, so every site on the same contract number gets this day. The 100% cheque falls due on it.",
+    "fundsReceived": "Dues received {{date}}",
     "device": "Device and hospital",
     "hospital": "Hospital",
     "hospitalHint": "Who letters and certificates are addressed to. The site name is used when this is empty.",
@@ -113,7 +115,8 @@
     "acInstalledOn": "Supplied and installed on",
     "acHint": "The supplier is paid 90% of its invoice once the units are supplied and installed, and the remaining 10% once the site is handed over.",
     "acPayments": "A/C cheques",
-    "acNoSupplier": "Enter the A/C supplier in the site's details to request its cheques."
+    "acNoSupplier": "Enter the A/C supplier in the site's details to request its cheques.",
+    "acInvoiceNumber": "A/C invoice number"
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -264,7 +267,7 @@
       "PaidOn": "paid on",
       "ChequeNumber": "cheque number"
     },
-    "FundsReceivedOn": "Money received from Japan",
+    "FundsReceivedOn": "Contract dues received",
     "Hospital": "Hospital",
     "DeviceModel": "Device model",
     "DeviceSerial": "Serial number",
@@ -274,10 +277,6 @@
     "VatIncluded": "Includes VAT"
   },
   "errors": {
-    "generic": "Something went wrong. Try again.",
-    "forbidden": "You aren't allowed to do that.",
-    "goBack": "Go back",
-    "backToHome": "Home",
     "401": {
       "title": "401",
       "heading": "Sign in needed",
@@ -297,7 +296,11 @@
       "title": "500",
       "heading": "Something went wrong",
       "description": "Try again in a moment."
-    }
+    },
+    "generic": "Something went wrong. Try again.",
+    "forbidden": "You aren't allowed to do that.",
+    "goBack": "Go back",
+    "backToHome": "Home"
   },
   "components": {
     "appTitle": {
@@ -330,7 +333,7 @@
     "blocked": {
       "NotDelivered": "Waiting for hand-over",
       "WaitingPeriod": "{{stage}}% due {{date}}",
-      "FundsNotReceived": "Waiting for money from Japan"
+      "FundsNotReceived": "Waiting for the contract dues"
     }
   },
   "cheque": {
@@ -355,7 +358,7 @@
     "requested": "Cheque request recorded",
     "paid": "Payment recorded",
     "undone": "Step undone",
-    "howTo": "Each stage has its own cheque, in order: 60% once the site is added, 80% when the site is handed over, 90% two months after 80% is paid, 100% once our money arrives from Japan.",
+    "howTo": "Each stage has its own cheque, in order: 60% once the site is added, 80% when the site is handed over, 90% two months after 80% is paid, 100% once the contract dues are received.",
     "noAmount": "Amount shows once the final invoice is added",
     "number_short": "Cheque {{number}}",
     "dueNow": "Due now",
@@ -365,13 +368,13 @@
     "title": "How it works",
     "intro": "The app follows what each contractor is owed: every site has a final invoice, paid in four stages in order, one cheque per stage.",
     "s1t": "Add the site",
-    "s1": "From Sites → New site: pick the contractor, then enter the site name, contract number and final invoice.",
+    "s1": "From Today or Sites → New site: the site name, the contractor and the contract number. Everything else is asked for when its step comes.",
     "s2t": "Request the cheque",
-    "s2": "Each stage falls due on its own condition: 60% as soon as the site is added, 80% when you mark it handed over, 90% two months after the 80% cheque is paid, and 100% once you record the money from Japan. When a stage is due, open the site, press Request cheque, then print the cheque request form.",
+    "s2": "Each stage falls due on its own condition: 60% as soon as the site is added, 80% when you mark it handed over, 90% two months after the 80% cheque is paid, and 100% once you record the contract dues. Today tells you when a stage is due; its button records the request and prints the cheque request form.",
     "s3t": "Record the payment",
     "s3": "When the cheque is issued, press Record payment and enter its date and number. The stage is paid and the next one opens.",
-    "s4t": "Follow up from the dashboard",
-    "s4": "The dashboard lists cheques awaited (oldest first) and sites that need a follow-up. Tap any of them to open the site.",
+    "s4t": "Start from Today",
+    "s4": "Today lists what needs you, worked out from your sites: each task says why it is there, and its button walks you through it in a step or two. The figures are in Reports.",
     "termsTitle": "What the words mean",
     "tPaid": "Paid: the cheque was issued.",
     "tRequested": "Awaiting cheque: requested, not yet issued.",
@@ -388,7 +391,7 @@
   "blocker": {
     "NotDelivered": "Falls due when the site is handed over",
     "WaitingPeriod": "Falls due {{date}}, two months after 80% was paid",
-    "FundsNotReceived": "Falls due when our money arrives from Japan",
+    "FundsNotReceived": "Falls due when the contract dues are received",
     "ac": {
       "NotInstalled": "Falls due once the units are supplied and installed",
       "NotDelivered": "The remaining 10% falls due when the site is handed over",
@@ -427,5 +430,272 @@
     "coicoHint": "Certificate of Installation and Checkout",
     "cofcom": "COFCOM - Final Completion",
     "cofcomHint": "Certificate of Final Completion"
+  },
+  "toast": {
+    "success": "Done",
+    "error": "Couldn't do that",
+    "info": "Note",
+    "warning": "Heads up"
+  },
+  "today": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "needYou_one": "thing needs you today",
+    "needYou_other": "things need you today",
+    "allClear": "Nothing needs you today",
+    "workedOut": "Worked out from your {{count}} sites, their cheques and the epoxy stock",
+    "waitingCount": "{{count}} waiting on others",
+    "soonCount": "{{count}} coming up",
+    "allClearHint": "All caught up. New tasks appear here as your sites move.",
+    "now": "Needs you",
+    "waiting": "Waiting on others",
+    "waitingHint": "Cheques requested, within the allowed days",
+    "soon": "Coming up",
+    "soonHint": "Nothing to do yet",
+    "seeReports": "See the figures in Reports"
+  },
+  "task": {
+    "action": {
+      "arrived": "It arrived",
+      "request": "Request",
+      "handover": "Answer",
+      "dues": "Record",
+      "record": "Record",
+      "epoxy": "Open epoxy",
+      "add": "Add",
+      "catchUp": "Catch up"
+    },
+    "ChequeOverdue": {
+      "contractor": "Chase the {{stage}}% cheque",
+      "ac": "Chase the A/C supplier's {{stage}}% cheque",
+      "epoxy": "Chase the epoxy supplier's cheque",
+      "why": "Requested {{days}} days ago, past your {{limit}}-day limit"
+    },
+    "RequestCheque": {
+      "contractor": "Request the {{stage}}% cheque",
+      "ac": "Request the A/C supplier's {{stage}}% cheque",
+      "why": {
+        "contractor60": "Due as soon as the site is added",
+        "contractor80": "The site was handed over, so the 80% is due",
+        "contractor90": "Two months have passed since the 80% was paid",
+        "contractor100": "The contract dues were received, so the last 10% is due",
+        "ac90": "The A/C units were supplied and installed",
+        "ac100": "The site was handed over, so the remaining 10% is due"
+      }
+    },
+    "ConfirmHandover": {
+      "title": "Was {{site}} handed over?",
+      "why": {
+        "contractor": "60% is paid. The 80% cheque falls due on hand-over",
+        "ac": "The A/C supplier's remaining 10% falls due on hand-over"
+      }
+    },
+    "RecordFunds": {
+      "title": "Have the dues for contract {{contract}} arrived?",
+      "titleSite": "Have the contract dues for {{site}} arrived?",
+      "why_one": "The site's 100% cheque waits for them",
+      "why_other": "The 100% cheques of {{count}} sites wait for them"
+    },
+    "RecordAcInstall": {
+      "title": "Were the A/C units installed at {{site}}?",
+      "why": "{{payee}} is paid 90% once they are supplied and installed"
+    },
+    "EpoxyQuantity": {
+      "title": "How much epoxy did {{site}} take?",
+      "why": "We supply its epoxy, so the stock balance needs the quantity"
+    },
+    "EpoxyStock": {
+      "title": "Epoxy stock is running low",
+      "why": "{{quantity}} left in the stores. Time to reorder"
+    },
+    "EpoxyCheque": {
+      "title": "Request the epoxy supplier's cheque",
+      "why": "{{payee}} delivered {{quantity}} {{days}} days ago"
+    },
+    "NoProgress": {
+      "title": "Check on {{site}}",
+      "why": "No cheque has moved for {{days}} days",
+      "whyNew": "Nothing has moved since the site was added"
+    },
+    "ChequeWaiting": {
+      "contractor": "Awaiting the {{stage}}% cheque",
+      "ac": "Awaiting the A/C supplier's {{stage}}% cheque",
+      "epoxy": "Awaiting the epoxy supplier's cheque",
+      "why": "Requested {{days}} days ago"
+    },
+    "Stage90Soon": {
+      "title": "The 90% cheque falls due {{date}}",
+      "why": "In {{days}} days: two months after the 80% was paid"
+    },
+    "MissingInvoice": {
+      "title": "Add the final invoice for {{site}} when you have it",
+      "why": "Nothing waits for it, but cheque amounts show once it is in"
+    },
+    "DuesCatchUp": {
+      "title": "{{count}} contracts: have their dues arrived?",
+      "why": "The 100% cheques of {{count}} sites wait for them. The dates were never recorded, so tick the ones that came in"
+    },
+    "group": {
+      "ChequeOverdue": "Chase {{count}} overdue cheques",
+      "RequestCheque": "Request {{count}} cheques that are due",
+      "ConfirmHandover": "Confirm {{count}} hand-overs",
+      "RecordFunds": "Record the dues of {{count}} contracts",
+      "RecordAcInstall": "Record {{count}} A/C installations",
+      "EpoxyQuantity": "Add the epoxy quantity of {{count}} sites",
+      "EpoxyCheque": "Request {{count}} epoxy cheques",
+      "NoProgress": "{{count}} sites with no progress",
+      "ChequeWaiting": "{{count}} cheques being processed",
+      "Stage90Soon": "{{count}} 90% cheques fall due soon",
+      "MissingInvoice": "{{count}} sites without a final invoice",
+      "hint": {
+        "ConfirmHandover": "Their next cheque waits for the hand-over",
+        "RecordFunds": "The 100% cheques wait for them",
+        "RecordAcInstall": "The A/C 90% waits for the installation date",
+        "EpoxyQuantity": "Needed to track the stock",
+        "NoProgress": "Nothing has moved on them for a while",
+        "MissingInvoice": "Add each when you have it. Nothing waits for it"
+      },
+      "total": "{{amount}} in total",
+      "more": "Show all {{count}}",
+      "less": "Show less"
+    },
+    "row": {
+      "stage": "{{stage}}%",
+      "daysAgo": "{{days}} days",
+      "inDays": "in {{days}} days",
+      "contract": "Contract {{contract}}"
+    }
+  },
+  "flow": {
+    "back": "Back",
+    "stepOf": "Step {{at}} of {{of}}",
+    "next": "Next",
+    "nextUp": "Next step",
+    "later": "Later",
+    "close": "Done",
+    "start": {
+      "newSite": "Add a site",
+      "cheque": "Request the {{stage}}% cheque",
+      "handover": "Confirm the hand-over",
+      "dues": "Record the contract dues",
+      "facts": "Fill in the details",
+      "duesCatchUp": "Catch up on contract dues"
+    },
+    "newSite": {
+      "title": "Which site is it?",
+      "hint": "Just the name and the contractor. Everything else is asked for when its step comes.",
+      "contractTitle": "Which contract is it on?",
+      "contractHint": "Sites on the same contract share their contract dues.",
+      "contractNumberHint": "Pick one you've used or type a new one. You can leave it for later.",
+      "create": "Add the site",
+      "created": "{{name}} added",
+      "createdHint": "The 60% cheque is due now."
+    },
+    "cheque": {
+      "payee": "Paid to",
+      "payeeAc": "Paid to the A/C supplier",
+      "noAmount": "The amount isn't known yet. You can add the final invoice later.",
+      "requestTitle": "Request the {{stage}}% cheque",
+      "requestHint": "Check who it goes to and how much.",
+      "requestDateTitle": "When did you request it?",
+      "requestDateHint": "Today, unless you asked earlier.",
+      "requestConfirm": "Record the request",
+      "payTitle": "The {{stage}}% cheque arrived",
+      "payHint": "Record the day it was issued. Its amount counts as paid.",
+      "payConfirm": "Record the payment",
+      "paidOn": "Issued on",
+      "requestedDone": "{{stage}}% cheque requested",
+      "requestedDoneHint": "Print the request form and send it for signature. Today will remind you if it takes too long.",
+      "paidDone": "{{stage}}% cheque recorded",
+      "paidDoneHint": "{{payee}} has been paid this stage."
+    },
+    "handover": {
+      "title": "Was {{name}} handed over to the client?",
+      "hint": "The 80% cheque falls due on the hand-over.",
+      "yes": "Yes, it was handed over",
+      "notYet": "Not yet",
+      "done": "Hand-over recorded",
+      "doneHint": "The next cheque is due now."
+    },
+    "dues": {
+      "title": "Contract dues for {{contract}}",
+      "titleSite": "Contract dues for {{name}}",
+      "hint": "They arrive once for the whole contract: the day is recorded on all its sites.",
+      "on": "Received on",
+      "confirm": "Record the dues",
+      "sites": "The {{count}} sites on this contract",
+      "done": "Contract dues recorded",
+      "doneHint": "Recorded on {{count}} sites, received {{date}}.",
+      "nowDue": "Their 100% cheques are due now"
+    },
+    "facts": {
+      "finalInvoiceHint": "The total the contractor is paid over the four stages. Add it once you have the contractor's invoice.",
+      "done": "Saved",
+      "doneHint": "The site is up to date.",
+      "group": {
+        "contractNumber": "The contract",
+        "hospital": "The hospital",
+        "finalInvoice": "The contractor's invoice",
+        "invoiceNumber": "The contractor's invoice",
+        "epoxy": "Epoxy",
+        "deviceModel": "The device",
+        "deviceSerial": "The device",
+        "electricalCable": "Electrical requirements",
+        "breakerAmps": "Electrical requirements",
+        "installedOn": "Installation and warranty",
+        "warrantyMonths": "Installation and warranty",
+        "acSupplier": "Air conditioning",
+        "acUnits": "Air conditioning",
+        "acInvoiceNumber": "Air conditioning",
+        "acInstalledOn": "Air conditioning installation"
+      }
+    },
+    "catchUp": {
+      "title": "Which of these {{count}} contracts got their dues?",
+      "hint": "Tick each one that arrived and set its date. The rest stay on Today until they do.",
+      "confirm_one": "Record 1 contract",
+      "confirm_other": "Record {{count}} contracts",
+      "none": "Tick the ones that arrived",
+      "sites": "{{count}} sites",
+      "done_one": "Dues recorded for 1 contract",
+      "done_other": "Dues recorded for {{count}} contracts",
+      "doneHint_one": "The 100% cheque of 1 site is due now. It is on Today.",
+      "doneHint_other": "The 100% cheques of {{count}} sites are due now. They are on Today."
+    }
+  },
+  "journey": {
+    "missingCount": "{{count}} missing",
+    "editAll": "Edit all details",
+    "noInvoiceYet": "Final invoice not added yet",
+    "contract": {
+      "title": "Contract",
+      "current": "Waiting for the 60% cheque",
+      "done": "60% paid"
+    },
+    "installation": {
+      "title": "Installation",
+      "current": "Not installed yet",
+      "done": "Installed",
+      "doneOn": "Installed {{date}}"
+    },
+    "handover": {
+      "title": "Hand-over",
+      "current": "Not handed over yet",
+      "done": "Handed over to the client"
+    },
+    "dues": {
+      "title": "Contract dues",
+      "current": "Not received yet",
+      "done": "Received {{date}}"
+    },
+    "settled": {
+      "title": "Settled",
+      "current": "No cheque paid yet",
+      "paidUpTo": "Paid up to {{stage}}%",
+      "done": "All cheques paid"
+    },
+    "add": "Add",
+    "fillAll": "Fill in the {{count}} missing"
   }
 }

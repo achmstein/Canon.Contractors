@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { Building2, CircleCheck, Hourglass, LayoutDashboard, Lightbulb, Plus } from 'lucide-react'
+import { Building2, CircleCheck, Hourglass, House, Lightbulb, Plus } from 'lucide-react'
 import { useSettings } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +20,7 @@ export function Guide() {
     { icon: Plus, title: 'guide.s1t', body: 'guide.s1', to: '/sites' as const },
     { icon: Hourglass, title: 'guide.s2t', body: 'guide.s2' },
     { icon: CircleCheck, title: 'guide.s3t', body: 'guide.s3' },
-    { icon: LayoutDashboard, title: 'guide.s4t', body: 'guide.s4', to: '/' as const },
+    { icon: House, title: 'guide.s4t', body: 'guide.s4', to: '/' as const },
   ]
 
   const terms: { tone: Tone; text: string }[] = [
@@ -38,7 +38,7 @@ export function Guide() {
       <p className='text-muted-foreground'>{t('guide.intro')}</p>
 
       {/* The four stages of one site, as the app shows them. */}
-      <div className='flex items-center gap-2 overflow-x-auto rounded-2xl border bg-card p-4'>
+      <div className='flex scrollbar-none items-center gap-2 overflow-x-auto rounded-2xl border bg-card p-4'>
         {[60, 80, 90, 100].map((stage, i) => (
           <div key={stage} className='flex shrink-0 items-center gap-2'>
             {i > 0 && <span aria-hidden className={cn('h-0.5 w-6 rounded-full', i < 2 ? 'bg-success/60' : 'bg-border')} />}
@@ -72,8 +72,8 @@ export function Guide() {
                 <p className='text-sm text-muted-foreground'>{t(s.body)}</p>
                 {s.to && (
                   <Link to={s.to} className='inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline'>
-                    {s.to === '/' ? <LayoutDashboard className='size-3.5' /> : <Building2 className='size-3.5' />}
-                    {t(s.to === '/' ? 'nav.dashboard' : 'nav.sites')}
+                    {s.to === '/' ? <House className='size-3.5' /> : <Building2 className='size-3.5' />}
+                    {t(s.to === '/' ? 'nav.today' : 'nav.sites')}
                   </Link>
                 )}
               </div>

@@ -6,22 +6,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter/Inter.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NotoKufiArabic';
-  src: url('/fonts/NotoKufiArabic/NotoKufiArabic.ttf') format('truetype');
-  font-display: swap;
+/* A strip that scrolls sideways (tabs, chips) without a scrollbar: a swipe on a phone, a wheel or
+   a drag on a desktop. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    font-family: 'Inter', 'NotoKufiArabic', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Rubik', ui-sans-serif, system-ui, sans-serif;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }

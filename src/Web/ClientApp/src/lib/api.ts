@@ -6,6 +6,7 @@ import {
   EpoxyClient,
   SettingsClient,
   SitesClient,
+  TodayClient,
   UsersClient,
 } from '@/web-api-client'
 
@@ -27,6 +28,7 @@ export const engineersApi = new EngineersClient('', http)
 export const epoxyApi = new EpoxyClient('', http)
 export const settingsApi = new SettingsClient('', http)
 export const sitesApi = new SitesClient('', http)
+export const todayApi = new TodayClient('', http)
 export const usersApi = new UsersClient('', http)
 
 /** The Excel export is a plain download: the browser saves what the server names. */

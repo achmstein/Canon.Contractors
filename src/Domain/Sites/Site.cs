@@ -8,7 +8,7 @@ namespace Canon.Projects.Domain.Sites;
 /// A site a contractor works on. The contractor is paid the final invoice in four stages
 /// (60%, 80%, 90%, 100%), one cheque each, in order: a stage's cheque is requested, then paid.
 /// Each stage falls due on its own condition: 60% once the site is entered, 80% once the site is
-/// handed over, 90% two months after the 80% cheque is paid, 100% once our money arrives from Japan.
+/// handed over, 90% two months after the 80% cheque is paid, 100% once the contract dues are received.
 /// The air conditioning supplier is paid its own invoice in two cheques: 90% once the units are
 /// supplied and installed, the remaining 10% (the 100% stage) once the site is handed over.
 /// </summary>
@@ -58,7 +58,7 @@ public class Site : BaseEntity
     public bool IsDelivered { get; set; }
 
     /// <summary>
-    /// The day our own money arrived from Japan. It arrives once for the whole contract, so every site
+    /// The day the contract dues were received. They arrive once for the whole contract, so every site
     /// on the same contract number holds the same day. The 100% stage falls due on it.
     /// </summary>
     public DateOnly? FundsReceivedOn { get; set; }
@@ -200,7 +200,7 @@ public class Site : BaseEntity
                 throw new DomainException("WaitingPeriod",
                     $"تستحق دفعة 90% في {DueOn(track, stage):yyyy/MM/dd}، بعد مرور شهرين على صرف 80%.");
             case StageBlocker.FundsNotReceived:
-                throw new DomainException("FundsNotReceived", "تستحق دفعة 100% عند استلام مستحقاتنا من اليابان. سجّل تاريخ الاستلام أولًا.");
+                throw new DomainException("FundsNotReceived", "تستحق دفعة 100% عند استلام مستحقات العقد. سجّل تاريخ الاستلام أولًا.");
         }
     }
 

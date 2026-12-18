@@ -17,6 +17,17 @@ import './lib/i18n'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 // Styles
+import 'sileo/styles.css'
+// One type family on screen, Arabic and Latin: Rubik, compact enough for long site names. Served
+// with the app; only the subsets and weights it uses.
+import '@fontsource/rubik/arabic-400.css'
+import '@fontsource/rubik/arabic-500.css'
+import '@fontsource/rubik/arabic-600.css'
+import '@fontsource/rubik/arabic-700.css'
+import '@fontsource/rubik/latin-400.css'
+import '@fontsource/rubik/latin-500.css'
+import '@fontsource/rubik/latin-600.css'
+import '@fontsource/rubik/latin-700.css'
 import './styles/index.css'
 
 const queryClient = new QueryClient({

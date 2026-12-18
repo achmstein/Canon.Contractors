@@ -1,0 +1,190 @@
+using Canon.Projects.Application.Epoxy;
+using Canon.Projects.Application.Sites;
+using Canon.Projects.Domain.Epoxy;
+using Canon.Projects.Domain.Settings;
+using Canon.Projects.Domain.Sites;
+
+namespace Canon.Projects.Application.Today;
+
+/// <summary>What a task asks of the user. Each kind opens its own short flow in the app.</summary>
+public enum TaskKind
+{
+    /// <summary>A requested cheque has waited longer than the allowed days: chase it, or record it arrived.</summary>
+    ChequeOverdue,
+    /// <summary>A stage's condition is met and its cheque is not requested yet.</summary>
+    RequestCheque,
+    /// <summary>The next cheque waits for the hand-over: was the site handed over?</summary>
+    ConfirmHandover,
+    /// <summary>The 100% cheques of a contract wait for our money from Japan. One task per contract.</summary>
+    RecordFunds,
+    /// <summary>The air conditioning 90% cheque waits for the units to be supplied and installed.</summary>
+    RecordAcInstall,
+    /// <summary>The site takes epoxy from our stores, and the quantity is not recorded.</summary>
+    EpoxyQuantity,
+    /// <summary>The epoxy stock is low, empty or short.</summary>
+    EpoxyStock,
+    /// <summary>An epoxy delivery's supplier cheque is due and not requested yet. Once requested, it waits like any cheque.</summary>
+    EpoxyCheque,
+    /// <summary>No cheque has moved on the site for longer than the allowed days.</summary>
+    NoProgress,
+    /// <summary>A requested cheque, still within the allowed days.</summary>
+    ChequeWaiting,
+    /// <summary>The 90% stage falls due within the coming days.</summary>
+    Stage90Soon,
+    /// <summary>The final invoice is not known yet. Nothing waits for it, but amounts show once it is in.</summary>
+    MissingInvoice,
+}
+
+/// <summary>How soon a task needs the user: now, it waits on others, or it is coming up.</summary>
+public enum TaskUrgency
+{
+    Now,
+    Waiting,
+    Soon,
+}
+
+/// <summary>One thing to do. Which fields are set depends on the kind.</summary>
+public sealed record TodayTask(
+    TaskKind Kind,
+    TaskUrgency Urgency,
+    Guid? SiteId = null,
+    Guid? ReceiptId = null,
+    string? SiteName = null,
+    string? ContractorName = null,
+    string? ContractNumber = null,
+    int? Stage = null,
+    PaymentTrack Track = PaymentTrack.Contractor,
+    /// <summary>The cheque's amount, when known.</summary>
+    decimal? Amount = null,
+    /// <summary>Days waited (cheques), or since the delivery (epoxy).</summary>
+    int? Days = null,
+    DateOnly? DueOn = null,
+    /// <summary>How many sites the task covers (money from Japan, one task per contract).</summary>
+    int? Count = null,
+    /// <summary>The epoxy balance, for the stock task.</summary>
+    decimal? Quantity = null,
+    /// <summary>Who the cheque is paid to, when it is not the contractor (A/C or epoxy supplier).</summary>
+    string? Payee = null);
+
+/// <summary>
+/// Works out the day's tasks from the rules the sites already follow: the stage conditions
+/// (<see cref="StageBlocker"/>), the alerts, and the epoxy stock and supplier cheques.
+/// </summary>
+public static class TodayTasks
+{
+    /// <summary>How many days ahead a stage falling due shows as "coming up".</summary>
+    public const int SoonDays = 14;
+
+    public static List<TodayTask> Build(
+        IReadOnlyList<SiteView> views,
+        IReadOnlyList<EpoxyReceipt> receipts,
+        EpoxySummary epoxy,
+        SystemSettings settings,
+        DateOnly today)
+    {
+        var tasks = new List<TodayTask>();
+        var funds = new List<SiteView>();
+
+        foreach (var view in views)
+        {
+            var (site, m) = (view.Site, view.Metrics);
+            var siteTasks = new List<TodayTask>();
+            TodayTask For(TaskKind kind, TaskUrgency urgency) =>
+                new(kind, urgency, site.Id, SiteName: site.Name, ContractorName: site.Contractor?.Name, ContractNumber: site.ContractNumber);
+
+            var handover = false;
+            void Scan(PaymentTrack track, IReadOnlyList<TrancheMetrics> tranches, bool amountKnown, string? payee)
+            {
+                foreach (var t in tranches.Where(t => t.Status == PaymentStatus.Requested))
+                {
+                    var late = t.DaysWaiting > settings.ChequeOverdueDays;
+                    siteTasks.Add(For(late ? TaskKind.ChequeOverdue : TaskKind.ChequeWaiting, late ? TaskUrgency.Now : TaskUrgency.Waiting) with
+                    {
+                        Stage = (int)t.Stage, Track = track, Amount = amountKnown ? t.Amount : null, Days = t.DaysWaiting, DueOn = t.RequestedOn, Payee = payee,
+                    });
+                }
+
+                var current = tranches.FirstOrDefault(t => t.Status != PaymentStatus.Paid);
+                if (current is not { Status: PaymentStatus.NotRequested }) return;
+                var stage = (int)current.Stage;
+                switch (current.Blocker)
+                {
+                    case StageBlocker.None:
+                        siteTasks.Add(For(TaskKind.RequestCheque, TaskUrgency.Now) with
+                        {
+                            Stage = stage, Track = track, Amount = amountKnown ? current.Amount : null, Payee = payee,
+                        });
+                        break;
+                    case StageBlocker.NotDelivered when !handover:
+                        handover = true;
+                        siteTasks.Add(For(TaskKind.ConfirmHandover, TaskUrgency.Now) with { Stage = stage, Track = track });
+                        break;
+                    case StageBlocker.WaitingPeriod when current.DueOn is { } due && due.DayNumber - today.DayNumber <= SoonDays:
+                        siteTasks.Add(For(TaskKind.Stage90Soon, TaskUrgency.Soon) with
+                        {
+                            Stage = stage, Track = track, Amount = amountKnown ? current.Amount : null, DueOn = due, Days = due.DayNumber - today.DayNumber,
+                        });
+                        break;
+                    case StageBlocker.FundsNotReceived:
+                        funds.Add(view);
+                        break;
+                    case StageBlocker.NotInstalled:
+                        siteTasks.Add(For(TaskKind.RecordAcInstall, TaskUrgency.Now) with { Stage = stage, Track = track, Payee = payee });
+                        break;
+                }
+            }
+
+            Scan(PaymentTrack.Contractor, m.Tranches, site.FinalInvoice is not null, null);
+            // The air conditioning cheques start once its supplier is known.
+            if (!string.IsNullOrWhiteSpace(site.AcSupplier))
+                Scan(PaymentTrack.AirConditioning, m.AcTranches, site.AcUnits > 0, site.AcSupplier);
+
+            if (m.Alerts.Contains(SiteAlert.EpoxyQuantityMissing))
+                siteTasks.Add(For(TaskKind.EpoxyQuantity, TaskUrgency.Now));
+            // Nothing moving is worth saying only when there is nothing else to do on the site.
+            if (m.Alerts.Contains(SiteAlert.NoProgress) && !siteTasks.Any(t => t.Urgency == TaskUrgency.Now) && !funds.Contains(view))
+                siteTasks.Add(For(TaskKind.NoProgress, TaskUrgency.Now) with { Days = m.DaysSinceLastPayment });
+            if (m.Alerts.Contains(SiteAlert.MissingInvoice) && m.Phase != SitePhase.Completed)
+                siteTasks.Add(For(TaskKind.MissingInvoice, TaskUrgency.Soon));
+
+            tasks.AddRange(siteTasks);
+        }
+
+        // Our money arrives once per contract: one question for all its sites.
+        foreach (var group in funds.GroupBy(v => string.IsNullOrWhiteSpace(v.Site.ContractNumber) ? v.Site.Id.ToString() : v.Site.ContractNumber))
+        {
+            var first = group.First().Site;
+            var single = group.Count() == 1;
+            tasks.Add(new TodayTask(TaskKind.RecordFunds, TaskUrgency.Now, first.Id,
+                SiteName: single ? first.Name : null,
+                ContractorName: single ? first.Contractor?.Name : null,
+                ContractNumber: first.ContractNumber,
+                Stage: 100,
+                Count: group.Count()));
+        }
+
+        if (epoxy.State != EpoxyState.Available)
+            tasks.Add(new TodayTask(TaskKind.EpoxyStock, TaskUrgency.Now, Quantity: epoxy.Balance));
+
+        foreach (var r in receipts.Where(r => r.HasSupplier && r.Quantity > 0 && r.Payment.Status != PaymentStatus.Paid))
+        {
+            var task = new TodayTask(TaskKind.EpoxyCheque, TaskUrgency.Now, ReceiptId: r.Id, Amount: r.Amount, Payee: r.Supplier, Quantity: r.Quantity, DueOn: r.Date);
+            if (r.Payment.Status == PaymentStatus.NotRequested)
+                tasks.Add(task with { Days = Math.Max(0, today.DayNumber - r.Date.DayNumber) });
+            else
+            {
+                var days = Math.Max(0, today.DayNumber - (r.Payment.RequestedOn ?? r.Date).DayNumber);
+                tasks.Add(days > settings.ChequeOverdueDays
+                    ? task with { Kind = TaskKind.ChequeOverdue, Days = days, DueOn = r.Payment.RequestedOn }
+                    : task with { Kind = TaskKind.ChequeWaiting, Urgency = TaskUrgency.Waiting, Days = days, DueOn = r.Payment.RequestedOn });
+            }
+        }
+
+        return tasks
+            .OrderBy(t => t.Urgency)
+            .ThenBy(t => t.Kind)
+            .ThenByDescending(t => t.Urgency == TaskUrgency.Soon ? -(t.Days ?? 0) : t.Days ?? 0)
+            .ThenBy(t => t.SiteName)
+            .ToList();
+    }
+}

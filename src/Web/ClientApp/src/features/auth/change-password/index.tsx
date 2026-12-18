@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { ChangePasswordRequest } from '@/web-api-client'
 import { accountApi } from '@/lib/api'
 import { toAuthUser } from '@/lib/auth'

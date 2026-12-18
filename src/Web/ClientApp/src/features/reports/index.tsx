@@ -17,10 +17,10 @@ import { PageHeader } from '@/components/page'
 import { StatusBadge, StatusDot } from '@/components/status-badge'
 
 /**
- * The day's view: what is left to pay contractors, which cheques we are waiting for (oldest first),
+ * The figures: what is left to pay contractors, which cheques we are waiting for (oldest first),
  * which sites need chasing, and what was paid lately.
  */
-export function Dashboard() {
+export function Reports() {
   const { t } = useTranslation()
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: () => dashboardApi.getDashboard() })
   const settings = useSettings()
@@ -29,7 +29,7 @@ export function Dashboard() {
   if (isLoading || !data)
     return (
       <Main>
-        <PageHeader title={t('nav.dashboard')} />
+        <PageHeader title={t('nav.reports')} />
         <div className='grid gap-4 lg:grid-cols-3'>
           <Skeleton className='h-64 rounded-2xl lg:col-span-2' />
           <Skeleton className='h-64 rounded-2xl' />
@@ -50,7 +50,7 @@ export function Dashboard() {
 
   return (
     <Main>
-      <PageHeader title={t('nav.dashboard')} />
+      <PageHeader title={t('nav.reports')} />
 
       <div className='grid gap-4 lg:grid-cols-3'>
         {/* The headline: what is still owed, and how much of it is already on its way. */}

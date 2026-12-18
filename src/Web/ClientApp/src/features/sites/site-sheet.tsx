@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, Info, MoreHorizontal, Pencil, Printer, Trash2, Undo2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { ArrowRight, Check, FileWarning, Info, MoreHorizontal, Pencil, Printer, Trash2, Undo2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 import {
   PaymentAction,
   PaymentRequest,
@@ -14,23 +14,20 @@ import {
   type StagePaymentDto,
 } from '@/web-api-client'
 import { sitesApi } from '@/lib/api'
-import { date, dateTime, money, percent, quantity, today } from '@/lib/format'
+import { date, dateTime, money, percent } from '@/lib/format'
 import { useRefresh } from '@/lib/queries'
 import { alertTone, phaseTone } from '@/lib/tone'
 import { cn } from '@/lib/utils'
 import { useCanEdit, useIsAdmin } from '@/stores/auth-store'
 import { useSiteSheet } from '@/hooks/use-sheet-param'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ListGroup, ListRow } from '@/components/ui/list-group'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { DateField } from '@/components/ui/date-field'
 import { Spinner } from '@/components/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -40,8 +37,11 @@ import { NextStep } from '@/components/next-step'
 import { DetailSheet, PropertyList } from '@/components/page'
 import { StageProgress } from '@/components/stage-progress'
 import { StatusBadge } from '@/components/status-badge'
-import { certificates, durationText, missingFor, siteDocumentUrl, siteDocuments, type SiteDocument } from '@/features/print/site-documents'
+import { certificates, missingFor, siteDocumentUrl, siteDocuments, type SiteDocument } from '@/features/print/site-documents'
 import { chequeRequestUrl } from '@/features/print/cheque-request'
+import { useFlow } from '@/features/flows/flow-store'
+import { type FactKey } from './journey'
+import { JourneyStepper } from './journey-stepper'
 import { SiteForm } from './site-form'
 
 /** One site over whatever page it was opened from (?site=<id>): its money, its four cheques, its history. */
@@ -101,27 +101,25 @@ export function SiteSheet() {
         actions={
           site &&
           canEdit && (
-            <>
-              <Button variant='outline' size='sm' onClick={() => setEditing(true)}>
-                <Pencil />
-                {t('common.edit')}
-              </Button>
-              {isAdmin && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant='ghost' size='icon' aria-label={t('common.more')}>
-                      <MoreHorizontal />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    <DropdownMenuItem variant='destructive' onClick={() => setDeleting(true)}>
-                      <Trash2 />
-                      {t('common.delete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant='ghost' size='icon' aria-label={t('common.more')}>
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align='end'>
+                <DropdownMenuItem onClick={() => setEditing(true)}>
+                  <Pencil />
+                  {t('journey.editAll')}
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem variant='destructive' onClick={() => setDeleting(true)}>
+                    <Trash2 />
+                    {t('common.delete')}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )
         }
         notice={
@@ -136,7 +134,7 @@ export function SiteSheet() {
             </div>
           )
         }
-        properties={site && <SiteFacts site={site} />}
+        properties={site && <SiteFacts site={site} canEdit={canEdit} />}
       >
         {site && (
           <Tabs defaultValue='payments'>
@@ -149,7 +147,7 @@ export function SiteSheet() {
               <Payments site={site} canEdit={canEdit} />
             </TabsContent>
             <TabsContent value='documents' className='pt-4'>
-              <Documents site={site} />
+              <Documents site={site} canEdit={canEdit} />
             </TabsContent>
             <TabsContent value='history' className='pt-3'>
               <History id={site.id} />
@@ -174,15 +172,17 @@ export function SiteSheet() {
   )
 }
 
-function SiteFacts({ site }: { site: SiteDto }) {
+function SiteFacts({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
   const { t } = useTranslation()
   return (
     <div className='space-y-5'>
       <div className='flex flex-wrap items-end justify-between gap-x-6 gap-y-3'>
         <div>
           <div className='text-xs text-muted-foreground'>{t('money.remaining')}</div>
-          <div className='text-3xl font-semibold tracking-tight'>{money(site.remaining)}</div>
-          <div className='text-xs text-muted-foreground'>{t('money.ofTotal', { total: money(site.total) })}</div>
+          <div className='text-3xl font-semibold tracking-tight'>{site.finalInvoice != null ? money(site.remaining) : '—'}</div>
+          <div className='text-xs text-muted-foreground'>
+            {site.finalInvoice != null ? t('money.ofTotal', { total: money(site.total) }) : t('journey.noInvoiceYet')}
+          </div>
         </div>
         <div className='flex flex-col items-end gap-1.5'>
           <NextStep site={site} />
@@ -194,46 +194,32 @@ function SiteFacts({ site }: { site: SiteDto }) {
           </div>
         </div>
       </div>
-      <MoneyBar values={site} />
-      <MoneyLegend values={site} />
-      <PropertyList
-        className='rounded-xl bg-muted/50 p-4'
-        items={[
-          { label: t('sites.hospital'), value: site.hospital ?? undefined },
-          { label: t('sites.deviceModel'), value: site.deviceModel ?? undefined },
-          { label: t('sites.deviceSerial'), value: site.deviceSerial ?? undefined },
-          { label: t('sites.installedOn'), value: site.installedOn ? date(site.installedOn) : undefined },
-          { label: t('sites.warranty'), value: site.warrantyMonths ? durationText(site.warrantyMonths) : undefined },
-          { label: t('money.finalInvoice'), value: site.finalInvoice != null ? money(site.finalInvoice) : undefined },
-          { label: t('sites.invoiceNumber'), value: site.invoiceNumber ?? undefined },
-          { label: t('sites.acInvoice'), value: site.acUnits ? money(site.acUnits) : undefined },
-          { label: t('sites.acInstalledOn'), value: site.acInstalledOn ? date(site.acInstalledOn) : undefined },
-          { label: t('money.leadGlass'), value: site.leadGlass ? money(site.leadGlass) : undefined },
-          {
-            label: t('nav.epoxy'),
-            value:
-              site.epoxySupply === 'None'
-                ? undefined
-                : `${t(`epoxySupply.${site.epoxySupply}`)}${site.epoxyQuantity != null ? ` · ${quantity(site.epoxyQuantity)}` : ''}`,
-          },
-          ...(site.notes ? [{ label: t('sites.notes'), value: site.notes, wide: true }] : []),
-        ]}
-      />
+      {site.finalInvoice != null && (
+        <>
+          <MoneyBar values={site} />
+          <MoneyLegend values={site} />
+        </>
+      )}
+      <JourneyStepper site={site} canEdit={canEdit} />
+      {site.notes && <PropertyList className='rounded-xl bg-muted/50 p-4' items={[{ label: t('sites.notes'), value: site.notes, wide: true }]} />}
     </div>
   )
 }
 
 /** The site's papers besides the cheque requests: each one prints once the site holds what it says. */
-function Documents({ site }: { site: SiteDto }) {
+function Documents({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
   const { t } = useTranslation()
   const own = siteDocuments.filter((d) => !certificates.includes(d))
   return (
     <div className='space-y-5'>
-      <DocumentList site={site} docs={own} />
-      <section className='space-y-2'>
-        <div>
-          <h3 className='text-sm font-semibold'>{t('documents.certificates')}</h3>
-          <p className='text-xs text-muted-foreground'>
+      <DocumentList site={site} docs={own} canEdit={canEdit} />
+      <DocumentList
+        site={site}
+        docs={certificates}
+        canEdit={canEdit}
+        title={t('documents.certificates')}
+        footer={
+          <>
             {t('documents.certificatesHint')}
             {site.contractNumber && (
               <>
@@ -241,42 +227,42 @@ function Documents({ site }: { site: SiteDto }) {
                 <bdi dir='ltr'>{site.contractNumber}</bdi>
               </>
             )}
-          </p>
-        </div>
-        <DocumentList site={site} docs={certificates} />
-      </section>
+          </>
+        }
+      />
     </div>
   )
 }
 
-function DocumentList({ site, docs }: { site: SiteDto; docs: SiteDocument[] }) {
+/** Papers as rows: tap one that is ready to print it, or one that lacks something to fill that in. */
+function DocumentList({ site, docs, canEdit, title, footer }: { site: SiteDto; docs: SiteDocument[]; canEdit: boolean; title?: string; footer?: React.ReactNode }) {
   const { t } = useTranslation()
+  const { start } = useFlow()
   return (
-    <ul className='divide-y rounded-xl border'>
+    <ListGroup title={title} footer={footer}>
       {docs.map((doc) => {
         const missing = missingFor(doc, site)
+        const ready = missing.length === 0
         return (
-          <li key={doc} className='flex items-center justify-between gap-3 p-3'>
-            <div className='min-w-0'>
-              <div className='text-sm font-medium'>{t(`documents.${doc}`)}</div>
-              <div className='text-xs text-muted-foreground'>
-                {missing.length
-                  ? t('documents.needs', { what: missing.map((m) => t(`documents.missing.${m}`)).join(' · ') })
-                  : t(`documents.${doc}Hint`)}
-              </div>
-            </div>
-            {missing.length === 0 && (
-              <Button variant='outline' size='sm' asChild>
-                <a href={siteDocumentUrl(site.id, doc)} target='_blank' rel='noreferrer'>
-                  <Printer />
-                  {t('documents.print')}
-                </a>
-              </Button>
-            )}
-          </li>
+          <ListRow
+            key={doc}
+            icon={ready ? Printer : FileWarning}
+            iconClassName={ready ? 'bg-primary/10 text-primary' : 'bg-warning/20 text-warning-foreground'}
+            label={t(`documents.${doc}`)}
+            hint={ready ? t(`documents.${doc}Hint`) : t('documents.needs', { what: missing.map((m) => t(`documents.missing.${m}`)).join(' · ') })}
+            placeholder={ready ? t('documents.print') : canEdit ? t('journey.add') : undefined}
+            missing
+            onClick={
+              ready
+                ? () => window.open(siteDocumentUrl(site.id, doc), '_blank', 'noopener')
+                : canEdit
+                  ? () => start({ kind: 'facts', siteId: site.id, facts: missing as FactKey[] })
+                  : undefined
+            }
+          />
         )
       })}
-    </ul>
+    </ListGroup>
   )
 }
 
@@ -324,7 +310,8 @@ function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
  */
 function PaymentTimeline({ site, track, canEdit }: { site: SiteDto; track: Track; canEdit: boolean }) {
   const { t } = useTranslation()
-  const [step, setStep] = useState<Step>()
+  const { start } = useFlow()
+  const setStep = (step: Step) => start({ kind: 'cheque', siteId: site.id, track, stage: step.stage, action: step.action })
   const [undoing, setUndoing] = useState<StagePaymentDto>()
   const update = usePaymentUpdate(site, track)
   const { payments, known, print } = trackOf(site, track)
@@ -457,16 +444,6 @@ function PaymentTimeline({ site, track, canEdit }: { site: SiteDto; track: Track
         })}
       </ol>
 
-      {step && (
-        <ChequeDialog
-          key={`${step.stage}-${step.action}`}
-          site={site}
-          track={track}
-          step={step}
-          onOpenChange={(open) => !open && setStep(undefined)}
-        />
-      )}
-
       <ConfirmDialog
         open={!!undoing}
         onOpenChange={(open) => !open && setUndoing(undefined)}
@@ -499,85 +476,6 @@ function usePaymentUpdate(site: SiteDto, track: Track) {
   })
 }
 
-/** Request a stage's cheque, or record it paid: a date (today by default) and, when paid, its number. */
-function ChequeDialog({ site, track, step, onOpenChange }: { site: SiteDto; track: Track; step: Step; onOpenChange: (open: boolean) => void }) {
-  const { t } = useTranslation()
-  const update = usePaymentUpdate(site, track)
-  const { payments, known, beneficiary, print } = trackOf(site, track)
-  const [on, setOn] = useState(today())
-  const [number, setNumber] = useState('')
-  const pay = step.action === PaymentAction.Pay
-  const payment = payments.find((p) => p.stage === step.stage)
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    update.mutate(
-      { stage: step.stage, action: step.action, on, chequeNumber: pay ? number || undefined : undefined },
-      {
-        onSuccess: () => {
-          if (pay) toast.success(t('cheque.paid'))
-          else
-            toast.success(t('cheque.requested'), {
-              action: { label: t('cheque.print'), onClick: () => window.open(print(step.stage), '_blank') },
-            })
-          onOpenChange(false)
-        },
-      }
-    )
-  }
-
-  return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-md'>
-        <form onSubmit={submit} className='grid gap-5'>
-          <DialogHeader>
-            <DialogTitle>{t(pay ? 'cheque.payTitle' : 'cheque.requestTitle', { stage: step.stage })}</DialogTitle>
-            <DialogDescription>{t(pay ? 'cheque.payHint' : 'cheque.requestHint')}</DialogDescription>
-          </DialogHeader>
-          {payment && known && (
-            <div className='rounded-xl bg-muted/60 px-4 py-3'>
-              <div className='text-xs text-muted-foreground'>
-                {beneficiary} · {site.name}
-              </div>
-              <div className='text-2xl font-semibold tabular-nums'>{money(payment.amount)}</div>
-            </div>
-          )}
-          <FieldGroup>
-            <Field>
-              <FieldLabel id='cheque-on-label'>{t('cheque.date')}</FieldLabel>
-              <DateField aria-labelledby='cheque-on-label' required max={today()} value={on || null} onValueChange={(v) => setOn(v ?? '')} />
-            </Field>
-            {pay && (
-              <Field>
-                <FieldLabel htmlFor='cheque-number'>
-                  {t('cheque.number')} <span className='font-normal text-muted-foreground'>({t('cheque.optional')})</span>
-                </FieldLabel>
-                <Input
-                  id='cheque-number'
-                  dir='ltr'
-                  className='rtl:text-right'
-                  autoComplete='off'
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
-                />
-              </Field>
-            )}
-          </FieldGroup>
-          <DialogFooter>
-            <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type='submit' disabled={update.isPending || !on}>
-              {update.isPending && <Spinner />}
-              {t(pay ? 'cheque.pay' : 'cheque.request')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 function History({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
   const query = useQuery({ queryKey: ['site-history', id], queryFn: () => sitesApi.getSiteHistory(id) })
@@ -600,27 +498,33 @@ function History({ id }: { id: string }) {
   if (!query.data?.length) return <p className='text-sm text-muted-foreground'>{t('sites.noHistory')}</p>
 
   return (
-    <ol className='space-y-4'>
+    <ol className='divide-y divide-border/70 overflow-hidden rounded-2xl border bg-card'>
       {query.data.map((h) => (
-        <li key={h.id} className='border-s-2 ps-3'>
-          <div className='text-sm'>
-            <span className='font-medium'>{t(`history.${h.action}`)}</span>
-            <span className='text-muted-foreground'>
-              {' · '}
-              {h.userName ?? t('history.system')} · {dateTime(h.at)}
-            </span>
+        <li key={h.id} className='flex gap-3 px-4 py-3'>
+          <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground'>
+            {(h.userName ?? t('history.system')).trim().charAt(0).toUpperCase()}
+          </span>
+          <div className='min-w-0 flex-1'>
+            <div className='flex items-baseline justify-between gap-2'>
+              <span className='truncate text-sm font-medium'>
+                {t(`history.${h.action}`)}
+                <span className='font-normal text-muted-foreground'> · {h.userName ?? t('history.system')}</span>
+              </span>
+              <span className='shrink-0 text-xs text-muted-foreground'>{dateTime(h.at)}</span>
+            </div>
+            {h.changes.length > 0 && (
+              <ul className='mt-1.5 space-y-1 text-xs text-muted-foreground'>
+                {h.changes.map((c) => (
+                  <li key={c.field} className='flex flex-wrap items-center gap-x-1'>
+                    <span>{field(c.field)}:</span>
+                    <span dir='auto' className='line-through decoration-muted-foreground/40'>{value(c.field, c.from)}</span>
+                    <ArrowRight className='inline size-3 rtl:-scale-x-100' />
+                    <span dir='auto' className='font-medium text-foreground'>{value(c.field, c.to)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          {h.changes.length > 0 && (
-            <ul className='mt-1 space-y-0.5 text-xs text-muted-foreground'>
-              {h.changes.map((c) => (
-                <li key={c.field}>
-                  {field(c.field)}: <span dir='auto'>{value(c.field, c.from)}</span>
-                  <ArrowRight className='mx-1 inline size-3 rtl:-scale-x-100' />
-                  <span dir='auto' className='text-foreground'>{value(c.field, c.to)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </li>
       ))}
     </ol>

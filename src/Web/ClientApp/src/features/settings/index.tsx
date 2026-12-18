@@ -20,7 +20,7 @@ export function Settings() {
     <Main>
       <PageHeader title={t('nav.settings')} />
       <Tabs value={tab} onValueChange={(v) => navigate({ search: { tab: v as typeof tab }, replace: true })}>
-        <TabsList className='max-w-full overflow-x-auto'>
+        <TabsList className='max-w-full scrollbar-none overflow-x-auto'>
           <TabsTrigger value='general'>{t('settings.general')}</TabsTrigger>
           <TabsTrigger value='engineers'>{t('settings.engineers')}</TabsTrigger>
           {isAdmin && <TabsTrigger value='users'>{t('settings.users')}</TabsTrigger>}

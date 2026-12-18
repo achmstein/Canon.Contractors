@@ -3,7 +3,7 @@
 The Projects Department's system (قسم المشروعات), formerly Canon.Contractors. It tracks contractor sites, the four payments per site (60 / 80 / 90 / 100%, one cheque each) and epoxy stock. It replaces `Contractors.xlsx`.
 
 - `src/Domain`, `src/Application`, `src/Infrastructure`, `src/Web`: Clean Architecture on .NET 11, EF Core with SQLite, and ASP.NET Core Identity.
-- `src/Web/ClientApp`: React 19, Vite, TanStack Router and Query, Tailwind and ui-sdk. The .NET host serves it.
+- `src/Web/ClientApp`: React 19, Vite, TanStack Router and Query, Tailwind, ui-sdk, Sileo toasts and the Rubik font (served with the app). The .NET host serves it.
 - `src/AppHost`, `src/ServiceDefaults`: Aspire. The AppHost runs the app locally and publishes it as Docker Compose files for the server.
 
 ## How payments work
@@ -17,9 +17,13 @@ A stage's cheque can be requested only once the stage is due:
 | 60%   | as soon as the site is added |
 | 80%   | when the site is marked handed over |
 | 90%   | two months after the 80% cheque is paid |
-| 100%  | when the date our money arrived from Japan is recorded |
+| 100%  | when the day the contract dues were received is recorded |
 
 A site whose next stage is due and not yet requested carries the **Cheque due** alert. The withholding tax rate is in Settings. The in-app guide (the **?** in the header) explains this to users.
+
+## Today: the app's home
+
+The home page lists the day's tasks, worked out from the sites' own facts by `TodayTasks` (`src/Application/Today`): cheques due to request, cheques overdue or awaited, hand-overs and contract dues to confirm, missing facts and epoxy stock. Each task says why it is there, and its button opens a short guided flow (`ClientApp/src/features/flows`). A new site needs only its name, contractor and contract number; every other fact is asked for when its step comes, from the site's journey (Contract → Installation → Hand-over → Contract dues → Settled). The figures are under Reports.
 
 ## Run
 
@@ -38,7 +42,7 @@ aspire run   # from src/AppHost
 On first start the app:
 
 1. creates `src/Web/App_Data/projects.db` and applies the migrations;
-2. creates the `admin` user. In Development the password comes from `Seed:AdminPassword` in `appsettings.Development.json`. Elsewhere it comes from the `Seed__AdminPassword` environment variable, or is generated and printed once in the log. The first sign-in asks for a new password;
+2. creates the first administrator, `admin` unless `Seed:AdminUserName` names another (`Seed:AdminDisplayName` sets the name the app shows). In Development the password comes from `Seed:AdminPassword` in `appsettings.Development.json`. Elsewhere it comes from the `Seed__AdminPassword` environment variable, or is generated and printed once in the log. The first sign-in asks for a new password;
 3. imports the workbook named in `Seed:ImportFile` (`Contractors.xlsx` in the repository root, which git ignores), but only if the database has no sites yet.
 
 Neither the workbook nor the database (`App_Data`) is in the repository.

@@ -16,7 +16,7 @@ type DetailTabsProps = {
 export function DetailTabs({ value, onValueChange, label, tabs, children }: DetailTabsProps) {
   return (
     <Tabs value={value} onValueChange={onValueChange} className='gap-4'>
-      <div className='max-w-full overflow-x-auto'>
+      <div className='max-w-full scrollbar-none overflow-x-auto'>
         <TabsList aria-label={label}>{tabs}</TabsList>
       </div>
       {children}

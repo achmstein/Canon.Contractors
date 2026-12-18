@@ -1260,6 +1260,54 @@ export class SitesClient {
     }
 }
 
+export class TodayClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @return OK
+     */
+    getToday(): Promise<TodayDto> {
+        let url_ = this.baseUrl + "/api/today";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetToday(_response);
+        });
+    }
+
+    protected processGetToday(response: Response): Promise<TodayDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = TodayDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<TodayDto>(null as any);
+    }
+}
+
 export class UsersClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -3757,6 +3805,190 @@ export interface IStageSummary {
     total: number;
     paid: number;
     requested: number;
+
+    [key: string]: any;
+}
+
+export enum TaskKind {
+    ChequeOverdue = "ChequeOverdue",
+    RequestCheque = "RequestCheque",
+    ConfirmHandover = "ConfirmHandover",
+    RecordFunds = "RecordFunds",
+    RecordAcInstall = "RecordAcInstall",
+    EpoxyQuantity = "EpoxyQuantity",
+    EpoxyStock = "EpoxyStock",
+    EpoxyCheque = "EpoxyCheque",
+    NoProgress = "NoProgress",
+    ChequeWaiting = "ChequeWaiting",
+    Stage90Soon = "Stage90Soon",
+    MissingInvoice = "MissingInvoice",
+}
+
+export enum TaskUrgency {
+    Now = "Now",
+    Waiting = "Waiting",
+    Soon = "Soon",
+}
+
+export class TodayDto implements ITodayDto {
+    tasks!: TodayTask[];
+
+    [key: string]: any;
+
+    constructor(data?: ITodayDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.tasks = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["tasks"])) {
+                this.tasks = [] as any;
+                for (let item of _data["tasks"])
+                    this.tasks!.push(TodayTask.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): TodayDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TodayDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.tasks)) {
+            data["tasks"] = [];
+            for (let item of this.tasks)
+                data["tasks"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface ITodayDto {
+    tasks: TodayTask[];
+
+    [key: string]: any;
+}
+
+export class TodayTask implements ITodayTask {
+    kind!: TaskKind;
+    urgency!: TaskUrgency;
+    siteId?: string | undefined;
+    receiptId?: string | undefined;
+    siteName?: string | undefined;
+    contractorName?: string | undefined;
+    contractNumber?: string | undefined;
+    stage?: number | undefined;
+    track?: PaymentTrack;
+    amount?: number | undefined;
+    days?: number | undefined;
+    dueOn?: string | undefined;
+    count?: number | undefined;
+    quantity?: number | undefined;
+    payee?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ITodayTask) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.kind = _data["kind"];
+            this.urgency = _data["urgency"];
+            this.siteId = _data["siteId"];
+            this.receiptId = _data["receiptId"];
+            this.siteName = _data["siteName"];
+            this.contractorName = _data["contractorName"];
+            this.contractNumber = _data["contractNumber"];
+            this.stage = _data["stage"];
+            this.track = _data["track"];
+            this.amount = _data["amount"];
+            this.days = _data["days"];
+            this.dueOn = _data["dueOn"];
+            this.count = _data["count"];
+            this.quantity = _data["quantity"];
+            this.payee = _data["payee"];
+        }
+    }
+
+    static fromJS(data: any): TodayTask {
+        data = typeof data === 'object' ? data : {};
+        let result = new TodayTask();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["kind"] = this.kind;
+        data["urgency"] = this.urgency;
+        data["siteId"] = this.siteId;
+        data["receiptId"] = this.receiptId;
+        data["siteName"] = this.siteName;
+        data["contractorName"] = this.contractorName;
+        data["contractNumber"] = this.contractNumber;
+        data["stage"] = this.stage;
+        data["track"] = this.track;
+        data["amount"] = this.amount;
+        data["days"] = this.days;
+        data["dueOn"] = this.dueOn;
+        data["count"] = this.count;
+        data["quantity"] = this.quantity;
+        data["payee"] = this.payee;
+        return data;
+    }
+}
+
+export interface ITodayTask {
+    kind: TaskKind;
+    urgency: TaskUrgency;
+    siteId?: string | undefined;
+    receiptId?: string | undefined;
+    siteName?: string | undefined;
+    contractorName?: string | undefined;
+    contractNumber?: string | undefined;
+    stage?: number | undefined;
+    track?: PaymentTrack;
+    amount?: number | undefined;
+    days?: number | undefined;
+    dueOn?: string | undefined;
+    count?: number | undefined;
+    quantity?: number | undefined;
+    payee?: string | undefined;
 
     [key: string]: any;
 }

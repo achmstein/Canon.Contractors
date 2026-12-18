@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getRouteApi } from '@tanstack/react-router'
 import { Download, Plus, Search } from 'lucide-react'
@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
 import { OptionSelect } from '@/components/option-select'
 import { PageHeader } from '@/components/page'
-import { SiteForm } from './site-form'
+import { useFlow } from '@/features/flows/flow-store'
 import { SitesTable } from './sites-table'
 
 const route = getRouteApi('/_authenticated/sites')
@@ -34,7 +34,7 @@ export function Sites() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const canEdit = useCanEdit()
-  const [creating, setCreating] = useState(false)
+  const { start } = useFlow()
   const sites = useSites()
   const contractors = useContractors()
 
@@ -68,7 +68,7 @@ export function Sites() {
               </a>
             </Button>
             {canEdit && (
-              <Button onClick={() => setCreating(true)}>
+              <Button onClick={() => start({ kind: 'newSite', contractorId: search.contractor })}>
                 <Plus />
                 {t('sites.new')}
               </Button>
@@ -90,7 +90,7 @@ export function Sites() {
           />
         </div>
         {/* On a phone the filters scroll sideways in one row instead of stacking. */}
-        <div className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:overflow-visible md:px-0 md:pb-0'>
+        <div className='-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:overflow-visible md:px-0 md:pb-0'>
         <OptionSelect
           label={t('sites.contractor')}
           className='w-40 shrink-0 md:w-44'
@@ -110,7 +110,7 @@ export function Sites() {
         </div>
       </div>
 
-      <div className='-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0'>
+      <div className='-mx-4 scrollbar-none overflow-x-auto px-4 md:mx-0 md:px-0'>
         <SegmentedControl
           aria-label={t('sites.view')}
           value={view}
@@ -128,7 +128,6 @@ export function Sites() {
 
       {sites.isLoading ? <Skeleton className='h-96 w-full rounded-2xl' /> : <SitesTable sites={rows} />}
 
-      {creating && <SiteForm open onOpenChange={setCreating} contractorId={search.contractor} />}
     </Main>
   )
 }

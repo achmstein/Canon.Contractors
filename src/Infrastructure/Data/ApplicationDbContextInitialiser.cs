@@ -51,7 +51,8 @@ public class ApplicationDbContextInitialiser(
             var generated = string.IsNullOrWhiteSpace(password);
             if (generated) password = GeneratePassword();
 
-            var admin = new ApplicationUser { UserName = userName, DisplayName = "المدير", MustChangePassword = true };
+            var displayName = configuration["Seed:AdminDisplayName"] ?? "المدير";
+            var admin = new ApplicationUser { UserName = userName, DisplayName = displayName, MustChangePassword = true };
             IdentityService.Check(await userManager.CreateAsync(admin, password!));
             IdentityService.Check(await userManager.AddToRoleAsync(admin, Roles.Admin));
 

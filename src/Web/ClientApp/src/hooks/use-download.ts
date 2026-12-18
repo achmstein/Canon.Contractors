@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 /** The file name from a Content-Disposition header (RFC 5987 form first), if the server sent one. */
 function fileNameFrom(disposition: string | null): string | undefined {
