@@ -120,7 +120,8 @@
     "acInvoiceNumber": "A/C invoice number",
     "afterInvoice": "after the invoice",
     "amountsAfterInvoice": "The amounts show once the final invoice is entered. Each cheque is a share of it.",
-    "addInvoice": "Add the invoice"
+    "addInvoice": "Add the invoice",
+    "keysReceivedOn": "Site keys received"
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -239,7 +240,13 @@
     "created": "User created",
     "locked": "Locked out",
     "resetPassword": "New password",
-    "resetHint": "Leave empty to keep the current one"
+    "resetHint": "Leave empty to keep the current one",
+    "sites": "Sites it sees",
+    "allSites": "All sites",
+    "sitesOf": "Only {{name}}'s sites",
+    "onlySitesOf": "{{name}}'s sites",
+    "allSitesHint": "Sees every site of the company.",
+    "sitesOfHint": "Sees only this engineer's sites, and not contractors, epoxy or settings. Viewer to look, Data entry to edit."
   },
   "role": {
     "Admin": "Administrator",
@@ -438,7 +445,12 @@
     "coico": "COICO - Installation and Checkout",
     "coicoHint": "Certificate of Installation and Checkout",
     "cofcom": "COFCOM - Final Completion",
-    "cofcomHint": "Certificate of Final Completion"
+    "cofcomHint": "Certificate of Final Completion",
+    "earthing": "Earthing certificate",
+    "leakage": "Leakage measurement certificate",
+    "received": "Certificates received",
+    "receivedOn": "Received {{date}}",
+    "notReceived": "Not received yet"
   },
   "toast": {
     "success": "Done",
@@ -580,7 +592,8 @@
       "dueFor": "due for {{days}} days",
       "waitingFor": "waiting {{days}} days",
       "requestedFor": "requested {{days}} days ago",
-      "late": "Late"
+      "late": "Late",
+      "because": "Reason: {{reason}}"
     }
   },
   "flow": {
@@ -632,7 +645,19 @@
       "yes": "Yes, it was handed over",
       "notYet": "Not yet",
       "done": "Hand-over recorded",
-      "doneHint": "The next cheque is due now."
+      "doneHint": "The next cheque is due now.",
+      "whyTitle": "Why not handed over yet?",
+      "whyHint": "The reason shows on Today until the site is handed over.",
+      "whySaved": "Reason saved",
+      "other": "Or write the reason",
+      "lastReason": "Last reason: {{reason}}",
+      "reasons": {
+        "installation": "Installation not finished",
+        "ac": "Waiting for the A/C",
+        "civil": "Civil works left",
+        "client": "Waiting for the client",
+        "papers": "Waiting for certificates"
+      }
     },
     "dues": {
       "title": "Contract dues for {{contract}}",
@@ -669,7 +694,8 @@
       "modelFilled": "Filled in: {{what}}.",
       "modelLearned_one": "Learned from 1 of your sites with this model. Change any that differ.",
       "modelLearned_other": "Learned from {{count}} of your sites with this model. Change any that differ.",
-      "modelCatalogue": "The usual figures for this model. Change any that differ."
+      "modelCatalogue": "The usual figures for this model. Change any that differ.",
+      "receivedOn": "The day it was received."
     },
     "catchUp": {
       "title": "Which of these {{count}} contracts got their dues?",

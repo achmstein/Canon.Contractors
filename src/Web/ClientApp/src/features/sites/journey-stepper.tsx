@@ -24,6 +24,9 @@ function factValue(site: SiteDto, key: FactKey, t: (k: string) => string): strin
       return site.acUnits ? money(site.acUnits) : undefined
     case 'installedOn':
     case 'acInstalledOn':
+    case 'keysReceivedOn':
+    case 'earthingCertificateOn':
+    case 'leakageCertificateOn':
       return site[key] ? date(site[key]) : undefined
     case 'warrantyMonths':
       return site.warrantyMonths ? durationText(site.warrantyMonths) : undefined

@@ -11,7 +11,8 @@ public sealed record SignInRequest(string UserName, string Password);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
-public sealed record MeDto(string Id, string UserName, string DisplayName, string Role, bool MustChangePassword);
+/// <summary>The signed-in user. With an engineer, the app shows only that engineer's sites.</summary>
+public sealed record MeDto(string Id, string UserName, string DisplayName, string Role, bool MustChangePassword, Guid? EngineerId);
 
 public class Account : IEndpointGroup
 {
@@ -69,5 +70,5 @@ public class Account : IEndpointGroup
         TypedResults.Problem("اسم المستخدم أو كلمة السر غير صحيحة.", statusCode: StatusCodes.Status401Unauthorized);
 
     private static async Task<MeDto> ToMe(ApplicationUser user, UserManager<ApplicationUser> users) =>
-        new(user.Id, user.UserName!, user.DisplayName, (await users.GetRolesAsync(user)).FirstOrDefault() ?? Roles.Viewer, user.MustChangePassword);
+        new(user.Id, user.UserName!, user.DisplayName, (await users.GetRolesAsync(user)).FirstOrDefault() ?? Roles.Viewer, user.MustChangePassword, user.EngineerId);
 }

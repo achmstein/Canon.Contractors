@@ -70,6 +70,8 @@ dotnet run --project src/Web -- import ../../Contractors.xlsx --replace
 | Editor | Add and edit sites, payments and epoxy receipts |
 | Viewer | Read only |
 
+An Editor or Viewer account can be tied to an engineer (Settings → Users → *Sites it sees*). It then sees and works on only that engineer's sites, adds new sites to that engineer, and does not see contractors, epoxy or settings. Its role still decides whether it can edit.
+
 ## After changing the API
 
 ```bash

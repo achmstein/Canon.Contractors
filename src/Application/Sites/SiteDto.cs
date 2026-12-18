@@ -42,7 +42,12 @@ public sealed record SiteDto
     public required decimal? FinalInvoice { get; init; }
     public required decimal LeadGlass { get; init; }
     public required decimal AcUnits { get; init; }
+    public required DateOnly? KeysReceivedOn { get; init; }
+    public required DateOnly? EarthingCertificateOn { get; init; }
+    public required DateOnly? LeakageCertificateOn { get; init; }
     public required bool IsDelivered { get; init; }
+    /// <summary>Why the site is not handed over yet, when the user said.</summary>
+    public required string? HandoverHold { get; init; }
     /// <summary>The day our money for this site arrived from Japan.</summary>
     public required DateOnly? FundsReceivedOn { get; init; }
     public required EpoxySupply EpoxySupply { get; init; }
@@ -97,7 +102,11 @@ public sealed record SiteDto
             FinalInvoice = s.FinalInvoice,
             LeadGlass = s.LeadGlass,
             AcUnits = s.AcUnits,
+            KeysReceivedOn = s.KeysReceivedOn,
+            EarthingCertificateOn = s.EarthingCertificateOn,
+            LeakageCertificateOn = s.LeakageCertificateOn,
             IsDelivered = s.IsDelivered,
+            HandoverHold = s.HandoverHold,
             FundsReceivedOn = s.FundsReceivedOn,
             EpoxySupply = s.EpoxySupply,
             EpoxyQuantity = s.EpoxyQuantity,

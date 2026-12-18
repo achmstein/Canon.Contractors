@@ -5,11 +5,13 @@ export const factGroups: FactKey[][] = [
   ['contractNumber', 'hospital'],
   ['finalInvoice', 'invoiceNumber'],
   ['epoxy'],
+  ['keysReceivedOn'],
   ['deviceModel', 'deviceSerial'],
   ['electricalCable', 'breakerAmps'],
   ['installedOn', 'warrantyMonths'],
   ['acSupplier', 'acUnits'],
   ['acInvoiceNumber', 'acInstalledOn'],
+  ['earthingCertificateOn', 'leakageCertificateOn'],
 ]
 
 /** The screens for some facts: each group cut down to the facts asked, empty groups left out. */
@@ -32,4 +34,7 @@ export const factLabel: Record<FactKey, string> = {
   acInvoiceNumber: 'sites.acInvoiceNumber',
   acUnits: 'sites.acInvoice',
   acInstalledOn: 'sites.acInstalledOn',
+  keysReceivedOn: 'sites.keysReceivedOn',
+  earthingCertificateOn: 'documents.earthing',
+  leakageCertificateOn: 'documents.leakage',
 }

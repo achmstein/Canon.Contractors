@@ -47,7 +47,7 @@ public class ContractorFieldsValidator<T> : AbstractValidator<T> where T : Contr
     }
 }
 
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record CreateContractorCommand : ContractorFields, IRequest<Guid>;
 
 public class CreateContractorCommandValidator(IApplicationDbContext db)
@@ -70,7 +70,7 @@ public class CreateContractorCommandHandler(IApplicationDbContext db) : IRequest
     }
 }
 
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record UpdateContractorCommand : ContractorFields, IRequest
 {
     public Guid Id { get; init; }

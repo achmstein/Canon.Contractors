@@ -120,7 +120,8 @@
     "acInvoiceNumber": "رقم فاتورة التكييفات",
     "afterInvoice": "بعد المستخلص",
     "amountsAfterInvoice": "تظهر المبالغ بعد إدخال المستخلص النهائي، فكل شيك نسبة منه.",
-    "addInvoice": "أضف المستخلص"
+    "addInvoice": "أضف المستخلص",
+    "keysReceivedOn": "استلام مفاتيح الموقع"
   },
   "alert": {
     "Duplicate": "مكرر",
@@ -237,7 +238,13 @@
     "created": "تم إنشاء المستخدم",
     "locked": "مغلق مؤقتًا",
     "resetPassword": "كلمة سر جديدة",
-    "resetHint": "اتركها فارغة للإبقاء على الحالية"
+    "resetHint": "اتركها فارغة للإبقاء على الحالية",
+    "sites": "المواقع التي يراها",
+    "allSites": "كل المواقع",
+    "sitesOf": "مواقع {{name}} فقط",
+    "onlySitesOf": "مواقع {{name}}",
+    "allSitesHint": "يرى كل مواقع الشركة.",
+    "sitesOfHint": "يرى مواقع هذا المهندس فقط، ولا يرى المقاولين والإيبوكسي والإعدادات. «اطلاع فقط» ليراها، أو «مسؤول بيانات» ليعدّلها."
   },
   "role": {
     "Admin": "مدير",
@@ -436,7 +443,12 @@
     "coico": "COICO - شهادة التركيب والتشغيل",
     "coicoHint": "Certificate of Installation and Checkout",
     "cofcom": "COFCOM - شهادة الإتمام النهائي",
-    "cofcomHint": "Certificate of Final Completion"
+    "cofcomHint": "Certificate of Final Completion",
+    "earthing": "شهادة الأرضي",
+    "leakage": "شهادة قياس التسريب",
+    "received": "شهادات تُستلم",
+    "receivedOn": "استُلمت {{date}}",
+    "notReceived": "لم تُستلم بعد"
   },
   "toast": {
     "success": "تم",
@@ -575,7 +587,8 @@
       "dueFor": "مستحق منذ {{days}} يومًا",
       "waitingFor": "ينتظر منذ {{days}} يومًا",
       "requestedFor": "طُلب منذ {{days}} يومًا",
-      "late": "متأخر"
+      "late": "متأخر",
+      "because": "السبب: {{reason}}"
     }
   },
   "flow": {
@@ -627,7 +640,19 @@
       "yes": "نعم، سُلّم",
       "notYet": "ليس بعد",
       "done": "سُجّل التسليم",
-      "doneHint": "الشيك التالي مستحق الآن."
+      "doneHint": "الشيك التالي مستحق الآن.",
+      "whyTitle": "لماذا لم يُسلَّم بعد؟",
+      "whyHint": "يظهر السبب في «اليوم» حتى يُسلَّم الموقع.",
+      "whySaved": "حُفظ السبب",
+      "other": "أو اكتب السبب",
+      "lastReason": "آخر سبب: {{reason}}",
+      "reasons": {
+        "installation": "التركيب لم ينتهِ",
+        "ac": "في انتظار التكييف",
+        "civil": "أعمال مدنية متبقية",
+        "client": "في انتظار العميل",
+        "papers": "في انتظار شهادات"
+      }
     },
     "dues": {
       "title": "مستحقات العقد {{contract}}",
@@ -663,7 +688,8 @@
       },
       "modelFilled": "مُلئ تلقائيًا: {{what}}.",
       "modelLearned": "من مواقعك بهذا الطراز ({{count}}). غيّر ما يختلف.",
-      "modelCatalogue": "القيم المعتادة لهذا الطراز. غيّر ما يختلف."
+      "modelCatalogue": "القيم المعتادة لهذا الطراز. غيّر ما يختلف.",
+      "receivedOn": "يوم استلامها."
     },
     "catchUp": {
       "title": "أيّ هذه العقود ({{count}}) وصلت مستحقاته؟",

@@ -4,7 +4,8 @@ using Canon.Projects.Application.Common.Security;
 
 namespace Canon.Projects.Application.Users;
 
-public sealed record UserDto(string Id, string UserName, string DisplayName, string Role, bool IsActive, bool IsLockedOut);
+/// <summary>A user account. With an engineer, it sees and works on only that engineer's sites.</summary>
+public sealed record UserDto(string Id, string UserName, string DisplayName, string Role, bool IsActive, bool IsLockedOut, Guid? EngineerId);
 
 [Authorize(Roles = Roles.Admin)]
 public record GetUsersQuery : IRequest<List<UserDto>>;
@@ -16,7 +17,7 @@ public class GetUsersQueryHandler(IIdentityService identity) : IRequestHandler<G
 }
 
 [Authorize(Roles = Roles.Admin)]
-public record CreateUserCommand(string UserName, string DisplayName, string Role, string Password) : IRequest<string>;
+public record CreateUserCommand(string UserName, string DisplayName, string Role, string Password, Guid? EngineerId = null) : IRequest<string>;
 
 public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
@@ -33,11 +34,11 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 public class CreateUserCommandHandler(IIdentityService identity) : IRequestHandler<CreateUserCommand, string>
 {
     public Task<string> Handle(CreateUserCommand request, CancellationToken cancellationToken) =>
-        identity.CreateUserAsync(request.UserName.Trim(), request.DisplayName.Trim(), request.Role, request.Password);
+        identity.CreateUserAsync(request.UserName.Trim(), request.DisplayName.Trim(), request.Role, request.Password, request.EngineerId);
 }
 
 [Authorize(Roles = Roles.Admin)]
-public record UpdateUserCommand(string Id, string DisplayName, string Role, bool IsActive) : IRequest;
+public record UpdateUserCommand(string Id, string DisplayName, string Role, bool IsActive, Guid? EngineerId = null) : IRequest;
 
 public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
@@ -54,7 +55,7 @@ public class UpdateUserCommandHandler(IIdentityService identity, IUser user) : I
     {
         if (request.Id == user.Id && (!request.IsActive || request.Role != Roles.Admin))
             throw new ConflictException("Self", "لا يمكنك إيقاف حسابك أو إزالة صلاحية المدير عن نفسك.");
-        return identity.UpdateUserAsync(request.Id, request.DisplayName.Trim(), request.Role, request.IsActive);
+        return identity.UpdateUserAsync(request.Id, request.DisplayName.Trim(), request.Role, request.IsActive, request.EngineerId);
     }
 }
 

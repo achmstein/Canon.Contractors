@@ -8,6 +8,8 @@ export interface AuthUser {
   displayName: string
   role: Role
   mustChangePassword: boolean
+  /** The engineer whose sites alone this account sees. None: every site. */
+  engineerId?: string
 }
 
 interface AuthState {
@@ -32,6 +34,11 @@ export const useAuthStore = create<AuthState>()((set) => ({
 export function useCanEdit() {
   const role = useAuthStore((s) => s.auth.user?.role)
   return role === 'Admin' || role === 'Editor'
+}
+
+/** Whether the account sees every site, not one engineer's: company-wide pages are for it alone. */
+export function useSeesAllSites() {
+  return useAuthStore((s) => !s.auth.user?.engineerId)
 }
 
 export function useIsAdmin() {

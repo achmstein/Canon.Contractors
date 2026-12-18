@@ -64,7 +64,9 @@ public sealed record TodayTask(
     /// <summary>The epoxy balance, for the stock task.</summary>
     decimal? Quantity = null,
     /// <summary>Who the cheque is paid to, when it is not the contractor (A/C or epoxy supplier).</summary>
-    string? Payee = null);
+    string? Payee = null,
+    /// <summary>What the user last said about it: why the site is not handed over yet.</summary>
+    string? Note = null);
 
 /// <summary>
 /// Works out the day's tasks from the rules the sites already follow: the stage conditions
@@ -123,7 +125,7 @@ public static class TodayTasks
                         break;
                     case StageBlocker.NotDelivered when !handover:
                         handover = true;
-                        siteTasks.Add(For(TaskKind.ConfirmHandover, TaskUrgency.Now) with { Stage = stage, Track = track, Days = waited });
+                        siteTasks.Add(For(TaskKind.ConfirmHandover, TaskUrgency.Now) with { Stage = stage, Track = track, Days = waited, Note = site.HandoverHold });
                         break;
                     case StageBlocker.WaitingPeriod when current.DueOn is { } due && due.DayNumber - today.DayNumber <= SoonDays:
                         siteTasks.Add(For(TaskKind.Stage90Soon, TaskUrgency.Soon) with

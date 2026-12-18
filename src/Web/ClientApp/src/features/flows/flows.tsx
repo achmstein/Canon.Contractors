@@ -328,21 +328,69 @@ function ChequeFlow({ site, track, stage, action }: { site: SiteDto; track: Paym
 
 // ——— Hand-over: one question ———
 
+/** The usual reasons a site waits to be handed over; anything else is written in. */
+const holdReasons = ['installation', 'ac', 'civil', 'client', 'papers'] as const
+
 function HandoverFlow({ site }: { site: SiteDto }) {
   const { t } = useTranslation()
   const { close } = useFlow()
   const save = useSaveFacts(site)
+  const [why, setWhy] = useState(false)
+  const [reason, setReason] = useState(site.handoverHold ?? '')
+  const said = (r: (typeof holdReasons)[number]) => t(`flow.handover.reasons.${r}`)
 
-  if (save.isSuccess)
+  if (save.isSuccess && save.variables?.isDelivered)
     return <FlowDone title={t('flow.handover.done')} detail={t('flow.handover.doneHint')} next={suggestFor(save.data)} />
+
+  // Not yet: why. The answer shows on Today until the site is handed over.
+  if (why)
+    return (
+      <FlowFrame
+        title={t('flow.handover.whyTitle')}
+        hint={t('flow.handover.whyHint')}
+        onBack={() => setWhy(false)}
+        primary={{
+          label: t('common.save'),
+          disabled: !reason.trim(),
+          pending: save.isPending,
+          onClick: () =>
+            save.mutate({ handoverHold: reason.trim() }, {
+              onSuccess: () => {
+                toast.success(t('flow.handover.whySaved'))
+                close()
+              },
+            }),
+        }}
+      >
+        <div className='flex flex-wrap gap-2'>
+          {holdReasons.map((r) => (
+            <button
+              key={r}
+              type='button'
+              onClick={() => setReason(said(r))}
+              className={cn(
+                'rounded-full border px-3.5 py-2 text-sm transition-colors',
+                reason === said(r) ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'
+              )}
+            >
+              {said(r)}
+            </button>
+          ))}
+        </div>
+        <Field>
+          <FieldLabel htmlFor='hold-reason'>{t('flow.handover.other')}</FieldLabel>
+          <Input id='hold-reason' autoComplete='off' maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </Field>
+      </FlowFrame>
+    )
 
   return (
     <FlowFrame
       title={t('flow.handover.title', { name: site.name })}
-      hint={t('flow.handover.hint')}
+      hint={site.handoverHold ? t('flow.handover.lastReason', { reason: site.handoverHold }) : t('flow.handover.hint')}
       primary={{ label: t('flow.handover.yes'), pending: save.isPending, onClick: () => save.mutate({ isDelivered: true }) }}
       secondary={
-        <Button type='button' variant='ghost' className='w-full' onClick={close}>
+        <Button type='button' variant='ghost' className='w-full' onClick={() => setWhy(true)}>
           {t('flow.handover.notYet')}
         </Button>
       }

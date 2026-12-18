@@ -8,6 +8,7 @@ export const toAuthUser = (me: IMeDto): AuthUser => ({
   displayName: me.displayName,
   role: me.role as Role,
   mustChangePassword: me.mustChangePassword,
+  engineerId: me.engineerId ?? undefined,
 })
 
 export async function signIn(userName: string, password: string) {

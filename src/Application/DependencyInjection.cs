@@ -22,5 +22,6 @@ public static class DependencyInjection
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<SiteViews>();
+        builder.Services.AddScoped<Canon.Projects.Application.Common.Security.SiteScope>();
     }
 }

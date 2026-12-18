@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSeesAllSites } from '@/stores/auth-store'
 import { useTranslation } from 'react-i18next'
 import { useCanInstall, useInstall } from '@/features/install/install-store'
 import { Link, useRouterState } from '@tanstack/react-router'
@@ -23,6 +24,13 @@ const wide = [today, sites, contractors, epoxy, reports, settings]
 const phone = [today, sites, epoxy, reports]
 const more = [contractors, settings, guide]
 
+/** An engineer's account sees its own sites only: the company-wide pages are left out. */
+const companyWide: To[] = ['/contractors', '/epoxy', '/settings']
+function useVisible() {
+  const all = useSeesAllSites()
+  return (items: NavItem[]) => (all ? items : items.filter((i) => !companyWide.includes(i.to)))
+}
+
 function CountBadge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) return null
   return (
@@ -36,9 +44,10 @@ function CountBadge({ count, className }: { count: number; className?: string })
 export function TopNav() {
   const { t } = useTranslation()
   const now = useNowCount()
+  const visible = useVisible()
   return (
     <nav aria-label={t('nav.main')} className='hidden h-full items-stretch gap-1 md:flex'>
-      {wide.map((item) => (
+      {visible(wide).map((item) => (
         <Link
           key={item.to}
           to={item.to}
@@ -73,6 +82,7 @@ export function BottomNav() {
   const canInstall = useCanInstall()
   const install = useInstall((s) => s.install)
   const path = useRouterState({ select: (s) => s.location.pathname })
+  const visible = useVisible()
   const inMore = more.some((m) => path.startsWith(m.to))
 
   return (
@@ -81,7 +91,7 @@ export function BottomNav() {
       className='fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] border border-white/40 bg-background/75 shadow-[0_10px_40px_-8px_oklch(0_0_0/0.22),0_2px_6px_-2px_oklch(0_0_0/0.08)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 md:hidden dark:border-white/10 dark:ring-white/5'
     >
       <div className='grid grid-cols-5 p-1.5'>
-        {phone.map((item) => (
+        {visible(phone).map((item) => (
           <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact, includeSearch: false }} className={tab}>
             <span className={pill}>
               <item.icon className='size-5 [stroke-width:1.75] group-data-[status=active]:[stroke-width:2.25]' />
@@ -103,7 +113,7 @@ export function BottomNav() {
           <DialogTitle className='px-1 text-lg'>{t('nav.more')}</DialogTitle>
           <DialogDescription className='sr-only'>{t('nav.more')}</DialogDescription>
           <ul className='grid gap-1'>
-            {more.map((item) => (
+            {visible(more).map((item) => (
               <li key={item.to}>
                 <Link
                   to={item.to}

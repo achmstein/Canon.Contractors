@@ -26,7 +26,11 @@ public abstract record SiteFields
     public decimal LeadGlass { get; init; }
     public decimal AcUnits { get; init; }
     public decimal? FinalInvoice { get; init; }
+    public DateOnly? KeysReceivedOn { get; init; }
+    public DateOnly? EarthingCertificateOn { get; init; }
+    public DateOnly? LeakageCertificateOn { get; init; }
     public bool IsDelivered { get; init; }
+    public string? HandoverHold { get; init; }
     public DateOnly? FundsReceivedOn { get; init; }
     public EpoxySupply EpoxySupply { get; init; }
     public decimal? EpoxyQuantity { get; init; }
@@ -52,7 +56,11 @@ public abstract record SiteFields
         site.LeadGlass = LeadGlass;
         site.AcUnits = AcUnits;
         site.FinalInvoice = FinalInvoice;
+        site.KeysReceivedOn = KeysReceivedOn;
+        site.EarthingCertificateOn = EarthingCertificateOn;
+        site.LeakageCertificateOn = LeakageCertificateOn;
         site.IsDelivered = IsDelivered;
+        site.HandoverHold = IsDelivered ? null : Text.Clean(HandoverHold);
         site.FundsReceivedOn = FundsReceivedOn;
         site.SetEpoxy(EpoxySupply, EpoxyQuantity);
         site.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
@@ -89,6 +97,7 @@ public class SiteFieldsValidator<T> : AbstractValidator<T> where T : SiteFields
         RuleFor(x => x.ContractorId)
             .MustAsync((id, ct) => db.Contractors.AnyAsync(c => c.Id == id, ct))
             .WithMessage("اختر المقاول");
+        RuleFor(x => x.HandoverHold).MaximumLength(300);
         RuleFor(x => x.EngineerId)
             .MustAsync((id, ct) => db.Engineers.AnyAsync(e => e.Id == id, ct))
             .When(x => x.EngineerId is not null)
@@ -106,13 +115,15 @@ public record CreateSiteCommand : SiteFields, IRequest<Guid>;
 
 public class CreateSiteCommandValidator(IApplicationDbContext db, TimeProvider clock) : SiteFieldsValidator<CreateSiteCommand>(db, clock);
 
-public class CreateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<CreateSiteCommand, Guid>
+public class CreateSiteCommandHandler(IApplicationDbContext db, SiteScope scope) : IRequestHandler<CreateSiteCommand, Guid>
 {
     public async Task<Guid> Handle(CreateSiteCommand request, CancellationToken cancellationToken)
     {
         var orders = await db.Sites.Where(s => s.ContractorId == request.ContractorId).Select(s => s.SortOrder).ToListAsync(cancellationToken);
         var site = new Site { SortOrder = orders.Count == 0 ? 1 : orders.Max() + 1 };
         request.ApplyTo(site);
+        // An engineer's account adds sites to that engineer.
+        if (await scope.EngineerAsync() is { } own) site.EngineerId = own;
         // Our money arrives once for the whole contract: a new site on it takes the day already recorded.
         if (site.FundsReceivedOn is null && !string.IsNullOrEmpty(site.ContractNumber))
             site.FundsReceivedOn = await db.Sites
@@ -134,13 +145,14 @@ public record UpdateSiteCommand : SiteFields, IRequest
 
 public class UpdateSiteCommandValidator(IApplicationDbContext db, TimeProvider clock) : SiteFieldsValidator<UpdateSiteCommand>(db, clock);
 
-public class UpdateSiteCommandHandler(IApplicationDbContext db) : IRequestHandler<UpdateSiteCommand>
+public class UpdateSiteCommandHandler(IApplicationDbContext db, SiteScope scope) : IRequestHandler<UpdateSiteCommand>
 {
     public async Task Handle(UpdateSiteCommand request, CancellationToken cancellationToken)
     {
-        var site = await SiteLoader.ForUpdate(db, request.Id, request.Version, cancellationToken);
+        var site = await SiteLoader.ForUpdate(db, scope, request.Id, request.Version, cancellationToken);
         var fundsBefore = site.FundsReceivedOn;
         request.ApplyTo(site);
+        if (await scope.EngineerAsync() is { } own) site.EngineerId = own;
         // Our money arrives once for the whole contract: the day is the same on every site of it.
         if (site.FundsReceivedOn != fundsBefore && !string.IsNullOrEmpty(site.ContractNumber))
         {
@@ -184,11 +196,11 @@ public class UpdatePaymentCommandValidator : AbstractValidator<UpdatePaymentComm
     }
 }
 
-public class UpdatePaymentCommandHandler(IApplicationDbContext db, SiteViews views) : IRequestHandler<UpdatePaymentCommand>
+public class UpdatePaymentCommandHandler(IApplicationDbContext db, SiteViews views, SiteScope scope) : IRequestHandler<UpdatePaymentCommand>
 {
     public async Task Handle(UpdatePaymentCommand request, CancellationToken cancellationToken)
     {
-        var site = await SiteLoader.ForUpdate(db, request.Id, request.Version, cancellationToken);
+        var site = await SiteLoader.ForUpdate(db, scope, request.Id, request.Version, cancellationToken);
         var stage = (Stage)request.Stage;
         var on = request.On ?? views.Today;
         switch (request.Action)
@@ -217,9 +229,10 @@ public class DeleteSiteCommandHandler(IApplicationDbContext db) : IRequestHandle
 
 internal static class SiteLoader
 {
-    public static async Task<Site> ForUpdate(IApplicationDbContext db, Guid id, int version, CancellationToken ct)
+    public static async Task<Site> ForUpdate(IApplicationDbContext db, SiteScope scope, Guid id, int version, CancellationToken ct)
     {
         var site = await db.Sites.FindAsync([id], ct) ?? throw new NotFoundException(nameof(Site), id);
+        await scope.CheckAsync(site);
         if (site.Version != version)
             throw new ConflictException("Stale", "عدّل مستخدم آخر هذا الموقع. حدّث الصفحة وحاول مرة أخرى.");
         return site;

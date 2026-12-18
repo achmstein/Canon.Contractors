@@ -17,6 +17,9 @@ export type FactKey =
   | 'acInvoiceNumber'
   | 'acUnits'
   | 'acInstalledOn'
+  | 'keysReceivedOn'
+  | 'earthingCertificateOn'
+  | 'leakageCertificateOn'
 
 /** The road a site travels, in order. Each step is reached by an event in the real world. */
 export type StepKey = 'contract' | 'installation' | 'handover' | 'dues' | 'settled'
@@ -33,6 +36,10 @@ export type JourneyStep = {
 
 const hasAc = (site: SiteDto) => site.acUnits > 0 || !!site.acSupplier
 
+/** The final invoice comes with the hand-over: it is asked for once the 80% is due. */
+export const invoiceDue = (site: SiteDto) =>
+  site.isDelivered || (site.payments.find((p) => p.stage === 80)?.status ?? PaymentStatus.NotRequested) !== PaymentStatus.NotRequested
+
 /**
  * Whether a fact is still to be entered. The hospital is never missing (letters fall back to the
  * site's name), and the air conditioning facts only count once the site has air conditioning.
@@ -41,8 +48,13 @@ export function isMissing(site: SiteDto, key: FactKey): boolean {
   switch (key) {
     case 'hospital':
       return false
-    case 'contractNumber':
     case 'invoiceNumber':
+      return invoiceDue(site) && !site.invoiceNumber
+    case 'keysReceivedOn':
+    case 'earthingCertificateOn':
+    case 'leakageCertificateOn':
+      return !site[key]
+    case 'contractNumber':
     case 'deviceModel':
     case 'deviceSerial':
     case 'installedOn':
@@ -52,7 +64,7 @@ export function isMissing(site: SiteDto, key: FactKey): boolean {
     case 'breakerAmps':
       return !site[key]
     case 'finalInvoice':
-      return site.finalInvoice == null
+      return invoiceDue(site) && site.finalInvoice == null
     case 'epoxy':
       return site.epoxySupply === EpoxySupply.OnUs && site.epoxyQuantity == null
     case 'acSupplier':
@@ -69,6 +81,7 @@ export function isMissing(site: SiteDto, key: FactKey): boolean {
 const stepFacts: Record<StepKey, (site: SiteDto) => FactKey[]> = {
   contract: () => ['contractNumber', 'hospital', 'finalInvoice', 'invoiceNumber', 'epoxy'],
   installation: (site) => [
+    'keysReceivedOn',
     'deviceModel',
     'electricalCable',
     'breakerAmps',

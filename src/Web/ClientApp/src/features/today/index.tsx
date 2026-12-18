@@ -394,6 +394,8 @@ function GroupCard({
               : task.payee)
           // The waiting time first: it sets the order, and must not be the part cut off.
           const facts = [
+            // Why it is not handed over yet, as Morsi last said.
+            task.note ? t('task.row.because', { reason: task.note }) : undefined,
             task.days != null
               ? t(
                   task.kind === TaskKind.ChequeOverdue || task.kind === TaskKind.ChequeWaiting
@@ -614,7 +616,7 @@ function TaskCard({
               )}
             </div>
             <div className='mt-1 text-sm text-muted-foreground'>
-              {say(copy.why)}
+              {task.note ? t('task.row.because', { reason: task.note }) : say(copy.why)}
             </div>
             {meta && (
               <div className='mt-1.5 truncate text-xs text-muted-foreground/80'>

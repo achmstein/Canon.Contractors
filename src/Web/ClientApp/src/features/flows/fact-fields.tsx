@@ -124,6 +124,16 @@ export function FactInput({
       return <Field>{label}{number('breakerAmps', { min: 1, max: 5000, step: 1, placeholder: typical?.breakerAmps.toString() })}</Field>
     case 'installedOn':
       return <Field>{label}{day('installedOn')}</Field>
+    case 'keysReceivedOn':
+    case 'earthingCertificateOn':
+    case 'leakageCertificateOn':
+      return (
+        <Field>
+          {label}
+          {day(fact)}
+          <FieldDescription>{t('flow.facts.receivedOn')}</FieldDescription>
+        </Field>
+      )
     case 'warrantyMonths':
       return <Field>{label}{number('warrantyMonths', { min: 1, max: 240, step: 1 })}</Field>
     case 'acSupplier':

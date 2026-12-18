@@ -16,24 +16,33 @@ public class IdentityService(UserManager<ApplicationUser> users) : IIdentityServ
         return result;
     }
 
-    public async Task<string> CreateUserAsync(string userName, string displayName, string role, string password)
+    public async Task<string> CreateUserAsync(string userName, string displayName, string role, string password, Guid? engineerId)
     {
-        var user = new ApplicationUser { UserName = userName, DisplayName = displayName, MustChangePassword = true };
+        var user = new ApplicationUser
+        {
+            UserName = userName, DisplayName = displayName, MustChangePassword = true,
+            // The manager sees everything: only the other roles are tied to an engineer.
+            EngineerId = role == Roles.Admin ? null : engineerId,
+        };
         Check(await users.CreateAsync(user, password));
         Check(await users.AddToRoleAsync(user, role));
         return user.Id;
     }
 
-    public async Task UpdateUserAsync(string id, string displayName, string role, bool isActive)
+    public async Task UpdateUserAsync(string id, string displayName, string role, bool isActive, Guid? engineerId)
     {
         var user = await users.FindByIdAsync(id) ?? throw new NotFoundException("User", id);
         var roleChanged = await SetRole(user, role);
         var deactivated = user.IsActive && !isActive;
         user.DisplayName = displayName;
         user.IsActive = isActive;
+        user.EngineerId = role == Roles.Admin ? null : engineerId;
         Check(await users.UpdateAsync(user));
         if (roleChanged || deactivated) await users.UpdateSecurityStampAsync(user);
     }
+
+    public async Task<Guid?> GetEngineerIdAsync(string userId) =>
+        await users.Users.Where(u => u.Id == userId).Select(u => u.EngineerId).FirstOrDefaultAsync();
 
     public async Task ResetPasswordAsync(string id, string password)
     {
@@ -48,7 +57,7 @@ public class IdentityService(UserManager<ApplicationUser> users) : IIdentityServ
 
     public async Task<UserDto> ToDto(ApplicationUser user) =>
         new(user.Id, user.UserName!, user.DisplayName, (await users.GetRolesAsync(user)).FirstOrDefault() ?? Roles.Viewer,
-            user.IsActive, await users.IsLockedOutAsync(user));
+            user.IsActive, await users.IsLockedOutAsync(user), user.EngineerId);
 
     private async Task<bool> SetRole(ApplicationUser user, string role)
     {

@@ -1,4 +1,5 @@
 using Canon.Projects.Application.Common.Interfaces;
+using Canon.Projects.Application.Common.Security;
 using Canon.Projects.Domain.Settings;
 using Canon.Projects.Domain.Sites;
 
@@ -6,7 +7,7 @@ namespace Canon.Projects.Application.Sites;
 
 public sealed record SiteView(Site Site, SiteMetrics Metrics);
 
-public sealed class SiteViews(IApplicationDbContext db, TimeProvider clock)
+public sealed class SiteViews(IApplicationDbContext db, TimeProvider clock, SiteScope scope)
 {
     public DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
@@ -23,7 +24,9 @@ public sealed class SiteViews(IApplicationDbContext db, TimeProvider clock)
 
         var duplicates = SiteCalculator.FindDuplicates(all);
         var today = Today;
+        var engineer = await scope.EngineerAsync();
         return all
+            .Where(s => engineer is null || s.EngineerId == engineer)
             .Where(s => contractorId is null || s.ContractorId == contractorId)
             .OrderBy(s => s.Contractor.Name).ThenBy(s => s.SortOrder)
             .Select(s => new SiteView(s, SiteCalculator.Calculate(s, settings, today, duplicates.Contains(s.Id))))
@@ -37,6 +40,7 @@ public sealed class SiteViews(IApplicationDbContext db, TimeProvider clock)
             .Include(s => s.Engineer)
             .SingleOrDefaultAsync(s => s.Id == id, ct);
         if (site is null) throw new NotFoundException(nameof(Site), id);
+        await scope.CheckAsync(site);
 
         var siblings = await db.Sites.AsNoTracking()
             .Where(s => s.ContractorId == site.ContractorId && s.Id != id)

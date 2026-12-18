@@ -60,7 +60,7 @@ public sealed record EpoxyDto(
     IReadOnlyList<EpoxyUsage> ByEngineer,
     IReadOnlyList<EpoxySiteDto> Sites);
 
-[Authorize]
+[Authorize(AllSites = true)]
 public record GetEpoxyQuery : IRequest<EpoxyDto>;
 
 public class GetEpoxyQueryHandler(IApplicationDbContext db) : IRequestHandler<GetEpoxyQuery, EpoxyDto>
@@ -93,7 +93,7 @@ public class GetEpoxyQueryHandler(IApplicationDbContext db) : IRequestHandler<Ge
             .ToList();
 }
 
-[Authorize]
+[Authorize(AllSites = true)]
 public record GetEpoxyReceiptQuery(Guid Id) : IRequest<EpoxyReceiptDto>;
 
 public class GetEpoxyReceiptQueryHandler(IApplicationDbContext db) : IRequestHandler<GetEpoxyReceiptQuery, EpoxyReceiptDto>
@@ -103,7 +103,7 @@ public class GetEpoxyReceiptQueryHandler(IApplicationDbContext db) : IRequestHan
                              ?? throw new NotFoundException(nameof(EpoxyReceipt), request.Id));
 }
 
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record AddEpoxyReceiptCommand(DateOnly Date, decimal Quantity, string? Note, string? Supplier = null, string? InvoiceNumber = null, decimal? Amount = null)
     : IRequest<Guid>;
 
@@ -157,7 +157,7 @@ public class DeleteEpoxyReceiptCommandHandler(IApplicationDbContext db) : IReque
 }
 
 /// <summary>The supplier and its invoice, usually entered once the invoice arrives after the epoxy.</summary>
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record UpdateEpoxyInvoiceCommand(Guid Id, string? Supplier, string? InvoiceNumber, decimal? Amount) : IRequest;
 
 public class UpdateEpoxyInvoiceCommandValidator : AbstractValidator<UpdateEpoxyInvoiceCommand>
@@ -188,7 +188,7 @@ public class UpdateEpoxyInvoiceCommandHandler(IApplicationDbContext db) : IReque
 }
 
 /// <summary>Request, pay or undo the supplier's cheque for a delivery. <c>On</c> defaults to today.</summary>
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record UpdateEpoxyPaymentCommand(Guid Id, PaymentAction Action, DateOnly? On, string? ChequeNumber) : IRequest;
 
 public class UpdateEpoxyPaymentCommandValidator : AbstractValidator<UpdateEpoxyPaymentCommand>

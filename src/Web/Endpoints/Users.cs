@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Canon.Projects.Web.Endpoints;
 
-public sealed record UpdateUserRequest(string DisplayName, string Role, bool IsActive);
+public sealed record UpdateUserRequest(string DisplayName, string Role, bool IsActive, Guid? EngineerId = null);
 
 public sealed record ResetPasswordRequest(string Password);
 
@@ -27,7 +27,7 @@ public class Users : IEndpointGroup
 
     public static async Task<NoContent> UpdateUser(ISender sender, string id, UpdateUserRequest request)
     {
-        await sender.Send(new UpdateUserCommand(id, request.DisplayName, request.Role, request.IsActive));
+        await sender.Send(new UpdateUserCommand(id, request.DisplayName, request.Role, request.IsActive, request.EngineerId));
         return TypedResults.NoContent();
     }
 

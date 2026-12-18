@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217112435_SiteDocumentsAndSupplierCheques";
+    public override string LastMigrationId => "20261218035123_EngineerAccountsAndSiteFacts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -277,6 +277,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("TEXT");
 
+                b.Property<DateOnly?>("EarthingCertificateOn")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("ElectricalCable")
                     .HasMaxLength(50)
                     .HasColumnType("TEXT");
@@ -298,6 +301,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("FundsReceivedOn")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("HandoverHold")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Hospital")
                     .HasMaxLength(300)
                     .HasColumnType("TEXT");
@@ -312,10 +318,16 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDelivered")
                     .HasColumnType("INTEGER");
 
+                b.Property<DateOnly?>("KeysReceivedOn")
+                    .HasColumnType("TEXT");
+
                 b.Property<DateTimeOffset>("LastModified")
                     .HasColumnType("TEXT");
 
                 b.Property<decimal>("LeadGlass")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly?>("LeakageCertificateOn")
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
@@ -489,6 +501,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("INTEGER");
+
+                b.Property<Guid?>("EngineerId")
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("INTEGER");

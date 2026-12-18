@@ -43,7 +43,7 @@ public class EngineerFieldsValidator<T> : AbstractValidator<T> where T : Enginee
     }
 }
 
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record CreateEngineerCommand : EngineerFields, IRequest<Guid>;
 
 public class CreateEngineerCommandValidator(IApplicationDbContext db)
@@ -60,7 +60,7 @@ public class CreateEngineerCommandHandler(IApplicationDbContext db) : IRequestHa
     }
 }
 
-[Authorize(Roles = Roles.Editors)]
+[Authorize(Roles = Roles.Editors, AllSites = true)]
 public record UpdateEngineerCommand : EngineerFields, IRequest
 {
     public Guid Id { get; init; }

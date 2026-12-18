@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, FileWarning, Info, MoreHorizontal, Pencil, Printer, Trash2, Undo2 } from 'lucide-react'
+import { ArrowRight, Check, FileWarning, Info, MoreHorizontal, Pencil, Printer, Trash2, Undo2, FileCheck2 } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import {
   PaymentAction,
@@ -213,6 +213,7 @@ function Documents({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
   return (
     <div className='space-y-5'>
       <DocumentList site={site} docs={own} canEdit={canEdit} />
+      <ReceivedPapers site={site} canEdit={canEdit} />
       <DocumentList
         site={site}
         docs={certificates}
@@ -231,6 +232,32 @@ function Documents({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
         }
       />
     </div>
+  )
+}
+
+/** Papers the site receives rather than prints: the day each arrived, or Add. */
+function ReceivedPapers({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
+  const { t } = useTranslation()
+  const { start } = useFlow()
+  const papers = [
+    ['earthingCertificateOn', 'earthing'],
+    ['leakageCertificateOn', 'leakage'],
+  ] as const
+  return (
+    <ListGroup title={t('documents.received')}>
+      {papers.map(([key, name]) => (
+        <ListRow
+          key={key}
+          icon={site[key] ? FileCheck2 : FileWarning}
+          iconClassName={site[key] ? 'bg-success/15 text-success' : 'bg-warning/20 text-warning-foreground'}
+          label={t(`documents.${name}`)}
+          hint={site[key] ? t('documents.receivedOn', { date: date(site[key]) }) : t('documents.notReceived')}
+          placeholder={canEdit ? (site[key] ? t('common.edit') : t('journey.add')) : undefined}
+          missing={!site[key]}
+          onClick={canEdit ? () => start({ kind: 'facts', siteId: site.id, facts: [key] }) : undefined}
+        />
+      ))}
+    </ListGroup>
   )
 }
 

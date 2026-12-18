@@ -26,8 +26,12 @@ describe('journeyOf', () => {
 
   it('asks a new site only for what it lacks, and never for the hospital', () => {
     const contract = journeyOf(site({ contractNumber: '53' }))[0]
-    expect(contract.missing).toEqual(['finalInvoice', 'invoiceNumber'])
+    expect(contract.missing).toEqual([])
     expect(contract.facts).toContain('hospital')
+  })
+
+  it('asks for the final invoice only once the site is handed over', () => {
+    expect(journeyOf(site({ contractNumber: '53', isDelivered: true }))[0].missing).toEqual(['finalInvoice', 'invoiceNumber'])
   })
 
   it('moves on as the site is paid, installed and handed over', () => {

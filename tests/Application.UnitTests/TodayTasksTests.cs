@@ -38,12 +38,26 @@ public class TodayTasksTests
     }
 
     [Test]
-    public void UnknownInvoice_StillAsksForCheque_AndRemindsOfInvoice()
+    public void UnknownInvoice_StillAsksForCheque_AndAsksForInvoiceOnlyOnceHandedOver()
     {
-        var tasks = Build([NewSite(invoice: null)]);
+        var site = NewSite(invoice: null);
+        var tasks = Build([site]);
 
         tasks.Single(t => t.Kind == TaskKind.RequestCheque).Amount.ShouldBeNull();
-        tasks.Single(t => t.Kind == TaskKind.MissingInvoice).Urgency.ShouldBe(TaskUrgency.Soon);
+        tasks.ShouldNotContain(t => t.Kind == TaskKind.MissingInvoice);
+
+        site.IsDelivered = true;
+        Build([site]).Single(t => t.Kind == TaskKind.MissingInvoice).Urgency.ShouldBe(TaskUrgency.Soon);
+    }
+
+    [Test]
+    public void NotHandedOver_CarriesTheReason()
+    {
+        var site = NewSite();
+        site.RecordPayment(Stage.S60, Today.AddDays(-5), "1");
+        site.HandoverHold = "في انتظار التكييف";
+
+        Build([site]).Single(t => t.Kind == TaskKind.ConfirmHandover).Note.ShouldBe("في انتظار التكييف");
     }
 
     [Test]

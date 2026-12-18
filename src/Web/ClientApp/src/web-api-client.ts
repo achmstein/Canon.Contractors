@@ -2004,7 +2004,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
+    keysReceivedOn?: string | undefined;
+    earthingCertificateOn?: string | undefined;
+    leakageCertificateOn?: string | undefined;
     isDelivered?: boolean;
+    handoverHold?: string | undefined;
     fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
@@ -2045,7 +2049,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
+            this.keysReceivedOn = _data["keysReceivedOn"];
+            this.earthingCertificateOn = _data["earthingCertificateOn"];
+            this.leakageCertificateOn = _data["leakageCertificateOn"];
             this.isDelivered = _data["isDelivered"];
+            this.handoverHold = _data["handoverHold"];
             this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
@@ -2084,7 +2092,11 @@ export class CreateSiteCommand implements ICreateSiteCommand {
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
+        data["keysReceivedOn"] = this.keysReceivedOn;
+        data["earthingCertificateOn"] = this.earthingCertificateOn;
+        data["leakageCertificateOn"] = this.leakageCertificateOn;
         data["isDelivered"] = this.isDelivered;
+        data["handoverHold"] = this.handoverHold;
         data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
@@ -2112,7 +2124,11 @@ export interface ICreateSiteCommand {
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
+    keysReceivedOn?: string | undefined;
+    earthingCertificateOn?: string | undefined;
+    leakageCertificateOn?: string | undefined;
     isDelivered?: boolean;
+    handoverHold?: string | undefined;
     fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
@@ -2126,6 +2142,7 @@ export class CreateUserCommand implements ICreateUserCommand {
     displayName!: string;
     role!: string;
     password!: string;
+    engineerId?: string | undefined;
 
     [key: string]: any;
 
@@ -2148,6 +2165,7 @@ export class CreateUserCommand implements ICreateUserCommand {
             this.displayName = _data["displayName"];
             this.role = _data["role"];
             this.password = _data["password"];
+            this.engineerId = _data["engineerId"];
         }
     }
 
@@ -2168,6 +2186,7 @@ export class CreateUserCommand implements ICreateUserCommand {
         data["displayName"] = this.displayName;
         data["role"] = this.role;
         data["password"] = this.password;
+        data["engineerId"] = this.engineerId;
         return data;
     }
 }
@@ -2177,6 +2196,7 @@ export interface ICreateUserCommand {
     displayName: string;
     role: string;
     password: string;
+    engineerId?: string | undefined;
 
     [key: string]: any;
 }
@@ -2893,6 +2913,7 @@ export class MeDto implements IMeDto {
     displayName!: string;
     role!: string;
     mustChangePassword!: boolean;
+    engineerId!: string | undefined;
 
     [key: string]: any;
 
@@ -2916,6 +2937,7 @@ export class MeDto implements IMeDto {
             this.displayName = _data["displayName"];
             this.role = _data["role"];
             this.mustChangePassword = _data["mustChangePassword"];
+            this.engineerId = _data["engineerId"];
         }
     }
 
@@ -2937,6 +2959,7 @@ export class MeDto implements IMeDto {
         data["displayName"] = this.displayName;
         data["role"] = this.role;
         data["mustChangePassword"] = this.mustChangePassword;
+        data["engineerId"] = this.engineerId;
         return data;
     }
 }
@@ -2947,6 +2970,7 @@ export interface IMeDto {
     displayName: string;
     role: string;
     mustChangePassword: boolean;
+    engineerId: string | undefined;
 
     [key: string]: any;
 }
@@ -3360,7 +3384,11 @@ export class SiteDto implements ISiteDto {
     finalInvoice!: number | undefined;
     leadGlass!: number;
     acUnits!: number;
+    keysReceivedOn!: string | undefined;
+    earthingCertificateOn!: string | undefined;
+    leakageCertificateOn!: string | undefined;
     isDelivered!: boolean;
+    handoverHold!: string | undefined;
     fundsReceivedOn!: string | undefined;
     epoxySupply!: EpoxySupply;
     epoxyQuantity!: number | undefined;
@@ -3427,7 +3455,11 @@ export class SiteDto implements ISiteDto {
             this.finalInvoice = _data["finalInvoice"];
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
+            this.keysReceivedOn = _data["keysReceivedOn"];
+            this.earthingCertificateOn = _data["earthingCertificateOn"];
+            this.leakageCertificateOn = _data["leakageCertificateOn"];
             this.isDelivered = _data["isDelivered"];
+            this.handoverHold = _data["handoverHold"];
             this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
@@ -3495,7 +3527,11 @@ export class SiteDto implements ISiteDto {
         data["finalInvoice"] = this.finalInvoice;
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
+        data["keysReceivedOn"] = this.keysReceivedOn;
+        data["earthingCertificateOn"] = this.earthingCertificateOn;
+        data["leakageCertificateOn"] = this.leakageCertificateOn;
         data["isDelivered"] = this.isDelivered;
+        data["handoverHold"] = this.handoverHold;
         data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
@@ -3548,7 +3584,11 @@ export interface ISiteDto {
     finalInvoice: number | undefined;
     leadGlass: number;
     acUnits: number;
+    keysReceivedOn: string | undefined;
+    earthingCertificateOn: string | undefined;
+    leakageCertificateOn: string | undefined;
     isDelivered: boolean;
+    handoverHold: string | undefined;
     fundsReceivedOn: string | undefined;
     epoxySupply: EpoxySupply;
     epoxyQuantity: number | undefined;
@@ -3905,6 +3945,7 @@ export class TodayTask implements ITodayTask {
     count?: number | undefined;
     quantity?: number | undefined;
     payee?: string | undefined;
+    note?: string | undefined;
 
     [key: string]: any;
 
@@ -3938,6 +3979,7 @@ export class TodayTask implements ITodayTask {
             this.count = _data["count"];
             this.quantity = _data["quantity"];
             this.payee = _data["payee"];
+            this.note = _data["note"];
         }
     }
 
@@ -3969,6 +4011,7 @@ export class TodayTask implements ITodayTask {
         data["count"] = this.count;
         data["quantity"] = this.quantity;
         data["payee"] = this.payee;
+        data["note"] = this.note;
         return data;
     }
 }
@@ -3989,6 +4032,7 @@ export interface ITodayTask {
     count?: number | undefined;
     quantity?: number | undefined;
     payee?: string | undefined;
+    note?: string | undefined;
 
     [key: string]: any;
 }
@@ -4306,7 +4350,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
+    keysReceivedOn?: string | undefined;
+    earthingCertificateOn?: string | undefined;
+    leakageCertificateOn?: string | undefined;
     isDelivered?: boolean;
+    handoverHold?: string | undefined;
     fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
@@ -4349,7 +4397,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
             this.leadGlass = _data["leadGlass"];
             this.acUnits = _data["acUnits"];
             this.finalInvoice = _data["finalInvoice"];
+            this.keysReceivedOn = _data["keysReceivedOn"];
+            this.earthingCertificateOn = _data["earthingCertificateOn"];
+            this.leakageCertificateOn = _data["leakageCertificateOn"];
             this.isDelivered = _data["isDelivered"];
+            this.handoverHold = _data["handoverHold"];
             this.fundsReceivedOn = _data["fundsReceivedOn"];
             this.epoxySupply = _data["epoxySupply"];
             this.epoxyQuantity = _data["epoxyQuantity"];
@@ -4390,7 +4442,11 @@ export class UpdateSiteCommand implements IUpdateSiteCommand {
         data["leadGlass"] = this.leadGlass;
         data["acUnits"] = this.acUnits;
         data["finalInvoice"] = this.finalInvoice;
+        data["keysReceivedOn"] = this.keysReceivedOn;
+        data["earthingCertificateOn"] = this.earthingCertificateOn;
+        data["leakageCertificateOn"] = this.leakageCertificateOn;
         data["isDelivered"] = this.isDelivered;
+        data["handoverHold"] = this.handoverHold;
         data["fundsReceivedOn"] = this.fundsReceivedOn;
         data["epoxySupply"] = this.epoxySupply;
         data["epoxyQuantity"] = this.epoxyQuantity;
@@ -4420,7 +4476,11 @@ export interface IUpdateSiteCommand {
     leadGlass?: number;
     acUnits?: number;
     finalInvoice?: number | undefined;
+    keysReceivedOn?: string | undefined;
+    earthingCertificateOn?: string | undefined;
+    leakageCertificateOn?: string | undefined;
     isDelivered?: boolean;
+    handoverHold?: string | undefined;
     fundsReceivedOn?: string | undefined;
     epoxySupply?: EpoxySupply;
     epoxyQuantity?: number | undefined;
@@ -4433,6 +4493,7 @@ export class UpdateUserRequest implements IUpdateUserRequest {
     displayName!: string;
     role!: string;
     isActive!: boolean;
+    engineerId?: string | undefined;
 
     [key: string]: any;
 
@@ -4454,6 +4515,7 @@ export class UpdateUserRequest implements IUpdateUserRequest {
             this.displayName = _data["displayName"];
             this.role = _data["role"];
             this.isActive = _data["isActive"];
+            this.engineerId = _data["engineerId"];
         }
     }
 
@@ -4473,6 +4535,7 @@ export class UpdateUserRequest implements IUpdateUserRequest {
         data["displayName"] = this.displayName;
         data["role"] = this.role;
         data["isActive"] = this.isActive;
+        data["engineerId"] = this.engineerId;
         return data;
     }
 }
@@ -4481,6 +4544,7 @@ export interface IUpdateUserRequest {
     displayName: string;
     role: string;
     isActive: boolean;
+    engineerId?: string | undefined;
 
     [key: string]: any;
 }
@@ -4492,6 +4556,7 @@ export class UserDto implements IUserDto {
     role!: string;
     isActive!: boolean;
     isLockedOut!: boolean;
+    engineerId!: string | undefined;
 
     [key: string]: any;
 
@@ -4516,6 +4581,7 @@ export class UserDto implements IUserDto {
             this.role = _data["role"];
             this.isActive = _data["isActive"];
             this.isLockedOut = _data["isLockedOut"];
+            this.engineerId = _data["engineerId"];
         }
     }
 
@@ -4538,6 +4604,7 @@ export class UserDto implements IUserDto {
         data["role"] = this.role;
         data["isActive"] = this.isActive;
         data["isLockedOut"] = this.isLockedOut;
+        data["engineerId"] = this.engineerId;
         return data;
     }
 }
@@ -4549,6 +4616,7 @@ export interface IUserDto {
     role: string;
     isActive: boolean;
     isLockedOut: boolean;
+    engineerId: string | undefined;
 
     [key: string]: any;
 }

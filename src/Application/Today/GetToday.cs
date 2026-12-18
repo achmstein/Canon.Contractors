@@ -12,7 +12,7 @@ public sealed record TodayDto(IReadOnlyList<TodayTask> Tasks);
 [Authorize]
 public record GetTodayQuery : IRequest<TodayDto>;
 
-public class GetTodayQueryHandler(SiteViews views, IApplicationDbContext db) : IRequestHandler<GetTodayQuery, TodayDto>
+public class GetTodayQueryHandler(SiteViews views, IApplicationDbContext db, SiteScope scope) : IRequestHandler<GetTodayQuery, TodayDto>
 {
     public async Task<TodayDto> Handle(GetTodayQuery request, CancellationToken cancellationToken)
     {
@@ -21,6 +21,10 @@ public class GetTodayQueryHandler(SiteViews views, IApplicationDbContext db) : I
         var receipts = await db.EpoxyReceipts.AsNoTracking().ToListAsync(cancellationToken);
         var used = all.Where(v => v.Site.EpoxySupply == EpoxySupply.OnUs).Sum(v => v.Site.EpoxyQuantity ?? 0);
         var epoxy = EpoxySummary.From(settings, receipts.Sum(r => r.Quantity), used);
-        return new TodayDto(TodayTasks.Build(all, receipts, epoxy, settings, views.Today));
+        var tasks = TodayTasks.Build(all, receipts, epoxy, settings, views.Today);
+        // The epoxy stock and its supplier are the company's: not an engineer's work.
+        if (await scope.EngineerAsync() is not null)
+            tasks = tasks.Where(t => t.Kind is not (TaskKind.EpoxyStock or TaskKind.EpoxyCheque)).ToList();
+        return new TodayDto(tasks);
     }
 }

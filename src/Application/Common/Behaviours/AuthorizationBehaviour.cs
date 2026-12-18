@@ -5,7 +5,7 @@ using Canon.Projects.Application.Common.Security;
 
 namespace Canon.Projects.Application.Common.Behaviours;
 
-public class AuthorizationBehaviour<TRequest, TResponse>(IUser user) : IPipelineBehavior<TRequest, TResponse>
+public class AuthorizationBehaviour<TRequest, TResponse>(IUser user, SiteScope scope) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
@@ -20,6 +20,8 @@ public class AuthorizationBehaviour<TRequest, TResponse>(IUser user) : IPipeline
             var allowed = roles.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (!allowed.Any(user.Roles.Contains)) throw new ForbiddenAccessException();
         }
+
+        if (attributes.Any(a => a.AllSites) && await scope.EngineerAsync() is not null) throw new ForbiddenAccessException();
 
         return await next(cancellationToken);
     }

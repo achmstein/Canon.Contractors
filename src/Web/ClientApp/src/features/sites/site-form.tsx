@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { siteFields } from './site-fields'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@/lib/toast'
@@ -104,6 +105,8 @@ export function SiteForm({
   const save = useMutation({
     mutationFn: () => {
       const fields = {
+        // What this form does not show (keys, certificates, why not handed over) stays as it is.
+        ...(site ? siteFields(site) : {}),
         contractorId: form.contractorId,
         engineerId: form.engineerId,
         name: form.name,

@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { OptionSelect } from '@/components/option-select'
 import { StatusBadge } from '@/components/status-badge'
+import { useEngineers } from '@/lib/queries'
 
 const ROLES = ['Admin', 'Editor', 'Viewer']
 
@@ -22,6 +23,8 @@ export function Users() {
   const { t } = useTranslation()
   const users = useQuery({ queryKey: ['users'], queryFn: () => usersApi.getUsers() })
   const [editing, setEditing] = useState<UserDto | 'new'>()
+  const engineers = useEngineers().data ?? []
+  const engineerName = (id: string) => engineers.find((e) => e.id === id)?.name ?? ''
 
   return (
     <div className='space-y-3'>
@@ -40,6 +43,7 @@ export function Users() {
               </div>
               <div className='text-xs text-muted-foreground'>
                 <span dir='ltr'>{u.userName}</span> · {t(`role.${u.role}`)}
+                {u.engineerId && <> · {t('users.onlySitesOf', { name: engineerName(u.engineerId) })}</>}
               </div>
             </div>
             <Button variant='ghost' size='icon' aria-label={t('common.edit')} onClick={() => setEditing(u)}>
@@ -60,11 +64,12 @@ function NewUser({ onClose }: { onClose: () => void }) {
   const [userName, setUserName] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [role, setRole] = useState('Editor')
+  const [engineerId, setEngineerId] = useState<string>()
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string[]>>({})
 
   const save = useMutation({
-    mutationFn: () => usersApi.createUser(new CreateUserCommand({ userName, displayName, role, password })),
+    mutationFn: () => usersApi.createUser(new CreateUserCommand({ userName, displayName, role, password, engineerId: role === 'Admin' ? undefined : engineerId })),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
       toast.success(t('users.created'))
@@ -101,6 +106,7 @@ function NewUser({ onClose }: { onClose: () => void }) {
               <OptionSelect id='u-role' value={role} onChange={(v) => setRole(v ?? 'Editor')} options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
               <FieldDescription>{t(`roleHint.${role}`)}</FieldDescription>
             </Field>
+            {role !== 'Admin' && <SitesField id='u-sites' value={engineerId} onChange={setEngineerId} />}
             <Field>
               <FieldLabel htmlFor='u-pass'>{t('users.firstPassword')}</FieldLabel>
               <Input id='u-pass' dir='ltr' className='rtl:text-right' required autoComplete='new-password' value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -129,12 +135,13 @@ function EditUser({ user, onClose }: { user: UserDto; onClose: () => void }) {
   const [displayName, setDisplayName] = useState(user.displayName)
   const [role, setRole] = useState(user.role)
   const [isActive, setIsActive] = useState(user.isActive)
+  const [engineerId, setEngineerId] = useState(user.engineerId ?? undefined)
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string[]>>({})
 
   const save = useMutation({
     mutationFn: async () => {
-      await usersApi.updateUser(user.id, new UpdateUserRequest({ displayName, role, isActive }))
+      await usersApi.updateUser(user.id, new UpdateUserRequest({ displayName, role, isActive, engineerId: role === 'Admin' ? undefined : engineerId }))
       if (password) await usersApi.resetUserPassword(user.id, new ResetPasswordRequest({ password }))
     },
     onSuccess: () => {
@@ -169,6 +176,7 @@ function EditUser({ user, onClose }: { user: UserDto; onClose: () => void }) {
               <FieldLabel htmlFor='eu-role'>{t('users.role')}</FieldLabel>
               <OptionSelect id='eu-role' value={role} onChange={(v) => setRole(v ?? role)} options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
             </Field>
+            {role !== 'Admin' && <SitesField id='eu-sites' value={engineerId} onChange={setEngineerId} />}
             <Label className='flex items-center justify-between gap-3'>
               {t('common.active')}
               <ToggleSwitch checked={isActive} onCheckedChange={setIsActive} />
@@ -192,5 +200,26 @@ function EditUser({ user, onClose }: { user: UserDto; onClose: () => void }) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/**
+ * Which sites the account sees: all of them, or only one engineer's. Its role still decides
+ * whether it can change them, so "view only" and "view and edit" are both one choice away.
+ */
+function SitesField({ id, value, onChange }: { id: string; value?: string; onChange: (id?: string) => void }) {
+  const { t } = useTranslation()
+  const engineers = useEngineers().data ?? []
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{t('users.sites')}</FieldLabel>
+      <OptionSelect
+        id={id}
+        value={value ?? 'all'}
+        onChange={(v) => onChange(!v || v === 'all' ? undefined : v)}
+        options={[{ value: 'all', label: t('users.allSites') }, ...engineers.map((e) => ({ value: e.id, label: t('users.sitesOf', { name: e.name }) }))]}
+      />
+      <FieldDescription>{t(value ? 'users.sitesOfHint' : 'users.allSitesHint')}</FieldDescription>
+    </Field>
   )
 }

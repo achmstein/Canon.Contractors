@@ -69,7 +69,9 @@ public static class SiteCalculator
             alerts.Add(SiteAlert.ChequeDue);
         if ((phase is SitePhase.NotStarted or SitePhase.InProgress) && site.Created != default && idleDays > settings.NoProgressDays)
             alerts.Add(SiteAlert.NoProgress);
-        if (site.FinalInvoice is null) alerts.Add(SiteAlert.MissingInvoice);
+        // The final invoice comes with the hand-over: it is missing only once the 80% is due.
+        if (site.FinalInvoice is null && (site.IsDelivered || site.Payment80.Status != PaymentStatus.NotRequested))
+            alerts.Add(SiteAlert.MissingInvoice);
         if (isDuplicate) alerts.Add(SiteAlert.Duplicate);
         if (site.EpoxySupply == EpoxySupply.OnUs && site.EpoxyQuantity is null) alerts.Add(SiteAlert.EpoxyQuantityMissing);
 

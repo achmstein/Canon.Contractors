@@ -54,8 +54,20 @@ public class Site : BaseEntity
     /// <summary>The day the air conditioning was supplied and installed. Its 90% cheque falls due on it.</summary>
     public DateOnly? AcInstalledOn { get; set; }
 
+    /// <summary>The day the site's keys were received.</summary>
+    public DateOnly? KeysReceivedOn { get; set; }
+
+    /// <summary>The day the earthing certificate (شهادة الأرضي) was received.</summary>
+    public DateOnly? EarthingCertificateOn { get; set; }
+
+    /// <summary>The day the radiation leakage measurement certificate (شهادة قياس التسريب) was received.</summary>
+    public DateOnly? LeakageCertificateOn { get; set; }
+
     /// <summary>The site was handed over to the client. The 80% stage falls due on it.</summary>
     public bool IsDelivered { get; set; }
+
+    /// <summary>Why the site is not handed over yet, as last answered. Cleared once it is handed over.</summary>
+    public string? HandoverHold { get; set; }
 
     /// <summary>
     /// The day the contract dues were received. They arrive once for the whole contract, so every site
