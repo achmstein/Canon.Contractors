@@ -121,7 +121,8 @@
     "afterInvoice": "بعد المستخلص",
     "amountsAfterInvoice": "تظهر المبالغ بعد إدخال المستخلص النهائي، فكل شيك نسبة منه.",
     "addInvoice": "أضف المستخلص",
-    "keysReceivedOn": "استلام مفاتيح الموقع"
+    "keysReceivedOn": "استلام مفاتيح الموقع",
+    "paidThisMonth": "صُرف هذا الشهر"
   },
   "alert": {
     "Duplicate": "مكرر",
@@ -261,7 +262,8 @@
     "Updated": "تعديل",
     "Deleted": "حذف",
     "Imported": "استيراد",
-    "system": "النظام"
+    "system": "النظام",
+    "acTranche": "دفعة التكييف {{stage}}%"
   },
   "fields": {
     "Name": "الاسم",
@@ -288,7 +290,17 @@
     "InstalledOn": "تاريخ التركيب",
     "WarrantyMonths": "مدة الضمان",
     "InvoiceNumber": "رقم الفاتورة",
-    "VatIncluded": "شامل الضريبة"
+    "VatIncluded": "شامل الضريبة",
+    "ElectricalCable": "كابل الكهرباء",
+    "BreakerAmps": "القاطع (أمبير)",
+    "AcSupplier": "مورد التكييفات",
+    "AcInvoiceNumber": "رقم فاتورة التكييفات",
+    "AcInstalledOn": "تاريخ توريد وتركيب التكييفات",
+    "KeysReceivedOn": "استلام مفاتيح الموقع",
+    "EarthingCertificateOn": "شهادة الأرضي",
+    "LeakageCertificateOn": "شهادة قياس التسريب",
+    "HandoverHold": "سبب عدم التسليم",
+    "SortOrder": "الترتيب"
   },
   "errors": {
     "401": {
@@ -347,7 +359,9 @@
     "blocked": {
       "NotDelivered": "في انتظار تسليم الموقع",
       "WaitingPeriod": "{{stage}}% تستحق في {{date}}",
-      "FundsNotReceived": "في انتظار مستحقات العقد"
+      "FundsNotReceived": "في انتظار مستحقات العقد",
+      "EarlierStageUnpaid": "في انتظار صرف الدفعة السابقة",
+      "NotInstalled": "في انتظار تركيب التكييفات"
     }
   },
   "cheque": {
@@ -577,7 +591,8 @@
       "total": "المجموع {{amount}}",
       "more": "عرض الكل ({{count}})",
       "less": "عرض أقل",
-      "late": "المتأخر منها {{count}}"
+      "late": "المتأخر منها {{count}}",
+      "EpoxyStock": "رصيد الإيبوكسي"
     },
     "row": {
       "stage": "دفعة {{stage}}%",
@@ -684,7 +699,10 @@
         "acSupplier": "التكييفات",
         "acUnits": "التكييفات",
         "acInvoiceNumber": "التكييفات",
-        "acInstalledOn": "تركيب التكييفات"
+        "acInstalledOn": "تركيب التكييفات",
+        "keysReceivedOn": "مفاتيح الموقع",
+        "earthingCertificateOn": "الشهادات",
+        "leakageCertificateOn": "الشهادات"
       },
       "modelFilled": "مُلئ تلقائيًا: {{what}}.",
       "modelLearned": "من مواقعك بهذا الطراز ({{count}}). غيّر ما يختلف.",

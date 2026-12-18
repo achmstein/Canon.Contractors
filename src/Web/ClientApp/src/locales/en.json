@@ -121,7 +121,8 @@
     "afterInvoice": "after the invoice",
     "amountsAfterInvoice": "The amounts show once the final invoice is entered. Each cheque is a share of it.",
     "addInvoice": "Add the invoice",
-    "keysReceivedOn": "Site keys received"
+    "keysReceivedOn": "Site keys received",
+    "paidThisMonth": "Paid this month"
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -263,7 +264,8 @@
     "Updated": "Updated",
     "Deleted": "Deleted",
     "Imported": "Imported",
-    "system": "System"
+    "system": "System",
+    "acTranche": "A/C {{stage}}% cheque"
   },
   "fields": {
     "Name": "Name",
@@ -290,7 +292,17 @@
     "InstalledOn": "Installed on",
     "WarrantyMonths": "Warranty",
     "InvoiceNumber": "Invoice number",
-    "VatIncluded": "Includes VAT"
+    "VatIncluded": "Includes VAT",
+    "ElectricalCable": "Electrical cable",
+    "BreakerAmps": "Breaker (A)",
+    "AcSupplier": "A/C supplier",
+    "AcInvoiceNumber": "A/C invoice number",
+    "AcInstalledOn": "A/C supplied and installed on",
+    "KeysReceivedOn": "Site keys received",
+    "EarthingCertificateOn": "Earthing certificate",
+    "LeakageCertificateOn": "Leakage measurement certificate",
+    "HandoverHold": "Why not handed over",
+    "SortOrder": "Order"
   },
   "errors": {
     "401": {
@@ -349,7 +361,9 @@
     "blocked": {
       "NotDelivered": "Waiting for hand-over",
       "WaitingPeriod": "{{stage}}% due {{date}}",
-      "FundsNotReceived": "Waiting for the contract dues"
+      "FundsNotReceived": "Waiting for the contract dues",
+      "EarlierStageUnpaid": "Waiting for the earlier cheque",
+      "NotInstalled": "Waiting for the A/C installation"
     }
   },
   "cheque": {
@@ -582,7 +596,8 @@
       "more": "Show all {{count}}",
       "less": "Show less",
       "late_one": "1 late",
-      "late_other": "{{count}} late"
+      "late_other": "{{count}} late",
+      "EpoxyStock": "Epoxy stock"
     },
     "row": {
       "stage": "{{stage}}%",
@@ -689,7 +704,10 @@
         "acSupplier": "Air conditioning",
         "acUnits": "Air conditioning",
         "acInvoiceNumber": "Air conditioning",
-        "acInstalledOn": "Air conditioning installation"
+        "acInstalledOn": "Air conditioning installation",
+        "keysReceivedOn": "Site keys",
+        "earthingCertificateOn": "Certificates",
+        "leakageCertificateOn": "Certificates"
       },
       "modelFilled": "Filled in: {{what}}.",
       "modelLearned_one": "Learned from 1 of your sites with this model. Change any that differ.",

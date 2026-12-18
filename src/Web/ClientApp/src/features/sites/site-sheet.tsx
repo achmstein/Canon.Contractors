@@ -15,7 +15,7 @@ import {
 } from '@/web-api-client'
 import { sitesApi } from '@/lib/api'
 import { date, dateTime, money, percent } from '@/lib/format'
-import { useRefresh } from '@/lib/queries'
+import { useContractors, useEngineers, useRefresh } from '@/lib/queries'
 import { alertTone, phaseTone } from '@/lib/tone'
 import { cn } from '@/lib/utils'
 import { useCanEdit, useIsAdmin } from '@/stores/auth-store'
@@ -519,10 +519,12 @@ function usePaymentUpdate(site: SiteDto, track: Track) {
 function History({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
   const query = useQuery({ queryKey: ['site-history', id], queryFn: () => sitesApi.getSiteHistory(id) })
+  const contractors = useContractors().data ?? []
+  const engineers = useEngineers().data ?? []
   // A stage's cheque is logged as e.g. "Payment80.Status": shown as "80% stage · status".
   const field = (name: string) => {
-    const m = /^Payment(\d+)\.(\w+)$/.exec(name)
-    if (m) return `${t('dashboard.tranche', { stage: m[1] })} · ${t(`fields.payment.${m[2]}`)}`
+    const m = /^(Ac)?Payment(\d+)\.(\w+)$/.exec(name)
+    if (m) return `${t(m[1] ? 'history.acTranche' : 'dashboard.tranche', { stage: m[2] })} · ${t(`fields.payment.${m[3]}`)}`
     return i18n.exists(`fields.${name}`) ? t(`fields.${name}`) : name
   }
   const value = (name: string, v: string | undefined) => {
@@ -531,6 +533,10 @@ function History({ id }: { id: string }) {
     if (name === 'EpoxySupply') return t(`epoxySupply.${v}`)
     if (v === 'true') return t('common.yes')
     if (v === 'false') return t('common.no')
+    // People and firms by name, days as the app writes them, not as stored.
+    if (name === 'ContractorId') return contractors.find((c) => c.id === v)?.name ?? '—'
+    if (name === 'EngineerId') return engineers.find((e) => e.id === v)?.name ?? '—'
+    if (/^\d{4}-\d{2}-\d{2}/.test(v)) return date(v.slice(0, 10))
     return v
   }
 

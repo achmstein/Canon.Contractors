@@ -101,20 +101,20 @@ export function Reports() {
       </div>
 
       <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
-        <Tile label={t('dashboard.paidThisMonth')} value={money(totals.paidThisMonth)} />
+        <Tile label={t('dashboard.paidThisMonth')} value={money(totals.paidThisMonth)} to={{ paid: 'month' }} />
         <Tile
           label={t('dashboard.followUp')}
           value={totals.needsFollowUp.toLocaleString()}
           tone={totals.needsFollowUp ? 'attention' : undefined}
-          to='followUp'
+          to={{ view: 'followUp' }}
         />
         <Tile
           label={t('dashboard.completed')}
           value={totals.completed.toLocaleString()}
           hint={percent(totals.sites ? totals.completed / totals.sites : 0)}
-          to='completed'
+          to={{ view: 'completed' }}
         />
-        <Tile label={t('dashboard.sites')} value={totals.sites.toLocaleString()} hint={`${t('dashboard.delivered')} ${totals.delivered}`} />
+        <Tile label={t('dashboard.sites')} value={totals.sites.toLocaleString()} hint={`${t('dashboard.delivered')} ${totals.delivered}`} to={{}} />
       </div>
 
       <div className='grid gap-4 lg:grid-cols-3'>
@@ -271,13 +271,16 @@ function Tile({
   value: string
   hint?: string
   tone?: 'attention'
-  to?: 'followUp' | 'completed'
+  /** The sites the number counts, opened in the Sites list. */
+  to?: { view?: 'followUp' | 'completed'; paid?: 'month' }
 }) {
   const body = (
-    <Card className={cn('h-full gap-1 px-4 py-4 transition-colors md:px-5', to && 'hover:bg-muted/40')}>
+    <Card className={cn('h-full gap-1 px-4 py-4 transition-colors md:px-5', to && 'hover:bg-muted/40 active:scale-[0.98] active:bg-muted/60')}>
       <div className='flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm'>
         {tone && <StatusDot tone={tone} />}
-        <span className='truncate'>{label}</span>
+        <span className='min-w-0 flex-1 truncate'>{label}</span>
+        {/* A chevron says the tile opens the sites it counts. */}
+        {to && <ChevronLeft className='size-4 shrink-0 text-muted-foreground/60 ltr:rotate-180' />}
       </div>
       <div className='flex min-w-0 items-baseline gap-2'>
         <span className='truncate text-2xl font-semibold sm:text-3xl'>{value}</span>
@@ -286,7 +289,7 @@ function Tile({
     </Card>
   )
   return to ? (
-    <Link to='/sites' search={{ view: to }} className='block'>
+    <Link to='/sites' search={to} className='block transition-transform'>
       {body}
     </Link>
   ) : (

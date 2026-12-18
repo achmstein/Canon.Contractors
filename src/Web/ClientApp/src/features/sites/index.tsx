@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getRouteApi } from '@tanstack/react-router'
-import { Download, Plus, Search } from 'lucide-react'
+import { Download, Plus, Search, X } from 'lucide-react'
 import { SiteAlert, type SiteDto, SitePhase } from '@/web-api-client'
 import { exportUrl } from '@/lib/api'
 import { useContractors, useSites } from '@/lib/queries'
@@ -20,6 +20,12 @@ import { SitesTable } from './sites-table'
 const route = getRouteApi('/_authenticated/sites')
 
 type View = 'all' | 'waiting' | 'followUp' | 'completed'
+
+/** The first day of this month, as the API writes dates (yyyy-mm-dd). */
+const monthStart = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+}
 
 /** The everyday questions, one tap each: which cheques are we waiting for, what needs chasing, what is done. */
 const inView: Record<View, (s: SiteDto) => boolean> = {
@@ -62,9 +68,10 @@ export function Sites() {
         (s) =>
           matches(search.q ?? '', s.name, s.contractNumber, s.contractorName, s.engineerName) &&
           (!search.contractor || s.contractorId === search.contractor) &&
-          (!search.alert || s.alerts.includes(search.alert))
+          (!search.alert || s.alerts.includes(search.alert)) &&
+          (!search.paid || s.payments.some((p) => !!p.paidOn && p.paidOn >= monthStart()))
       ),
-    [sites.data, search.q, search.contractor, search.alert]
+    [sites.data, search.q, search.contractor, search.alert, search.paid]
   )
   const rows = useMemo(() => filtered.filter(inView[view]).sort((a, b) => attentionRank(a) - attentionRank(b)), [filtered, view])
 
@@ -120,6 +127,16 @@ export function Sites() {
           allLabel={t('sites.allAlerts')}
           options={Object.values(SiteAlert).map((a) => ({ value: a, label: t(`alert.${a}`) }))}
         />
+        {search.paid && (
+          <button
+            type='button'
+            onClick={() => set({ paid: undefined })}
+            className='flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-medium text-primary-foreground'
+          >
+            {t('sites.paidThisMonth')}
+            <X className='size-3.5' />
+          </button>
+        )}
         </div>
       </div>
 
