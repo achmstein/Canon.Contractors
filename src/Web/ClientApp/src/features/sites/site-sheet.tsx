@@ -279,9 +279,22 @@ const trackOf = (site: SiteDto, track: Track) =>
 /** The contractor's four cheques and, when the site has air conditioning, its supplier's two. */
 function Payments({ site, canEdit }: { site: SiteDto; canEdit: boolean }) {
   const { t } = useTranslation()
+  const { start } = useFlow()
   const hasAc = site.acUnits > 0 || !!site.acSupplier || site.acPayments.some((p) => p.status !== PaymentStatus.NotRequested)
   return (
     <div className='space-y-6'>
+      {/* Every amount is a share of the final invoice: until it is known, say so and how to add it. */}
+      {site.finalInvoice == null && (
+        <div className='flex items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-3'>
+          <Info className='size-5 shrink-0 text-warning-foreground' />
+          <p className='min-w-0 flex-1 text-sm'>{t('sites.amountsAfterInvoice')}</p>
+          {canEdit && (
+            <Button size='sm' className='shrink-0 rounded-full' onClick={() => start({ kind: 'facts', siteId: site.id, facts: ['finalInvoice', 'invoiceNumber'] })}>
+              {t('sites.addInvoice')}
+            </Button>
+          )}
+        </div>
+      )}
       <PaymentTimeline site={site} track={PaymentTrack.Contractor} canEdit={canEdit} />
       {hasAc && (
         <section className='space-y-3'>
@@ -361,7 +374,7 @@ function PaymentTimeline({ site, track, canEdit }: { site: SiteDto; track: Track
                 <div className='min-w-0 flex-1'>
                   <div className='flex flex-wrap items-baseline gap-x-2'>
                     <span className={cn('text-base font-semibold tabular-nums', !paid && !requested && !isCurrent && 'text-muted-foreground')}>
-                      {known ? money(p.amount) : '—'}
+                      {known ? money(p.amount) : <span className='text-sm font-normal text-muted-foreground'>{t('sites.afterInvoice')}</span>}
                     </span>
                     <span className='text-xs text-muted-foreground'>
                       {t('dashboard.tranche', { stage: p.stage })} · {percent(p.share)}

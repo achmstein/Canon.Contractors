@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { CircleHelp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { UserMenu } from '@/components/user-menu'
 import { TopNav } from './nav'
 
-/** The bar over every page: the logo, the pages (on wider screens), the guide, and the user's menu. */
+/** The bar over every page: the logo, the pages (on wider screens), and the user's menu (help is inside it). */
 export function Header() {
   const { t } = useTranslation()
   return (
@@ -17,11 +15,6 @@ export function Header() {
         </Link>
         <TopNav />
         <div className='ms-auto flex items-center gap-1 self-center'>
-          <Button variant='ghost' size='icon' className='rounded-full text-muted-foreground' asChild>
-            <Link to='/guide' aria-label={t('nav.guide')} title={t('nav.guide')}>
-              <CircleHelp className='size-5' />
-            </Link>
-          </Button>
           <UserMenu />
         </div>
       </div>

@@ -1,46 +1,44 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
-import { ChevronDown, KeyRound, Languages, LogOut, SunMoon, UserRound } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { BookOpen, Download, KeyRound, LogOut, Sparkles, UserRound } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useLanguage, type Language } from '@/context/language-provider'
 import { useTheme } from '@/context/theme-provider'
 import useDialogState from '@/hooks/use-dialog-state'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ListGroup, ListRow } from '@/components/ui/list-group'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { useTour } from '@/features/onboarding/tour-store'
+import { useCanInstall, useInstall } from '@/features/install/install-store'
 
 type Theme = 'light' | 'dark' | 'system'
 
 // Each language under its own name, so it can be found by someone who can't read the current one.
 const LANGUAGES: { code: Language; nativeName: string }[] = [
-  { code: 'en', nativeName: 'English' },
   { code: 'ar', nativeName: 'العربية' },
+  { code: 'en', nativeName: 'English' },
 ]
 
-/** The signed-in user's menu at the end of every page header: who is signed in, language, theme, password, sign out. */
+/**
+ * The signed-in user's button at the end of the header. It opens a sheet (from the bottom on a
+ * phone): who is signed in, language and appearance as one-tap switches, help, password, sign out.
+ */
 export function UserMenu() {
   const { t } = useTranslation()
   const { language, setLanguage } = useLanguage()
   const { theme, setTheme } = useTheme()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useDialogState()
+  const openTour = useTour((s) => s.open)
+  const canInstall = useCanInstall()
+  const install = useInstall((s) => s.install)
   const user = useAuthStore((s) => s.auth.user)
   const displayName = user?.displayName?.trim() ?? ''
   const username = user?.userName ?? ''
   const name = displayName || username
-  const currentLanguage = LANGUAGES.find((lang) => lang.code === language)
 
   // The browser chrome (mobile address bar) follows the theme.
   useEffect(() => {
@@ -49,100 +47,93 @@ export function UserMenu() {
     if (metaThemeColor) metaThemeColor.setAttribute('content', themeColor)
   }, [theme])
 
+  /** Close the sheet, then do what the row asks. */
+  const then = (action: () => void) => () => {
+    setOpen(false)
+    action()
+  }
+
   return (
     <>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button variant='ghost' className='h-10 gap-2 rounded-full ps-1 pe-2'>
-            {/* No profile pictures or initials: the same person icon for everyone. */}
-            <span className='flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground'>
-              <UserRound className='size-4' />
-            </span>
-            <span className='hidden max-w-40 truncate text-sm font-medium md:inline'>
-              {name}
-            </span>
-            <ChevronDown className='h-4 w-4 text-muted-foreground' />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-56'>
-          <DropdownMenuLabel className='font-normal'>
-            <div className='text-sm font-medium break-words'>{name}</div>
-            {displayName && username && displayName !== username && (
-              <div className='text-xs break-words text-muted-foreground'>
-                {username}
-              </div>
-            )}
-          </DropdownMenuLabel>
+      <button
+        type='button'
+        onClick={() => setOpen(true)}
+        aria-haspopup='dialog'
+        aria-label={name}
+        className='flex h-10 items-center gap-2 rounded-full ps-1 pe-1 transition-colors hover:bg-muted md:pe-3'
+      >
+        {/* No profile pictures or initials: the same person icon for everyone. */}
+        <span className='flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground'>
+          <UserRound className='size-4' />
+        </span>
+        <span className='hidden max-w-40 truncate text-sm font-medium md:inline'>{name}</span>
+      </button>
 
-          <DropdownMenuSeparator />
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className='gap-2'>
-              <Languages className='size-4 text-muted-foreground' />
-              <span className='flex-1'>{t('settings.language')}</span>
-              <span className='text-xs text-muted-foreground'>
-                {currentLanguage?.nativeName}
-              </span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
-                value={language}
-                onValueChange={(value) => setLanguage(value as Language)}
-              >
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className='gap-5 sm:max-w-sm'>
+          <div className='flex flex-col items-center gap-2 pt-2 text-center'>
+            <span className='flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground'>
+              <UserRound className='size-7' />
+            </span>
+            <DialogTitle className='text-lg font-semibold'>{name}</DialogTitle>
+            <DialogDescription className='flex items-center gap-2 text-sm text-muted-foreground'>
+              {username && username !== name && <bdi dir='ltr'>{username}</bdi>}
+              {user?.role && <span className='rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium'>{t(`role.${user.role}`)}</span>}
+            </DialogDescription>
+          </div>
+
+          <div className='grid grid-cols-1 gap-3'>
+            <Setting label={t('settings.language')}>
+              <SegmentedControl aria-label={t('settings.language')} value={language} onValueChange={(v) => v && setLanguage(v as Language)} className='h-10 w-full'>
                 {LANGUAGES.map((lang) => (
-                  <DropdownMenuRadioItem key={lang.code} value={lang.code}>
+                  <SegmentedControlItem key={lang.code} value={lang.code} className='flex-1'>
                     {lang.nativeName}
-                  </DropdownMenuRadioItem>
+                  </SegmentedControlItem>
                 ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+              </SegmentedControl>
+            </Setting>
+            <Setting label={t('settings.appearance')}>
+              <SegmentedControl aria-label={t('settings.appearance')} value={theme} onValueChange={(v) => v && setTheme(v as Theme)} className='h-10 w-full'>
+                {(['light', 'dark', 'system'] as const).map((v) => (
+                  <SegmentedControlItem key={v} value={v} className='flex-1'>
+                    {t(`settings.theme.${v}`)}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </Setting>
+          </div>
 
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className='gap-2'>
-              <SunMoon className='size-4 text-muted-foreground' />
-              <span className='flex-1'>{t('settings.appearance')}</span>
-              <span className='text-xs text-muted-foreground'>
-                {t(`settings.theme.${theme}`)}
-              </span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
-                value={theme}
-                onValueChange={(value) => setTheme(value as Theme)}
-              >
-                <DropdownMenuRadioItem value='light'>
-                  {t('settings.theme.light')}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value='dark'>
-                  {t('settings.theme.dark')}
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value='system'>
-                  {t('settings.theme.system')}
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+          <ListGroup>
+            <ListRow icon={BookOpen} label={t('profile.guide')} onClick={then(() => void navigate({ to: '/guide' }))} />
+            <ListRow icon={Sparkles} label={t('tour.again')} onClick={then(() => openTour('tour'))} />
+            {canInstall && (
+              <ListRow icon={Download} iconClassName='bg-primary text-primary-foreground' label={t('install.title')} onClick={then(() => void install())} />
+            )}
+            <ListRow icon={KeyRound} label={t('auth.changePassword')} onClick={then(() => void navigate({ to: '/change-password' }))} />
+          </ListGroup>
 
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to='/change-password'>
-              <KeyRound />
-              {t('auth.changePassword')}
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant='destructive'
-            onClick={() => setSignOutOpen(true)}
-          >
-            <LogOut />
-            {t('auth.signOut')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <ListGroup>
+            <ListRow
+              icon={LogOut}
+              iconClassName='bg-destructive/10 text-destructive'
+              label={<span className='font-medium text-destructive'>{t('auth.signOut')}</span>}
+              onClick={then(() => setSignOutOpen(true))}
+              trailing={<span />}
+            />
+          </ListGroup>
+        </DialogContent>
+      </Dialog>
 
       <SignOutDialog open={!!signOutOpen} onOpenChange={setSignOutOpen} />
     </>
+  )
+}
+
+function Setting({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className='space-y-1.5'>
+      <div className='px-1 text-xs font-medium text-muted-foreground'>{label}</div>
+      {children}
+    </div>
   )
 }

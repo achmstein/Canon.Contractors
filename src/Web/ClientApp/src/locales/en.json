@@ -117,7 +117,10 @@
     "acHint": "The supplier is paid 90% of its invoice once the units are supplied and installed, and the remaining 10% once the site is handed over.",
     "acPayments": "A/C cheques",
     "acNoSupplier": "Enter the A/C supplier in the site's details to request its cheques.",
-    "acInvoiceNumber": "A/C invoice number"
+    "acInvoiceNumber": "A/C invoice number",
+    "afterInvoice": "after the invoice",
+    "amountsAfterInvoice": "The amounts show once the final invoice is entered. Each cheque is a share of it.",
+    "addInvoice": "Add the invoice"
   },
   "alert": {
     "Duplicate": "Duplicate",
@@ -756,5 +759,8 @@
     "cardTitle": "Put the app on your home screen",
     "cardBody": "One tap to open, full screen.",
     "action": "Install"
+  },
+  "profile": {
+    "guide": "How the app works"
   }
 }
